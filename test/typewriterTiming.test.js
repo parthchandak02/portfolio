@@ -9,6 +9,7 @@ import {
   HIGHLIGHT_SETTLE_MS,
   clearHighlightTimers,
   highlightHoldMs,
+  holdRoleHighlight,
   scheduleRoleHighlight,
 } from '../src/components/typewriterTiming.js';
 
@@ -180,4 +181,51 @@ test('UITypewriter uses the shared backDelay and hold timing with no 2200 ms lit
   assert.match(source, /scheduleRoleHighlight\(/);
   assert.match(source, /clearHighlightTimers\(/);
   assert.doesNotMatch(source, /\b2200\b/);
+});
+
+test('reduced motion lights the role at once and never clears it on a timer', () => {
+  withFakeTimers((tick) => {
+    const calls = [];
+    const highlightTimerRef = { current: null };
+    const clearTimerRef = { current: null };
+
+    // A pending timed highlight from before is cancelled, not left to fire
+    scheduleRoleHighlight({
+      title: 'Manufacturing Engineer',
+      updateCurrentPhrase: (phrase) => calls.push(phrase),
+      highlightTimerRef,
+      clearTimerRef,
+    });
+
+    holdRoleHighlight({
+      title: 'Creative Technologist',
+      updateCurrentPhrase: (phrase) => calls.push(phrase),
+      highlightTimerRef,
+      clearTimerRef,
+    });
+
+    assert.deepEqual(calls, ['Creative Technologist']);
+    assert.equal(highlightTimerRef.current, null);
+    assert.equal(clearTimerRef.current, null);
+
+    // Well past several full backDelay cycles, nothing clears or changes it
+    tick(BACK_DELAY_MS * 5);
+    assert.deepEqual(calls, ['Creative Technologist']);
+  });
+});
+
+test('UITypewriter skips both typing loops when reduced motion is on', () => {
+  const source = fs.readFileSync(typewriterPath, 'utf8');
+  assert.match(
+    source,
+    /import \{ reducedMotion \} from ['"]\.\.\/hooks\/glassMotion['"]/
+  );
+  assert.match(source, /useState\(\(\) => reducedMotion\(\)\)/);
+  assert.match(source, /holdRoleHighlight\(/);
+  // Each ReactTyped is only rendered on the moving branch
+  const typed = source.match(/<ReactTyped\b/g) || [];
+  const gated =
+    source.match(/still \? \([\s\S]*?\) : \(\s*<ReactTyped\b/g) || [];
+  assert.equal(typed.length, 2);
+  assert.equal(gated.length, 2);
 });

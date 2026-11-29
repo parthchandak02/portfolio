@@ -50,3 +50,17 @@ export const scheduleRoleHighlight = ({
     updateCurrentPhrase('');
   }, clearAtMs);
 };
+
+/**
+ * Reduced motion: nothing types or deletes, so the role is lit at once and
+ * stays lit. No timer is set, so nothing can clear it later.
+ */
+export const holdRoleHighlight = ({
+  title,
+  updateCurrentPhrase,
+  highlightTimerRef,
+  clearTimerRef,
+}) => {
+  clearHighlightTimers(highlightTimerRef, clearTimerRef);
+  updateCurrentPhrase(title);
+};
