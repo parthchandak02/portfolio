@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { iconMap } from '../data/timelineData';
+import { detailCopy } from './cardDetailMeta';
 import './CardDetail.css';
 
 // A link shows as a short name for the common places (the strip's readout names them the same way), and
@@ -120,14 +121,7 @@ const CardDetail = ({
   picture = false,
 }) => {
   const head = withHead && !tab;
-  const venue = item.volume ? item.volume.split(',')[0] : item.company;
-  const volumeRest = item.volume
-    ? item.volume.split(',').slice(1).join(',').trim()
-    : null;
-  const place = item.location && item.location !== venue ? item.location : null;
-  const meta = tab
-    ? []
-    : [head ? item.date : null, place, volumeRest].filter(Boolean);
+  const { venue, meta } = detailCopy(item, { head, tab });
   const logo = typeof item.companyLogo === 'string' ? item.companyLogo : null;
   // A tab already shows the card's picture, unless it's an info tile, where the picture is only a faint ghost
   const pictured = tab && item.tile !== 'info' && !picture;
