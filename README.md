@@ -69,7 +69,9 @@ sends the strip's colours flying into the chevron as light.
 **3 · The portfolio**
 
 It opens with Selected work: Find My Zoox, Centi-seed, the audio prioritization patent and CALarm, each
-marked on the strip by a small diamond. These are large cards with one small thing happening inside each:
+marked on the strip by a small diamond. The first leads as one wide card and the other three share the row
+under it; each has its own accent colour and rises into view the first time it shows. Inside each, one small
+thing happens:
 a light that calls out, a 3D robot that follows your pointer, music that steps back for an alert, and a
 flip clock that rings. A "Full portfolio" link skips past them. Scrolling hands the strip over to a sticky band bar that tracks
 which band and card you are on. Cards with a picture or video show as glass tiles, the rest as wide

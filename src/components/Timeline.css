@@ -249,11 +249,27 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+/* The lead card has a row to itself; the other three share the row under it */
+.timeline__selected-grids {
+  display: grid;
+  gap: 16px;
+}
 @media (min-width: 900px) {
-  .timeline__selected .lab__grid,
-  .timeline__selected .timeline__tiles .lab__grid {
+  .timeline__selected .timeline__tiles .lab__grid + .lab__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 16px;
+  }
+  /* Two columns: the third card takes the row under them whole */
+  .timeline__selected .lab__grid + .lab__grid > [data-tile='2'] {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1200px) {
+  .timeline__selected .timeline__tiles .lab__grid + .lab__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .timeline__selected .lab__grid + .lab__grid > [data-tile='2'] {
+    grid-column: auto;
   }
 }
 .timeline__tiles .timeline__item {

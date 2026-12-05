@@ -234,45 +234,50 @@ const Timeline = ({
               </a>
             </div>
             <div
-              className={`timeline__tiles lab ${lightMode ? 'lab--light' : 'lab--dark'}`}
+              className={`timeline__tiles timeline__selected-grids lab ${lightMode ? 'lab--light' : 'lab--dark'}`}
             >
-              <TileGrid
-                openKey={openTile}
-                holdKey={nextTile}
-                onOpen={openTileNext}
-                onClose={closeTile}
-                entries={featured.map(({ item, feature }) => ({
-                  key: `selected:${item.title}`,
-                  attrs: {
-                    style: {
-                      '--band-hue':
-                        bandForSection(item.category)?.hue || '#ff6b35',
+              {/* The first pick leads as one wide card; the rest follow in a row under it */}
+              {[featured.slice(0, 1), featured.slice(1)].map((group, g) => (
+                <TileGrid
+                  key={g ? 'rest' : 'lead'}
+                  openKey={openTile}
+                  holdKey={nextTile}
+                  onOpen={openTileNext}
+                  onClose={closeTile}
+                  entries={group.map(({ item, feature }) => ({
+                    key: `selected:${item.title}`,
+                    attrs: {
+                      style: {
+                        '--band-hue':
+                          bandForSection(item.category)?.hue || '#ff6b35',
+                      },
+                      'data-current':
+                        currentTitle === item.title && !openTile
+                          ? 'true'
+                          : undefined,
+                      'data-category': 'selected',
+                      'data-title': item.title,
                     },
-                    'data-current':
-                      currentTitle === item.title && !openTile
-                        ? 'true'
-                        : undefined,
-                    'data-category': 'selected',
-                    'data-title': item.title,
-                  },
-                  tile: (toggle, open) => (
-                    <FeatureCard
-                      feature={feature}
-                      lightMode={lightMode}
-                      open={open}
-                      onOpen={toggle}
-                    />
-                  ),
-                  detail: () => (
-                    <CardDetail
-                      item={item}
-                      subprojects={childrenOf[item.title]}
-                      tab
-                      picture={feature.moment !== 'robot'}
-                    />
-                  ),
-                }))}
-              />
+                    tile: (toggle, open) => (
+                      <FeatureCard
+                        feature={feature}
+                        hero={g === 0}
+                        lightMode={lightMode}
+                        open={open}
+                        onOpen={toggle}
+                      />
+                    ),
+                    detail: () => (
+                      <CardDetail
+                        item={item}
+                        subprojects={childrenOf[item.title]}
+                        tab
+                        picture={feature.moment !== 'robot'}
+                      />
+                    ),
+                  }))}
+                />
+              ))}
             </div>
             <PortfolioDoor lightMode={lightMode} />
           </section>
