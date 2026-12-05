@@ -11,8 +11,7 @@ export const detailCopy = (item, { head = true, tab = false } = {}) => {
   const volumeRest = item.volume
     ? item.volume.split(',').slice(1).join(',').trim()
     : null;
-  const place =
-    item.location && item.location !== venue ? item.location : null;
+  const place = item.location && item.location !== venue ? item.location : null;
   const volumeLine = head ? volumeRest : item.volume;
   const meta = tab
     ? []
