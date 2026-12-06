@@ -1,0 +1,450 @@
+/* Drawings for Selected work's large cards (see FeatureArt.jsx). Colours come from here, so each drawing follows
+   light and dark mode, and the Zoox one follows the colour the visitor picks (--light). */
+
+/* Find My Zoox */
+.fcard__vehicle {
+  position: relative;
+  z-index: 1;
+  order: 1;
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin: auto;
+  overflow: visible;
+  pointer-events: none;
+  --zx-ink: rgba(255, 255, 255, 0.92);
+  --zx-shadow: rgba(0, 0, 0, 0.55);
+}
+.lab--light .fcard__vehicle {
+  --zx-ink: #16171c;
+  --zx-shadow: rgba(20, 20, 24, 0.16);
+}
+.zx-icon {
+  fill: var(--zx-ink);
+}
+.zx-shadow {
+  fill: var(--zx-shadow);
+}
+.zx-pool {
+  fill: var(--light);
+  opacity: 0.55;
+  transition: fill 0.45s ease;
+}
+.zx-lights-glow rect {
+  fill: var(--light);
+  transition: fill 0.45s ease;
+}
+.zx-lights rect {
+  fill: color-mix(in srgb, var(--light) 75%, #fff);
+  transition: fill 0.45s ease;
+}
+.zx-lights .zx-screen-light {
+  fill: color-mix(in srgb, var(--light) 40%, transparent);
+}
+.fcard__credit {
+  position: absolute;
+  right: var(--pad);
+  bottom: 6px;
+  z-index: 3;
+  font-family: var(--font-family-label);
+  font-size: 0.68rem;
+  opacity: 0.45;
+  pointer-events: none;
+}
+@keyframes zx-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zx-lights,
+  .zx-lights-glow {
+    animation: zx-breathe 3.2s ease-in-out infinite;
+  }
+}
+
+/* The audio patent: its published record, as a sheet */
+.fcard__patent {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  display: flex;
+  justify-content: center;
+  margin: auto calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: 0 var(--pad);
+  height: clamp(160px, 50cqi, 180px);
+  pointer-events: none;
+}
+.fcard__sheet {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: min(100%, 300px);
+  padding: 14px 16px 24px;
+  box-sizing: border-box;
+  border-radius: 14px 14px 0 0;
+  background: #f6f4ef;
+  color: #1b1c20;
+  box-shadow:
+    0 -14px 40px rgba(255, 90, 82, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: rotate(-1.5deg) translateY(4px);
+}
+.lab--light .fcard__sheet {
+  background: #fff;
+  box-shadow:
+    0 -10px 34px rgba(20, 20, 24, 0.12),
+    0 0 0 1px rgba(20, 20, 24, 0.08);
+}
+.fcard__sheet-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(20, 20, 24, 0.14);
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 24, 0.55);
+}
+.fcard__sheet-title {
+  font-family: var(--font-family-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.fcard__filings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fcard__filing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  background: rgba(255, 90, 82, 0.1);
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  color: #b3362c;
+}
+.fcard__filing b {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e5402f;
+  color: #fff;
+  font-weight: 600;
+}
+.fcard__dates {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.66rem;
+  color: rgba(20, 20, 24, 0.55);
+}
+
+/* CALarm: a locked phone in Silent mode, its Live Activity counting down, rising out of the card's foot */
+.fcard__alarm-wrap {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  display: flex;
+  justify-content: center;
+  height: clamp(196px, 64cqi, 232px);
+  margin: auto calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  pointer-events: none; /* the phone runs on past the card's foot, which cuts it off */
+}
+.fcard__alarm-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 10% 10% -30%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 115, 107, 0.22),
+    transparent 75%
+  );
+}
+.fcard__phone {
+  position: relative;
+  flex: none;
+  width: clamp(200px, 72cqi, 250px);
+  height: 340px;
+  margin-top: 6px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 40px;
+  background: #0b0c10;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 0 0 2px #1d1f27,
+    0 -12px 44px rgba(255, 115, 107, 0.14);
+  transform-origin: 50% 80%;
+}
+.lab--light .fcard__phone {
+  border-color: rgba(20, 20, 24, 0.5);
+  box-shadow:
+    inset 0 0 0 2px #2a2c34,
+    0 -10px 40px rgba(20, 20, 24, 0.14);
+}
+/* The Silent switch on its side, orange when on */
+.fcard__mute {
+  position: absolute;
+  left: -3px;
+  top: 64px;
+  width: 3px;
+  height: 22px;
+  border-radius: 2px 0 0 2px;
+  background: #ff9f0a;
+}
+.fcard__screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 10px 11px;
+  box-sizing: border-box;
+  border-radius: 33px;
+  background:
+    radial-gradient(
+      90% 50% at 50% 0%,
+      rgba(255, 126, 116, 0.22),
+      transparent 70%
+    ),
+    linear-gradient(170deg, #1b1722, #0c0d12 60%);
+  color: #fff;
+}
+.fcard__status {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.fcard__island {
+  width: 26%;
+  height: 20px;
+  border-radius: 12px;
+  background: #000;
+}
+.fcard__silent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  right: 0;
+  top: 2px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  font-family: var(--font-family-label);
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #ffb35c;
+  background: rgba(255, 159, 10, 0.16);
+  transition:
+    color 0.3s ease,
+    background 0.3s ease;
+}
+.fcard__silent svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.fcard__lock-time {
+  margin: 12px 0 10px;
+  font-family: var(--font-family-primary);
+  font-size: clamp(2rem, 13cqi, 2.7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+}
+.fcard__live {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 10px 10px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: rgba(20, 21, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: box-shadow 0.3s ease;
+}
+.fcard__live-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fcard__live-head span:first-child {
+  color: #ff7e74;
+}
+.fcard__live-head span:last-child {
+  color: rgba(255, 255, 255, 0.5);
+}
+.fcard__clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ff948a;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.fcard__colon {
+  font-style: normal;
+  font-size: 1.2rem;
+  padding: 0 2px;
+  opacity: 0.7;
+}
+.fcard__flip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(30px, 11cqi, 40px);
+  height: clamp(38px, 13cqi, 50px);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #272934 0%, #1d1f28 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-size: clamp(1.35rem, 6.4cqi, 1.9rem);
+  font-weight: 600;
+}
+.fcard__flip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(8, 9, 14, 0.8);
+}
+/* Ringing: through Silent all the same */
+.fcard__phone.is-ring .fcard__silent {
+  color: #fff;
+  background: #ff5a52;
+}
+.fcard__phone.is-ring .fcard__slash {
+  display: none;
+}
+.fcard__phone.is-ring .fcard__live {
+  box-shadow:
+    0 0 0 1px rgba(255, 126, 116, 0.8),
+    0 0 32px rgba(255, 115, 107, 0.5);
+}
+@keyframes fcard-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-2.2deg);
+  }
+  40% {
+    transform: rotate(2.2deg);
+  }
+  60% {
+    transform: rotate(-1.4deg);
+  }
+  80% {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes fcard-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fcard__phone.is-ring {
+    animation: fcard-shake 0.45s ease-in-out 3;
+  }
+  .fcard__phone:not(.is-ring) .fcard__colon {
+    animation: fcard-blink 2s steps(1, end) infinite;
+  }
+}
+
+/* Centi-seed: a low sun over the floor, and the light it pours down; the robot walks after it */
+.fcard__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.fcard--robot {
+  --sun-x: 50%;
+}
+.fcard__sun,
+.fcard__beam {
+  position: absolute;
+  left: var(--sun-x);
+  transition: left 1.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.fcard__sun {
+  top: 35%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6df 0 34%, #ffcf7a 60%, #ff9f43);
+  box-shadow:
+    0 0 18px 4px rgba(255, 200, 110, 0.65),
+    0 0 60px 18px rgba(255, 170, 70, 0.25);
+}
+.fcard__beam {
+  top: calc(35% + 13px);
+  bottom: 8%;
+  width: 220px;
+  margin-left: -110px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 214, 150, 0.22),
+    rgba(255, 214, 150, 0.04) 80%,
+    transparent
+  );
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(4px);
+}
+.lab--light .fcard__beam {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 170, 60, 0.26),
+    rgba(255, 170, 60, 0.05) 80%,
+    transparent
+  );
+}
+@keyframes fcard-sun {
+  50% {
+    box-shadow:
+      0 0 22px 6px rgba(255, 200, 110, 0.75),
+      0 0 70px 22px rgba(255, 170, 70, 0.3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fcard__sun {
+    animation: fcard-sun 3.6s ease-in-out infinite;
+  }
+}
+
+@media (max-width: 560px) {
+  .fcard__sun {
+    top: 47%;
+  }
+  .fcard__beam {
+    top: calc(47% + 13px);
+  }
+}

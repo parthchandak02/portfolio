@@ -72,8 +72,8 @@ It opens with Selected work: Find My Zoox, Centi-seed, the audio prioritization 
 marked on the strip by a small diamond. The first leads as one wide card and the other three share the row
 under it; each has its own accent colour and rises into view the first time it shows. Inside each, one small
 thing happens:
-a light that calls out, a 3D robot that follows your pointer, music that steps back for an alert, and a
-flip clock that rings. A "Full portfolio" link skips past them. Scrolling hands the strip over to a sticky band bar that tracks
+a robotaxi whose lights and the rider's phone take the colour you pick, a 3D robot that walks after the sun
+you move, a cabin whose music steps back for an alert, and a phone in Silent whose alarm rings anyway. A "Full portfolio" link skips past them. Scrolling hands the strip over to a sticky band bar that tracks
 which band and card you are on. Cards with a picture or video show as glass tiles, the rest as wide
 cards, newest first.
 
@@ -199,6 +199,7 @@ src/
     SwarmLight.jsx          The strip's swarm, drawn as light in the scene
     Spectrograph.jsx        The tick strip and its eight lanes
     FeatureCards.jsx        Selected work's large cards and the lanes after them
+    FeatureArt.jsx          The drawings inside those cards (Zoox vehicle, cabin and mixer)
     centiSeedRobot.js       The 3D Centi-seed, on its own small canvas
     SelectedMark.jsx        The small diamond that marks selected work
     BandBar.jsx             Sticky band bar in the portfolio
