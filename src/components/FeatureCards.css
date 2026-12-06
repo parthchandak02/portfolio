@@ -30,7 +30,8 @@
     clip-path 0.64s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .fcard--light {
-  --accent: var(--light, #6a8cff);
+  --light: #6a8cff;
+  --accent: var(--light);
 }
 .fcard--robot {
   --accent: #ffbf5e;
@@ -598,7 +599,7 @@
     max-width: 24rem;
   }
   .fcard--hero > .fcard__vehicle {
-    grid-row: 1;
+    grid-row: 1 / span 2;
     align-self: center;
     justify-self: center;
     width: 100%;

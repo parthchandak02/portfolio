@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../hooks/glassMotion';
-import { glassNotes, glassPad } from '../hooks/glassSound';
+import { glassNotes } from '../hooks/glassSound';
 import SelectedMark from './SelectedMark';
 import { FEATURED } from '../data/featured';
-import { Cabin, Mixer, ZooxScene } from './FeatureArt';
+import { ZooxScene } from './FeatureArt';
 import './FeatureArt.css';
 import './FeatureCards.css';
 
@@ -27,107 +27,16 @@ const useFirstSight = (ref, onSight) => {
   }, [ref]);
 };
 
-const SWATCHES = [
-  {
-    name: 'Blue',
-    hue: '#6a8cff',
-    notes: [
-      [659, 0],
-      [880, 0.26],
-      [988, 0.52],
-    ],
-  },
-  {
-    name: 'Pink',
-    hue: '#ff6b9d',
-    notes: [
-      [880, 0],
-      [740, 0.26],
-      [988, 0.52],
-    ],
-  },
-  {
-    name: 'Teal',
-    hue: '#35d6c0',
-    notes: [
-      [587, 0],
-      [740, 0.26],
-      [880, 0.52],
-    ],
-  },
-  {
-    name: 'Amber',
-    hue: '#ffb02e',
-    notes: [
-      [784, 0],
-      [988, 0.26],
-      [1175, 0.52],
-    ],
-  },
-];
-const PULSE = [
-  { opacity: 0.25 },
-  { opacity: 1, offset: 0.2 },
-  { opacity: 0.4, offset: 0.4 },
-  { opacity: 1, offset: 0.6 },
-  { opacity: 0.4, offset: 0.8 },
-  { opacity: 1 },
-];
-
-// Find My Zoox: the car calls out to its rider with a light and three notes of its own, and the rider's phone
-// lights the same colour. Each colour has its own notes, the way each rider's car would. The light pattern is
-// illustrative, not the vehicle's real one.
-const LightMoment = ({ card }) => {
-  const [hue, setHue] = useState(SWATCHES[0]);
-  const [calling, setCalling] = useState(false);
-  const glow = useRef(null);
-  const beacon = useRef(null);
-  const quiet = useRef(0);
-  const call = (swatch) => {
-    glassNotes(swatch.notes, { gain: 0.035, decay: 0.8 });
-    if (reducedMotion()) return;
-    glow.current?.animate(PULSE, { duration: 1500, easing: 'ease-in-out' });
-    beacon.current?.animate(PULSE, { duration: 1500, easing: 'ease-in-out' });
-    setCalling(false);
-    requestAnimationFrame(() => setCalling(true));
-    clearTimeout(quiet.current);
-    quiet.current = setTimeout(() => setCalling(false), 1800);
-  };
-  useEffect(() => () => clearTimeout(quiet.current), []);
-  useFirstSight(card, () => call(SWATCHES[0]));
-  // The chosen colour lights the whole card: its aura, its rim and its edge on hover
-  useEffect(() => {
-    card.current?.style.setProperty('--light', hue.hue);
-  }, [card, hue]);
-  return (
-    <>
-      <span ref={glow} className="fcard__glow" aria-hidden="true" />
-      <ZooxScene lights={beacon} calling={calling} />
-      <span className="fcard__credit">
-        Vehicle icon: Cécile Lanza Parker, Noun Project (CC BY)
-      </span>
-      <div className="fcard__light-bar">
-        <span className="fcard__note">Simulated light and chime</span>
-        <div className="fcard__swatches" role="group" aria-label="Try a color">
-          {SWATCHES.map((s) => (
-            <button
-              key={s.name}
-              type="button"
-              className="fcard__swatch"
-              style={{ '--swatch': s.hue }}
-              aria-label={s.name}
-              aria-pressed={hue === s}
-              onClick={() => {
-                setHue(s);
-                call(s);
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    </>
-  );
-};
+// Find My Zoox: the robotaxi, lit in a rider's colour. A still showcase: nothing to press, it simply glows.
+const ZooxMoment = () => (
+  <>
+    <span className="fcard__glow" aria-hidden="true" />
+    <ZooxScene />
+    <span className="fcard__credit">
+      Vehicle icon: Cécile Lanza Parker, Noun Project (CC BY)
+    </span>
+  </>
+);
 
 // Centi-seed: the 3D robot walks in on its own canvas, loaded only when the card is about to show
 const RobotMoment = ({ card, lightMode }) => {
@@ -236,109 +145,34 @@ const RobotMoment = ({ card, lightMode }) => {
   );
 };
 
-// The audio patent: music, and sounds that matter more. The more one matters, the further the music steps back,
-// which is what the application describes; the levels here are for illustration.
-const DUCK = { none: 1, nav: 0.45, urgent: 0.12 };
-const AudioMoment = ({ card }) => {
-  const pad = useRef(null);
-  const timers = useRef([]);
-  const [mode, setMode] = useState('none');
-
-  const clear = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-  const set = (m) => {
-    setMode(m);
-    pad.current?.setLevel(DUCK[m]);
-  };
-  const hear = (m) => {
-    clear();
-    if (!pad.current) pad.current = glassPad();
-    set(m);
-    if (m === 'nav')
-      glassNotes(
-        [
-          [880, 0],
-          [1109, 0.2],
-        ],
-        { gain: 0.06, decay: 0.8 }
-      );
-    if (m === 'urgent')
-      glassNotes(
-        [
-          [1319, 0],
-          [1319, 0.22],
-          [1319, 0.44],
-        ],
-        { gain: 0.07, decay: 0.4, from: 1 }
-      );
-    timers.current.push(setTimeout(() => set('none'), 2000));
-    timers.current.push(
-      setTimeout(() => {
-        pad.current?.stop();
-        pad.current = null;
-      }, 3400)
-    );
-  };
-
-  // First sight plays it silently, so the idea shows even without a press
-  useFirstSight(card, () => {
-    if (reducedMotion()) return;
-    timers.current.push(setTimeout(() => set('nav'), 700));
-    timers.current.push(setTimeout(() => set('urgent'), 2500));
-    timers.current.push(setTimeout(() => set('none'), 4300));
-  });
-  useEffect(
-    () => () => {
-      clear();
-      pad.current?.stop();
-    },
-    []
-  );
-
-  return (
-    <div className="fcard__audio">
-      <div className="fcard__audio-stage">
-        <Cabin mode={mode} />
-        <Mixer
-          levels={[
-            ['Music', DUCK[mode], 'music'],
-            ['Nav', mode === 'nav' ? 0.85 : 0.04, 'nav'],
-            ['Alert', mode === 'urgent' ? 1 : 0.04, 'urgent'],
-          ]}
-        />
-      </div>
-      <div className="fcard__audio-row">
-        <span className="fcard__level" aria-live="polite">
-          {mode === 'none'
-            ? 'Example sounds. Music at full volume'
-            : mode === 'nav'
-              ? 'Navigation prompt: music steps back'
-              : 'Urgent alert: music almost silent'}
-        </span>
-        <span className="fcard__actions">
-          <button
-            type="button"
-            className={`fcard__action${mode === 'nav' ? ' is-active' : ''}`}
-            aria-pressed={mode === 'nav'}
-            onClick={() => hear('nav')}
-          >
-            Navigation prompt
-          </button>
-          <button
-            type="button"
-            className={`fcard__action${mode === 'urgent' ? ' is-active' : ''}`}
-            aria-pressed={mode === 'urgent'}
-            onClick={() => hear('urgent')}
-          >
-            Urgent alert
-          </button>
-        </span>
-      </div>
+// The audio patent: its record, as published. Only what the filing itself states; the details link to it.
+const PATENT_FILINGS = [
+  ['US', '2026/0003563 A1'],
+  ['WO', '2026/005985 A1'],
+];
+const PatentMoment = () => (
+  <div className="fcard__patent" aria-hidden="true">
+    <div className="fcard__sheet">
+      <span className="fcard__sheet-head">
+        <span>Published patent application</span>
+        <span>Zoox</span>
+      </span>
+      <span className="fcard__sheet-title">Audio Prioritization</span>
+      <span className="fcard__filings">
+        {PATENT_FILINGS.map(([office, number]) => (
+          <span key={office} className="fcard__filing">
+            <b>{office}</b>
+            {number}
+          </span>
+        ))}
+      </span>
+      <span className="fcard__dates">
+        <span>Filed June 2024</span>
+        <span>Published January 2026</span>
+      </span>
     </div>
-  );
-};
+  </div>
+);
 
 // CALarm: the app's Live Activity on a locked phone in Silent mode. It counts down to the meeting's alarm, and the
 // alarm rings anyway. On first sight the last seconds run out and it rings once; then it counts down for real.
@@ -487,7 +321,7 @@ const FeatureCard = ({ feature, lightMode, open, onOpen, hero = false }) => {
       <span className="fcard__aura" aria-hidden="true" />
       <span className="fcard__spot" aria-hidden="true" />
       {moment === 'robot' && <RobotMoment card={card} lightMode={lightMode} />}
-      {moment === 'light' && <LightMoment card={card} />}
+      {moment === 'light' && <ZooxMoment />}
       <button
         type="button"
         className="fcard__open"
@@ -505,7 +339,7 @@ const FeatureCard = ({ feature, lightMode, open, onOpen, hero = false }) => {
         <h3 className="fcard__name">{feature.name}</h3>
         <p className="fcard__line">{feature.line}</p>
       </div>
-      {moment === 'audio' && <AudioMoment card={card} />}
+      {moment === 'audio' && <PatentMoment />}
       {moment === 'alarm' && <AlarmMoment card={card} />}
       <span className="fcard__rim" aria-hidden="true" />
     </div>

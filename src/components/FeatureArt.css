@@ -8,9 +8,9 @@
   order: 1;
   display: block;
   width: 100%;
-  max-width: 520px;
+  max-width: 380px;
   height: auto;
-  margin: auto auto 0;
+  margin: auto;
   overflow: visible;
   pointer-events: none;
   --zx-ink: rgba(255, 255, 255, 0.92);
@@ -42,35 +42,6 @@
 .zx-lights .zx-screen-light {
   fill: color-mix(in srgb, var(--light) 40%, transparent);
 }
-.zx-phone-body {
-  fill: #0b0c10;
-  stroke: rgba(255, 255, 255, 0.3);
-  stroke-width: 0.25;
-}
-.lab--light .zx-phone-body {
-  stroke: rgba(20, 20, 24, 0.5);
-}
-.zx-screen {
-  fill: color-mix(in srgb, var(--light) 82%, #000);
-  transition: fill 0.45s ease;
-}
-.zx-island {
-  fill: #000;
-}
-.zx-dot {
-  fill: #fff;
-}
-.zx-copy {
-  fill: rgba(255, 255, 255, 0.72);
-}
-.zx-ripple {
-  fill: none;
-  stroke: var(--light);
-  stroke-width: 0.35;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
 .fcard__credit {
   position: absolute;
   right: var(--pad);
@@ -90,230 +61,94 @@
     opacity: 1;
   }
 }
-@keyframes zx-ripple {
-  from {
-    opacity: 0.9;
-    transform: scale(0.5);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .zx-lights,
-  .zx-lights-glow,
-  .zx-dot {
+  .zx-lights-glow {
     animation: zx-breathe 3.2s ease-in-out infinite;
   }
-  .is-calling .zx-ripple {
-    animation: zx-ripple 1.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .is-calling .zx-ripple--2 {
-    animation-delay: 0.35s;
-    animation-fill-mode: backwards;
-  }
 }
 
-/* The audio patent: the cabin from above, and a mixer */
-.fcard__audio-stage {
+/* The audio patent: its published record, as a sheet */
+.fcard__patent {
+  position: relative;
+  z-index: 1;
+  order: 2;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: clamp(14px, 6cqi, 28px);
-  height: clamp(120px, 38cqi, 156px);
-  --tone-music: #9db0ff;
-  --tone-nav: #ffc35c;
-  --tone-urgent: #ff5a52;
-  --cb-ink: rgba(255, 255, 255, 0.24);
-  --cb-fill: rgba(255, 255, 255, 0.05);
-  --cb-seat: rgba(255, 255, 255, 0.14);
+  margin: auto calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: 0 var(--pad);
+  height: clamp(160px, 50cqi, 180px);
+  pointer-events: none;
 }
-.lab--light .fcard__audio-stage {
-  --tone-music: #5b74e0;
-  --tone-nav: #e09a12;
-  --tone-urgent: #e5402f;
-  --cb-ink: rgba(20, 20, 24, 0.26);
-  --cb-fill: rgba(20, 20, 24, 0.04);
-  --cb-seat: rgba(20, 20, 24, 0.12);
+.fcard__sheet {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: min(100%, 300px);
+  padding: 14px 16px 24px;
+  box-sizing: border-box;
+  border-radius: 14px 14px 0 0;
+  background: #f6f4ef;
+  color: #1b1c20;
+  box-shadow:
+    0 -14px 40px rgba(255, 90, 82, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: rotate(-1.5deg) translateY(4px);
 }
-.fcard__cabin {
-  height: 100%;
-  width: auto;
-  overflow: visible;
-  --tone: var(--tone-music);
+.lab--light .fcard__sheet {
+  background: #fff;
+  box-shadow:
+    0 -10px 34px rgba(20, 20, 24, 0.12),
+    0 0 0 1px rgba(20, 20, 24, 0.08);
 }
-.fcard__cabin.is-nav {
-  --tone: var(--tone-nav);
-}
-.fcard__cabin.is-urgent {
-  --tone: var(--tone-urgent);
-}
-.cb-shell {
-  fill: var(--cb-fill);
-  stroke: var(--cb-ink);
-  stroke-width: 1.5;
-}
-.cb-floor {
-  fill: none;
-  stroke: var(--cb-ink);
-  stroke-width: 1;
-  stroke-dasharray: 3 5;
-  opacity: 0.6;
-}
-.cb-bench {
-  fill: var(--cb-fill);
-  stroke: var(--cb-ink);
-}
-.cb-seat {
-  fill: var(--cb-seat);
-}
-.cb-speaker {
-  fill: var(--tone);
-  transition: fill 0.4s ease;
-}
-.cb-ring {
-  fill: none;
-  stroke: var(--tone);
-  stroke-width: 1.5;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: stroke 0.4s ease;
-}
-.cb-source {
-  fill: color-mix(in srgb, var(--tone) 18%, transparent);
-  stroke: var(--tone);
-  stroke-width: 1.5;
-  transition:
-    fill 0.4s ease,
-    stroke 0.4s ease;
-}
-.cb-glyph {
-  display: none;
-  fill: none;
-  stroke: var(--tone);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.is-none .cb-glyph--music,
-.is-nav .cb-glyph--nav,
-.is-urgent .cb-glyph--urgent {
-  display: inline;
-}
-.is-nav .cb-glyph--nav {
-  fill: var(--tone);
-}
-@keyframes cb-ring {
-  from {
-    opacity: 0.85;
-    transform: scale(0.35);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cb-ring {
-    animation: cb-ring 2.4s ease-out infinite;
-  }
-  .cb-ring--2 {
-    animation-delay: 1.2s;
-  }
-  .is-nav .cb-ring {
-    animation-duration: 1.4s;
-  }
-  .is-nav .cb-ring--2 {
-    animation-delay: 0.7s;
-  }
-  .is-urgent .cb-ring {
-    animation-duration: 0.8s;
-  }
-  .is-urgent .cb-ring--2 {
-    animation-delay: 0.4s;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cb-ring {
-    opacity: 0.35;
-    transform: scale(1.1);
-  }
-  .cb-ring--2 {
-    display: none;
-  }
-}
-
-.fcard__mixer {
+.fcard__sheet-head {
   display: flex;
-  gap: 10px;
-  height: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(20, 20, 24, 0.14);
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 24, 0.55);
 }
-.fcard__fader {
+.fcard__sheet-title {
+  font-family: var(--font-family-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.fcard__filings {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fcard__filing {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 34px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  background: rgba(255, 90, 82, 0.1);
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  color: #b3362c;
 }
-.fcard__fader--music {
-  --tone: var(--tone-music);
+.fcard__filing b {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e5402f;
+  color: #fff;
+  font-weight: 600;
 }
-.fcard__fader--nav {
-  --tone: var(--tone-nav);
-}
-.fcard__fader--urgent {
-  --tone: var(--tone-urgent);
-}
-.fcard__track {
-  position: relative;
-  flex: 1;
-  width: 10px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--cb-fill);
-  box-shadow: inset 0 0 0 1px var(--cb-ink);
-}
-.fcard__fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(var(--level) * 100%);
-  border-radius: 6px;
-  background: linear-gradient(
-    to top,
-    var(--tone),
-    color-mix(in srgb, var(--tone) 55%, #fff)
-  );
-  box-shadow: 0 0 12px color-mix(in srgb, var(--tone) 60%, transparent);
-  transform-origin: bottom;
-  transition: height 0.7s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.fcard__fader-name {
-  font-family: var(--font-family-label);
-  font-size: 0.7rem;
-  opacity: 0.7;
-}
-@keyframes fcard-meter {
-  0% {
-    transform: scaleY(0.84);
-  }
-  40% {
-    transform: scaleY(1);
-  }
-  70% {
-    transform: scaleY(0.9);
-  }
-  100% {
-    transform: scaleY(0.97);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .fcard__fader--music .fcard__fill {
-    animation: fcard-meter 0.9s ease-in-out infinite alternate;
-  }
+.fcard__dates {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.66rem;
+  color: rgba(20, 20, 24, 0.55);
 }
 
 /* CALarm: a locked phone in Silent mode, its Live Activity counting down, rising out of the card's foot */

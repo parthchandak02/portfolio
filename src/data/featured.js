@@ -20,7 +20,7 @@ export const FEATURED = [
     title: 'Audio Prioritization (US20260003563A1)',
     name: 'Audio prioritization',
     kind: 'Published patent application · 2026',
-    line: 'How a robotaxi picks the sound you hear first. Try it.',
+    line: 'Named inventor on context-aware audio prioritization for autonomous vehicle cabins.',
     moment: 'audio',
   },
   {
