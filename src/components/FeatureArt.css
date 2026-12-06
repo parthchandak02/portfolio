@@ -13,28 +13,23 @@
   margin: auto auto 0;
   overflow: visible;
   pointer-events: none;
-  --zx-body: #39433f;
-  --zx-line: rgba(255, 255, 255, 0.3);
+  --zx-body: #a3bcb5;
+  --zx-line: rgba(255, 255, 255, 0.35);
   --zx-glass: #07080c;
-  --zx-glass-hi: rgba(255, 255, 255, 0.16);
-  --zx-arch: #040507;
-  --zx-tire: #0b0c10;
-  --zx-hub: #2b2e38;
-  --zx-petal: #d9dce3;
-  --zx-trim: #2c3431;
-  --zx-pod: #4a5551;
+  --zx-glass-hi: rgba(255, 255, 255, 0.14);
+  --zx-skirt: #0c0d10;
+  --zx-tire: #050608;
+  --zx-hub: #1c1e24;
+  --zx-petal: #d4d8dd;
+  --zx-trim: #111216;
+  --zx-pod: #17191e;
+  --zx-pod-cap: #3a3f4a;
   --zx-shadow: rgba(0, 0, 0, 0.55);
 }
 .lab--light .fcard__vehicle {
-  --zx-body: #dfe8e4;
-  --zx-line: rgba(20, 20, 24, 0.3);
-  --zx-glass: #14161c;
-  --zx-glass-hi: rgba(255, 255, 255, 0.12);
-  --zx-arch: #1a1c22;
-  --zx-hub: #3a3d46;
-  --zx-trim: #c3ccc8;
-  --zx-pod: #a9b2ae;
-  --zx-shadow: rgba(20, 20, 24, 0.16);
+  --zx-body: #b9d0c9;
+  --zx-line: rgba(20, 20, 24, 0.22);
+  --zx-shadow: rgba(20, 20, 24, 0.18);
 }
 .zx-body {
   fill: var(--zx-body);
@@ -59,8 +54,14 @@
   stroke-width: 1.2;
   stroke-linecap: round;
 }
-.zx-arch {
-  fill: var(--zx-arch);
+.zx-skirt {
+  fill: var(--zx-skirt);
+}
+.zx-cap {
+  fill: var(--zx-hub);
+}
+.zx-pod-cap {
+  fill: var(--zx-pod-cap);
 }
 .zx-tire {
   fill: var(--zx-tire);

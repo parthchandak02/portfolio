@@ -1,42 +1,43 @@
 // Drawings for Selected work's large cards (see FeatureCards). Each is plain SVG or HTML, sized by its card and
 // coloured by CSS (FeatureArt.css), so it stays sharp at any size and follows light and dark mode.
 
-// Find My Zoox: a side view of a bidirectional robotaxi, drawn for this card (no logo). The light bars and the
-// rider's phone share one colour, `--light`; the pattern is illustrative, not the vehicle's real one.
+// Find My Zoox: a side view of the bidirectional robotaxi, drawn for this card (no logo): a short, tall,
+// symmetric box in sage, a black skirt with deep arches at both ends, big two-tone wheels with an X of petals,
+// dark glass across the side and a sensor pod on each roof corner. The light bars and the rider's phone share one
+// colour, `--light`; the light pattern is illustrative, not the vehicle's real one.
 const Wheel = ({ x }) => (
-  <g transform={`translate(${x} 236)`}>
-    <circle r="40" className="zx-tire" />
-    <circle r="27" className="zx-hub" />
+  <g transform={`translate(${x} 250)`}>
+    <circle r="56" className="zx-tire" />
+    <circle r="42" className="zx-hub" />
     {[45, 135, 225, 315].map((a) => (
-      <rect
+      <ellipse
         key={a}
-        x="-7"
-        y="-25"
-        width="14"
-        height="19"
-        rx="7"
+        cx="0"
+        cy="-21"
+        rx="11.5"
+        ry="17"
         className="zx-petal"
         transform={`rotate(${a})`}
       />
     ))}
-    <circle r="5" className="zx-tire" />
+    <circle r="7" className="zx-cap" />
   </g>
 );
 
 const ZOOX_LIGHTS = (
   <>
-    <rect x="132" y="45" width="336" height="5" rx="2.5" />
-    <rect x="82" y="17" width="24" height="5" rx="2.5" />
-    <rect x="494" y="17" width="24" height="5" rx="2.5" />
-    <rect x="57" y="102" width="5" height="78" rx="2.5" />
-    <rect x="538" y="102" width="5" height="78" rx="2.5" />
+    <rect x="160" y="35" width="280" height="4" rx="2" />
+    <rect x="31" y="22" width="26" height="4" rx="2" />
+    <rect x="543" y="22" width="26" height="4" rx="2" />
+    <rect x="51" y="92" width="4" height="70" rx="2" />
+    <rect x="545" y="92" width="4" height="70" rx="2" />
   </>
 );
 
 export const ZooxScene = ({ lights, calling }) => (
   <svg
     className={`fcard__vehicle${calling ? ' is-calling' : ''}`}
-    viewBox="0 0 740 300"
+    viewBox="0 0 740 320"
     aria-hidden="true"
   >
     <defs>
@@ -53,57 +54,47 @@ export const ZooxScene = ({ lights, calling }) => (
     </defs>
 
     {/* The ground: its shadow, and the colour it throws on the road */}
-    <ellipse cx="300" cy="278" rx="262" ry="9" className="zx-shadow" />
+    <ellipse cx="300" cy="306" rx="276" ry="9" className="zx-shadow" />
     <ellipse
       cx="300"
-      cy="276"
-      rx="230"
-      ry="14"
+      cy="302"
+      rx="240"
+      ry="16"
       className="zx-pool"
       filter="url(#zx-pool)"
     />
 
-    {/* Sensor pods on the roof corners */}
-    <rect x="70" y="30" width="56" height="12" rx="6" className="zx-trim" />
-    <rect x="474" y="30" width="56" height="12" rx="6" className="zx-trim" />
-    <rect x="80" y="4" width="28" height="30" rx="6" className="zx-pod" />
-    <rect x="492" y="4" width="28" height="30" rx="6" className="zx-pod" />
-
-    {/* Body */}
+    {/* Body: a rounded box, the same at both ends */}
     <path
       className="zx-body"
-      d="M78 238C60 236 52 224 52 204L56 92C57 58 76 44 110 42H490C524 44 543 58 544 92L548 204C548 224 540 236 522 238Z"
+      d="M48 200V102C48 58 72 32 116 32H484C528 32 552 58 552 102V200Z"
     />
-    {/* End glass, then the two sliding doors */}
+    {/* Dark glass: wrapped round each end, and the two doors in the middle */}
     <path
       className="zx-glass"
-      d="M66 98C66 78 76 66 94 64H108V198H68Z M534 98C534 78 524 66 506 64H492V198H532Z"
+      d="M60 104C60 70 78 50 112 48H122V188H60Z M540 104C540 70 522 50 488 48H478V188H540Z"
     />
-    <rect
-      x="198"
-      y="52"
-      width="100"
-      height="180"
-      rx="10"
-      fill="url(#zx-door)"
-    />
-    <rect
-      x="302"
-      y="52"
-      width="100"
-      height="180"
-      rx="10"
-      fill="url(#zx-door)"
-    />
-    <path className="zx-glint" d="M214 64H250L214 132Z M318 64H354L318 132Z" />
-    <path className="zx-seam" d="M300 52V232 M140 210H180 M420 210H460" />
-    {/* Wheel arches and wheels */}
+    <rect x="170" y="46" width="126" height="146" rx="9" fill="url(#zx-door)" />
+    <rect x="304" y="46" width="126" height="146" rx="9" fill="url(#zx-door)" />
+    <path className="zx-glint" d="M184 58H226L184 124Z M318 58H360L318 124Z" />
+    <path className="zx-glint" d="M70 76C78 60 92 52 110 50H118L70 124Z" />
+    {/* The black skirt, deep arches at both ends, and the wheels */}
     <path
-      className="zx-arch"
-      d="M74 238A54 54 0 0 1 182 238Z M418 238A54 54 0 0 1 526 238Z"
+      className="zx-skirt"
+      d="M48 200H552V218C552 234 540 244 520 244H80C60 244 48 234 48 218Z"
     />
-    <Wheel x={128} />
-    <Wheel x={472} />
+    <path className="zx-seam" d="M122 120H170 M430 120H478" />
+    <circle cx="138" cy="250" r="72" className="zx-skirt" />
+    <circle cx="462" cy="250" r="72" className="zx-skirt" />
+    <Wheel x={138} />
+    <Wheel x={462} />
+
+    {/* Sensor pods, reaching out from the roof corners */}
+    <path className="zx-trim" d="M44 30H84V40H44Z M516 30H556V40H516Z" />
+    <rect x="28" y="2" width="32" height="34" rx="7" className="zx-pod" />
+    <rect x="540" y="2" width="32" height="34" rx="7" className="zx-pod" />
+    <rect x="32" y="5" width="24" height="9" rx="4" className="zx-pod-cap" />
+    <rect x="544" y="5" width="24" height="9" rx="4" className="zx-pod-cap" />
 
     {/* Its lights, with a soft glow behind them */}
     <g className="zx-lights-glow" filter="url(#zx-blur)" ref={lights}>
@@ -112,7 +103,7 @@ export const ZooxScene = ({ lights, calling }) => (
     <g className="zx-lights">{ZOOX_LIGHTS}</g>
 
     {/* The rider's phone, lit the same colour */}
-    <g className="zx-phone" transform="translate(620 92) rotate(8)">
+    <g className="zx-phone" transform="translate(620 112) rotate(8)">
       <circle cx="45" cy="88" r="40" className="zx-ripple" />
       <circle cx="45" cy="88" r="40" className="zx-ripple zx-ripple--2" />
       <rect width="90" height="176" rx="16" className="zx-phone-body" />
