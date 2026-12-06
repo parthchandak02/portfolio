@@ -1,27 +1,244 @@
-/* Selected work's large cards: smoked glass panels anchoring editorial headers at top-left
-   with an interactive focal showcase cleanly framed below. */
+/* Selected work's large cards: smoked glass, each lit by its own accent. Text leads at top-left; the card's one
+   interactive moment plays on the stage below it. */
+@property --fcard-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
 .fcard {
+  --accent: #ff6b35;
+  --mx: 50%;
+  --my: 0%;
   aspect-ratio: auto;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 14px;
-  --pad: clamp(20px, 2.6vw, 28px);
-  min-height: clamp(320px, 44vh, 420px);
+  --pad: clamp(20px, 2.6vw, 30px);
+  min-height: clamp(340px, 46vh, 440px);
   padding: var(--pad);
   container-type: inline-size; /* what's inside sizes to the card, which is half the width beside another */
   box-sizing: border-box;
   cursor: default;
 }
+.timeline__tiles .fcard {
+  transition:
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.4s ease,
+    box-shadow 0.5s ease,
+    border-radius 0.64s cubic-bezier(0.32, 0.72, 0, 1),
+    clip-path 0.64s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.fcard--light {
+  --accent: var(--light, #6a8cff);
+}
+.fcard--robot {
+  --accent: #ffbf5e;
+}
+.fcard--audio {
+  --accent: #ff5a52;
+}
+.fcard--alarm {
+  --accent: #ff8a7e;
+}
 .lab--dark .fcard {
-  background: rgba(14, 15, 22, 0.8);
+  background: rgba(14, 15, 22, 0.82);
   border-color: rgba(255, 255, 255, 0.12);
   --fcard-shade: rgba(10, 11, 16, 0.55);
+  --fcard-line: rgba(255, 255, 255, 0.045);
 }
 .lab--light .fcard {
   background: rgba(252, 252, 254, 0.9);
   border-color: rgba(20, 20, 24, 0.11);
   --fcard-shade: rgba(250, 250, 253, 0.65);
+  --fcard-line: rgba(20, 20, 24, 0.05);
+}
+
+/* The stage: a fine grid fading out from the middle, and the accent rising from the card's foot like a light
+   under glass */
+.fcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--fcard-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fcard-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 72%, #000, transparent);
+  mask-image: radial-gradient(70% 60% at 50% 72%, #000, transparent);
+}
+.fcard__aura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      80% 60% at 50% 118%,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 40% at 100% 0%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    );
+  transition: background 0.45s ease;
+}
+.lab--light .fcard__aura {
+  opacity: 0.7;
+}
+.fcard__spot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 65%
+  );
+  transition: opacity 0.45s ease;
+}
+
+/* The rim catches the light once, as the card comes into view */
+.fcard__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--fcard-sweep),
+    transparent 0deg 250deg,
+    color-mix(in srgb, var(--accent) 85%, #fff) 300deg,
+    transparent 340deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+@keyframes fcard-sweep {
+  0% {
+    --fcard-sweep: 0deg;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    --fcard-sweep: 360deg;
+    opacity: 0;
+  }
+}
+
+.fcard__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.fcard__index {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-family-numeric);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--accent) 80%, #fff);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  transition:
+    color 0.35s ease,
+    background 0.35s ease,
+    border-color 0.35s ease;
+}
+.lab--light .fcard__index {
+  color: color-mix(in srgb, var(--accent) 70%, #141418);
+}
+
+/* Entrance: the card rises and settles, then its words follow it in, one line after another. Cards side by side
+   follow one another by a beat (--n is the column). */
+@keyframes fcard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+@keyframes fcard-words {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fcard {
+    --beat: calc(var(--n, 0) * 130ms);
+  }
+  .fcard:not([data-seen]),
+  .fcard:not([data-seen]) .fcard__text > * {
+    opacity: 0;
+  }
+  .fcard[data-seen] {
+    animation: fcard-rise 1s cubic-bezier(0.22, 1, 0.36, 1) var(--beat)
+      backwards;
+  }
+  .fcard[data-seen] .fcard__text > * {
+    animation: fcard-words 0.8s cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--beat) + 180ms) backwards;
+  }
+  .fcard[data-seen] .fcard__name {
+    animation-delay: calc(var(--beat) + 260ms);
+  }
+  .fcard[data-seen] .fcard__line {
+    animation-delay: calc(var(--beat) + 350ms);
+  }
+  .fcard[data-seen] .fcard__rim {
+    animation: fcard-sweep 1.8s cubic-bezier(0.45, 0, 0.2, 1)
+      calc(var(--beat) + 300ms) both;
+  }
+}
+
+/* On a mouse the glass lifts a little towards the pointer and its edge takes the accent */
+@media (hover: hover) and (pointer: fine) {
+  .lab .timeline__item > .fcard:not(.is-open):hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow:
+      0 28px 60px -28px color-mix(in srgb, var(--accent) 55%, transparent),
+      var(--glass-shadow-base);
+  }
+  .fcard:not(.is-open):hover .fcard__spot {
+    opacity: 1;
+  }
+}
+.timeline__item[data-joined] .fcard__spot,
+.timeline__item[data-joined] .fcard__rim,
+.timeline__item[data-joined] .fcard__aura,
+.timeline__item[data-joined] .fcard::before {
+  opacity: 0;
+}
+.fcard__aura,
+.fcard::before {
+  transition:
+    opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.45s ease;
 }
 
 .fcard__open {
@@ -47,33 +264,31 @@
   z-index: 1;
   order: 0;
   display: grid;
-  gap: 5px;
+  gap: 6px;
   max-width: 34rem;
   pointer-events: none;
 }
 .fcard__kind {
-  order: 2;
-  margin-top: -1px;
+  min-width: 0;
   font-family: var(--font-family-label);
   font-weight: 500;
   font-size: 0.875rem;
   letter-spacing: 0;
-  opacity: 0.68;
+  opacity: 0.72;
 }
 .fcard__name {
-  order: 1;
-  margin: 0;
+  margin: 4px 0 0;
   font-family: var(--font-family-primary);
   font-weight: 800;
-  font-size: clamp(1.45rem, 5.5cqi, 2.1rem);
-  line-height: 1.06;
-  letter-spacing: -0.022em;
+  font-size: clamp(1.75rem, 7.2cqi, 2.7rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .fcard__line {
-  order: 3;
   margin: 0;
-  font-size: clamp(0.92rem, 2.5cqi, 1rem);
+  max-width: 30rem;
+  font-size: clamp(0.95rem, 2.6cqi, 1.05rem);
   line-height: 1.45;
   opacity: 0.84;
   text-wrap: pretty;
@@ -87,7 +302,9 @@
   z-index: 0;
   pointer-events: none;
   background: linear-gradient(to bottom, var(--fcard-shade), transparent 56%);
-  transition: opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1);
+  transition:
+    opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.45s ease;
 }
 .timeline__item[data-joined] .fcard::after {
   opacity: 0;
@@ -121,8 +338,8 @@
   pointer-events: none;
   background:
     radial-gradient(
-      56% 52% at 50% 62%,
-      color-mix(in srgb, var(--light) 18%, transparent),
+      62% 58% at 50% 62%,
+      color-mix(in srgb, var(--light) 22%, transparent),
       transparent 74%
     ),
     radial-gradient(
@@ -141,11 +358,11 @@
   position: relative;
   z-index: 1;
   order: 1;
-  margin: auto auto 2px;
+  margin: auto auto 6px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
+  gap: clamp(8px, 2.4cqi, 12px);
+  padding: clamp(10px, 3cqi, 15px) clamp(18px, 5.4cqi, 28px);
   border-radius: 999px;
   background: rgba(10, 11, 16, 0.56);
   border: 1px solid
@@ -162,9 +379,21 @@
   background: rgba(255, 255, 255, 0.85);
   border-color: color-mix(in srgb, var(--light) 52%, rgba(20, 20, 24, 0.15));
 }
+.fcard__beacon::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: calc(100% + 10px);
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--light) 40%, transparent);
+  filter: blur(12px);
+  opacity: 0.7;
+}
 .fcard__beacon i {
   display: block;
-  height: 8px;
+  height: clamp(8px, 2.2cqi, 11px);
   border-radius: 999px;
   background: color-mix(in srgb, var(--light) 78%, #fff);
   box-shadow: 0 0 12px var(--light);
@@ -174,11 +403,32 @@
 }
 .fcard__beacon i:nth-child(1),
 .fcard__beacon i:nth-child(3) {
-  width: 20px;
+  width: clamp(20px, 6cqi, 30px);
   opacity: 0.78;
 }
 .fcard__beacon i:nth-child(2) {
-  width: 56px;
+  width: clamp(56px, 17cqi, 88px);
+}
+/* At rest the light keeps signalling softly, left to right, the way a car calls out to its rider */
+@keyframes fcard-signal {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fcard__beacon i {
+    animation: fcard-signal 2.8s ease-in-out infinite;
+  }
+  .fcard__beacon i:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .fcard__beacon i:nth-child(3) {
+    animation-delay: 0.5s;
+  }
 }
 
 .fcard__light-bar {
@@ -308,12 +558,12 @@
   display: grid;
   gap: 8px;
   margin-top: auto;
-  grid-template-rows: 74px auto;
+  grid-template-rows: clamp(74px, 22cqi, 104px) auto;
   pointer-events: none;
 }
 .fcard__wave {
   width: 100%;
-  height: 74px;
+  height: 100%;
   min-height: 0;
   display: block;
 }
@@ -393,6 +643,7 @@
   pointer-events: none;
 }
 .fcard__alarm-pill {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -449,13 +700,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(48px, 13cqi, 68px);
-  height: clamp(60px, 15cqi, 84px);
+  width: clamp(52px, 15cqi, 78px);
+  height: clamp(66px, 18cqi, 96px);
   border-radius: 10px;
   background: linear-gradient(180deg, #272934 0%, #1d1f28 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  font-size: clamp(2rem, 8.2cqi, 3.2rem);
+  font-size: clamp(2.2rem, 9.6cqi, 3.7rem);
   font-weight: 600;
 }
 .fcard__flip::after {
@@ -486,6 +737,17 @@
   animation: fcard-ring 1.3s ease-in-out;
 }
 
+@keyframes fcard-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fcard__clock.is-rest .fcard__colon {
+    animation: fcard-blink 2s steps(1, end) infinite;
+  }
+}
+
 /* Where the full portfolio starts, after the last card */
 .fdoor {
   display: flex;
@@ -506,19 +768,97 @@
   color: rgba(20, 20, 24, 0.88);
 }
 
-/* Desktop 2x2: equalized height so every card aligns cleanly and clears 1440x900 bottom edge */
+/* Desktop: the lead card is wide and cinematic, words on the left and its moment on a stage to the right; the
+   three under it share one height */
 @media (min-width: 900px) {
   .fcard {
-    height: 304px;
-    min-height: 304px;
-    --pad: 20px;
+    height: 400px;
+    min-height: 400px;
+    --pad: 24px;
+    gap: 12px;
+  }
+  .fcard__action {
+    padding: 0 12px;
+  }
+  .fcard.fcard--hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    height: 420px;
+    min-height: 420px;
+    --pad: clamp(28px, 3.4vw, 44px);
+  }
+  .fcard--hero > .fcard__beacon,
+  .fcard--hero > .fcard__light-bar,
+  .fcard--hero > .fcard__cue-bar,
+  .fcard--hero > .fcard__audio,
+  .fcard--hero > .fcard__alarm-wrap {
+    grid-column: 2;
+  }
+  .fcard--hero > .fcard__text {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: end;
+    max-width: none;
     gap: 10px;
+  }
+  .fcard--hero .fcard__name {
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    letter-spacing: -0.04em;
+  }
+  .fcard--hero .fcard__line {
+    font-size: 1.15rem;
+    max-width: 24rem;
+  }
+  .fcard--hero > .fcard__beacon {
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    margin: 0;
+    transform: scale(1.6);
+  }
+  .fcard--hero > .fcard__light-bar {
+    grid-row: 2;
+  }
+  .fcard--hero .fcard__glow {
+    background:
+      radial-gradient(
+        34% 60% at 73% 44%,
+        color-mix(in srgb, var(--light) 26%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        16% 22% at 73% 44%,
+        color-mix(in srgb, var(--light) 30%, transparent),
+        transparent 70%
+      );
+  }
+  .fcard--hero .fcard__aura {
+    background:
+      radial-gradient(
+        55% 80% at 72% 110%,
+        color-mix(in srgb, var(--accent) 34%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        40% 50% at 0% 0%,
+        color-mix(in srgb, var(--accent) 10%, transparent),
+        transparent 70%
+      );
+  }
+  .fcard--hero::before {
+    -webkit-mask-image: radial-gradient(50% 70% at 72% 55%, #000, transparent);
+    mask-image: radial-gradient(50% 70% at 72% 55%, #000, transparent);
   }
 }
 
 @media (max-width: 560px) {
   .fcard {
     min-height: 300px;
+  }
+  .fcard--robot {
+    min-height: 360px;
   }
   .fcard__action {
     flex: 1;

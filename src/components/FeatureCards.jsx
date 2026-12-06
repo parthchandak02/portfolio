@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../hooks/glassMotion';
 import { glassNotes, glassPad } from '../hooks/glassSound';
 import SelectedMark from './SelectedMark';
+import { FEATURED } from '../data/featured';
 import './FeatureCards.css';
 
 // Calls back once, the first time part of the card is on screen. Each moment plays only then, once per visit.
@@ -84,20 +85,14 @@ const LightMoment = ({ card }) => {
     beacon.current?.animate(PULSE, { duration: 1500, easing: 'ease-in-out' });
   };
   useFirstSight(card, () => call(SWATCHES[0]));
+  // The chosen colour lights the whole card: its aura, its rim and its edge on hover
+  useEffect(() => {
+    card.current?.style.setProperty('--light', hue.hue);
+  }, [card, hue]);
   return (
     <>
-      <span
-        ref={glow}
-        className="fcard__glow"
-        style={{ '--light': hue.hue }}
-        aria-hidden="true"
-      />
-      <span
-        ref={beacon}
-        className="fcard__beacon"
-        style={{ '--light': hue.hue }}
-        aria-hidden="true"
-      >
+      <span ref={glow} className="fcard__glow" aria-hidden="true" />
+      <span ref={beacon} className="fcard__beacon" aria-hidden="true">
         <i />
         <i />
         <i />
@@ -229,6 +224,7 @@ const AudioMoment = ({ card, lightMode }) => {
   const [mode, setMode] = useState('none');
   const dark = useRef(!lightMode);
   dark.current = !lightMode;
+  const live = useRef(false); // on screen, with motion allowed: the music keeps playing quietly
 
   const draw = (t) => {
     const cv = canvas.current;
@@ -279,7 +275,8 @@ const AudioMoment = ({ card, lightMode }) => {
     cancelAnimationFrame(frame.current);
     const tick = (t) => {
       draw(t);
-      frame.current = t < until ? requestAnimationFrame(tick) : 0;
+      frame.current =
+        t < until || live.current ? requestAnimationFrame(tick) : 0;
     };
     frame.current = requestAnimationFrame(tick);
   };
@@ -334,6 +331,22 @@ const AudioMoment = ({ card, lightMode }) => {
   useEffect(() => {
     requestAnimationFrame(draw);
   }, [lightMode]);
+  // While the card is on screen the waveform moves, so it reads as sound before anyone presses a thing
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || reducedMotion()) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      live.current = entries[0].isIntersecting;
+      if (live.current && !frame.current) run(0);
+    });
+    io.observe(el);
+    return () => {
+      live.current = false;
+      io.disconnect();
+    };
+    // run and draw only read refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(
     () => () => {
       clear();
@@ -435,7 +448,7 @@ const AlarmMoment = ({ card }) => {
       </span>
       <span className={`fcard__clock is-${phase}`}>
         <span className="fcard__flip">{h}</span>
-        <i>:</i>
+        <i className="fcard__colon">:</i>
         <span className="fcard__flip">{m[0]}</span>
         <span className="fcard__flip">{m[1]}</span>
       </span>
@@ -444,17 +457,56 @@ const AlarmMoment = ({ card }) => {
 };
 
 /**
- * One of Selected work's large cards: the same glass as every tile, and the same details below it (see TileGrid),
- * with one small thing happening inside. The card itself stays still; only that one thing moves, once.
+ * One of Selected work's large cards: the same glass as every tile, and the same details below it (see TileGrid).
+ * Each has its own accent: a stage light rises from its foot, its rim catches the light once as it comes into
+ * view, and on a mouse its glass follows the pointer. Inside, its one small thing plays.
  */
-const FeatureCard = ({ feature, lightMode, open, onOpen }) => {
+const FeatureCard = ({ feature, lightMode, open, onOpen, hero = false }) => {
   const card = useRef(null);
   const { moment } = feature;
+  const index = FEATURED.indexOf(feature);
+
+  // It condenses into view the first time it shows; with reduced motion it is simply there
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return undefined;
+    if (reducedMotion()) {
+      el.dataset.seen = '';
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        el.dataset.seen = '';
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // A soft light under the pointer, on a mouse only
+  useEffect(() => {
+    const el = card.current;
+    const move = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    el.addEventListener('pointermove', move);
+    return () => el.removeEventListener('pointermove', move);
+  }, []);
+
   return (
     <div
       ref={card}
-      className={`lab-tile fcard fcard--${moment}${open ? ' is-open' : ''}`}
+      className={`lab-tile fcard fcard--${moment}${hero ? ' fcard--hero' : ''}${open ? ' is-open' : ''}`}
+      style={{ '--n': hero ? 0 : index - 1 }}
     >
+      <span className="fcard__aura" aria-hidden="true" />
+      <span className="fcard__spot" aria-hidden="true" />
       {moment === 'robot' && <RobotMoment card={card} lightMode={lightMode} />}
       {moment === 'light' && <LightMoment card={card} />}
       <button
@@ -465,12 +517,18 @@ const FeatureCard = ({ feature, lightMode, open, onOpen }) => {
         aria-label={`${feature.name}, ${feature.kind}. ${open ? 'Close' : 'Show'} the details`}
       />
       <div className="fcard__text">
-        <span className="fcard__kind">{feature.kind}</span>
+        <span className="fcard__eyebrow">
+          <span className="fcard__index" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span className="fcard__kind">{feature.kind}</span>
+        </span>
         <h3 className="fcard__name">{feature.name}</h3>
         <p className="fcard__line">{feature.line}</p>
       </div>
       {moment === 'audio' && <AudioMoment card={card} lightMode={lightMode} />}
       {moment === 'alarm' && <AlarmMoment card={card} />}
+      <span className="fcard__rim" aria-hidden="true" />
     </div>
   );
 };
