@@ -8,96 +8,47 @@
   order: 1;
   display: block;
   width: 100%;
-  max-width: 560px;
+  max-width: 520px;
   height: auto;
   margin: auto auto 0;
   overflow: visible;
   pointer-events: none;
-  --zx-body: #a3bcb5;
-  --zx-line: rgba(255, 255, 255, 0.35);
-  --zx-glass: #07080c;
-  --zx-glass-hi: rgba(255, 255, 255, 0.14);
-  --zx-skirt: #0c0d10;
-  --zx-tire: #050608;
-  --zx-hub: #1c1e24;
-  --zx-petal: #d4d8dd;
-  --zx-trim: #111216;
-  --zx-pod: #17191e;
-  --zx-pod-cap: #3a3f4a;
+  --zx-ink: rgba(255, 255, 255, 0.92);
   --zx-shadow: rgba(0, 0, 0, 0.55);
 }
 .lab--light .fcard__vehicle {
-  --zx-body: #b9d0c9;
-  --zx-line: rgba(20, 20, 24, 0.22);
-  --zx-shadow: rgba(20, 20, 24, 0.18);
+  --zx-ink: #16171c;
+  --zx-shadow: rgba(20, 20, 24, 0.16);
 }
-.zx-body {
-  fill: var(--zx-body);
-  stroke: var(--zx-line);
-  stroke-width: 1.5;
-}
-.zx-glass {
-  fill: var(--zx-glass);
-}
-.zx-glass-hi {
-  stop-color: var(--zx-glass-hi);
-}
-.zx-glass-lo {
-  stop-color: var(--zx-glass);
-}
-.zx-glint {
-  fill: rgba(255, 255, 255, 0.05);
-}
-.zx-seam {
-  fill: none;
-  stroke: var(--zx-line);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-.zx-skirt {
-  fill: var(--zx-skirt);
-}
-.zx-cap {
-  fill: var(--zx-hub);
-}
-.zx-pod-cap {
-  fill: var(--zx-pod-cap);
-}
-.zx-tire {
-  fill: var(--zx-tire);
-}
-.zx-hub {
-  fill: var(--zx-hub);
-}
-.zx-petal {
-  fill: var(--zx-petal);
-}
-.zx-trim {
-  fill: var(--zx-trim);
-}
-.zx-pod {
-  fill: var(--zx-pod);
+.zx-icon {
+  fill: var(--zx-ink);
 }
 .zx-shadow {
   fill: var(--zx-shadow);
 }
 .zx-pool {
   fill: var(--light);
-  opacity: 0.5;
-  transition: fill 0.45s ease;
-}
-.zx-lights rect {
-  fill: color-mix(in srgb, var(--light) 72%, #fff);
+  opacity: 0.55;
   transition: fill 0.45s ease;
 }
 .zx-lights-glow rect {
   fill: var(--light);
   transition: fill 0.45s ease;
 }
+.zx-lights rect {
+  fill: color-mix(in srgb, var(--light) 75%, #fff);
+  transition: fill 0.45s ease;
+}
+.zx-lights .zx-screen-light {
+  fill: color-mix(in srgb, var(--light) 40%, transparent);
+}
 .zx-phone-body {
   fill: #0b0c10;
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 1.5;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 0.25;
+}
+.lab--light .zx-phone-body {
+  stroke: rgba(20, 20, 24, 0.5);
 }
 .zx-screen {
   fill: color-mix(in srgb, var(--light) 82%, #000);
@@ -115,10 +66,20 @@
 .zx-ripple {
   fill: none;
   stroke: var(--light);
-  stroke-width: 2;
+  stroke-width: 0.35;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
+}
+.fcard__credit {
+  position: absolute;
+  right: var(--pad);
+  bottom: 6px;
+  z-index: 3;
+  font-family: var(--font-family-label);
+  font-size: 0.68rem;
+  opacity: 0.45;
+  pointer-events: none;
 }
 @keyframes zx-breathe {
   0%,

@@ -103,6 +103,9 @@ const LightMoment = ({ card }) => {
     <>
       <span ref={glow} className="fcard__glow" aria-hidden="true" />
       <ZooxScene lights={beacon} calling={calling} />
+      <span className="fcard__credit">
+        Vehicle icon: Cécile Lanza Parker, Noun Project (CC BY)
+      </span>
       <div className="fcard__light-bar">
         <span className="fcard__note">Simulated light and chime</span>
         <div className="fcard__swatches" role="group" aria-label="Try a color">
