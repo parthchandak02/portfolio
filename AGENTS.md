@@ -258,6 +258,7 @@ strip (`src/data/spectrum.js`), and the short label shown in the sticky band bar
 | --- | --- |
 | `src/data/featured.js` | `FEATURED` array and `featuredName(title)` helper |
 | `src/components/FeatureCards.jsx` | Renders each large card and its `moment` (`light`, `robot`, `audio`, `alarm`), plus `PortfolioDoor` |
+| `src/components/FeatureArt.jsx` | The SVG drawings inside the cards: the Zoox vehicle and phone, the cabin and mixer (styles in `FeatureArt.css`) |
 | `src/components/centiSeedRobot.js` | Lazy-loaded 3D robot canvas for the `robot` moment |
 | `src/components/Timeline.jsx` | Matches `FEATURED` titles to cards and renders the `#selected` section |
 | `src/data/spectrum.js` | Marks one spectrum line per featured pick with `featured: true` and builds `selectedBand` |

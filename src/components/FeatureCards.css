@@ -354,83 +354,6 @@
     );
   transition: background 0.45s ease;
 }
-.fcard__beacon {
-  position: relative;
-  z-index: 1;
-  order: 1;
-  margin: auto auto 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(8px, 2.4cqi, 12px);
-  padding: clamp(10px, 3cqi, 15px) clamp(18px, 5.4cqi, 28px);
-  border-radius: 999px;
-  background: rgba(10, 11, 16, 0.56);
-  border: 1px solid
-    color-mix(in srgb, var(--light) 42%, rgba(255, 255, 255, 0.14));
-  box-shadow:
-    0 0 28px color-mix(in srgb, var(--light) 48%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  transition:
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
-.lab--light .fcard__beacon {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: color-mix(in srgb, var(--light) 52%, rgba(20, 20, 24, 0.15));
-}
-.fcard__beacon::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: calc(100% + 10px);
-  height: 18px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--light) 40%, transparent);
-  filter: blur(12px);
-  opacity: 0.7;
-}
-.fcard__beacon i {
-  display: block;
-  height: clamp(8px, 2.2cqi, 11px);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--light) 78%, #fff);
-  box-shadow: 0 0 12px var(--light);
-  transition:
-    background 0.35s ease,
-    box-shadow 0.35s ease;
-}
-.fcard__beacon i:nth-child(1),
-.fcard__beacon i:nth-child(3) {
-  width: clamp(20px, 6cqi, 30px);
-  opacity: 0.78;
-}
-.fcard__beacon i:nth-child(2) {
-  width: clamp(56px, 17cqi, 88px);
-}
-/* At rest the light keeps signalling softly, left to right, the way a car calls out to its rider */
-@keyframes fcard-signal {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  30% {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .fcard__beacon i {
-    animation: fcard-signal 2.8s ease-in-out infinite;
-  }
-  .fcard__beacon i:nth-child(2) {
-    animation-delay: 0.25s;
-  }
-  .fcard__beacon i:nth-child(3) {
-    animation-delay: 0.5s;
-  }
-}
-
 .fcard__light-bar {
   position: relative;
   z-index: 3;
@@ -558,14 +481,7 @@
   display: grid;
   gap: 8px;
   margin-top: auto;
-  grid-template-rows: clamp(74px, 22cqi, 104px) auto;
   pointer-events: none;
-}
-.fcard__wave {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  display: block;
 }
 .fcard__audio-row {
   display: flex;
@@ -618,136 +534,6 @@
   color: #141418;
 }
 
-/* CALarm: calendar trigger pill + flip clock, framed symmetrically */
-.fcard__alarm-wrap {
-  position: relative;
-  z-index: 1;
-  order: 2;
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  pointer-events: none;
-}
-.fcard__alarm-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -16px 12%;
-  z-index: -1;
-  background: radial-gradient(
-    55% 65% at 50% 58%,
-    rgba(255, 115, 107, 0.18),
-    transparent 76%
-  );
-  pointer-events: none;
-}
-.fcard__alarm-pill {
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-family: var(--font-family-label);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.lab--light .fcard__alarm-pill {
-  color: rgba(20, 20, 24, 0.78);
-  background: rgba(20, 20, 24, 0.06);
-  border-color: rgba(20, 20, 24, 0.11);
-}
-.fcard__alarm-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff7e74;
-  box-shadow: 0 0 8px rgba(255, 126, 116, 0.75);
-}
-.fcard__clock {
-  position: relative;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: #13141b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
-  color: #ff948a;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  transform-origin: 50% 50%;
-  transition:
-    transform 0.7s cubic-bezier(0.32, 0.72, 0, 1),
-    border-radius 0.7s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.4s ease;
-}
-.fcard__clock i {
-  font-style: normal;
-  font-size: clamp(1.5rem, 6cqi, 2.3rem);
-  padding: 0 3px;
-  opacity: 0.65;
-  transform: translateY(-2px);
-}
-.fcard__flip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(52px, 15cqi, 78px);
-  height: clamp(66px, 18cqi, 96px);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #272934 0%, #1d1f28 100%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  font-size: clamp(2.2rem, 9.6cqi, 3.7rem);
-  font-weight: 600;
-}
-.fcard__flip::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1.5px;
-  background: rgba(8, 9, 14, 0.75);
-}
-.fcard__clock.is-pill {
-  transform: scale(0.32);
-  border-radius: 60px;
-}
-@keyframes fcard-ring {
-  0%,
-  100% {
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
-  }
-  30% {
-    box-shadow:
-      0 12px 28px rgba(0, 0, 0, 0.48),
-      0 0 38px 6px rgba(255, 115, 107, 0.46);
-  }
-}
-.fcard__clock.is-ring {
-  animation: fcard-ring 1.3s ease-in-out;
-}
-
-@keyframes fcard-blink {
-  50% {
-    opacity: 0.15;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .fcard__clock.is-rest .fcard__colon {
-    animation: fcard-blink 2s steps(1, end) infinite;
-  }
-}
-
 /* Where the full portfolio starts, after the last card */
 .fdoor {
   display: flex;
@@ -789,7 +575,7 @@
     min-height: 420px;
     --pad: clamp(28px, 3.4vw, 44px);
   }
-  .fcard--hero > .fcard__beacon,
+  .fcard--hero > .fcard__vehicle,
   .fcard--hero > .fcard__light-bar,
   .fcard--hero > .fcard__cue-bar,
   .fcard--hero > .fcard__audio,
@@ -811,12 +597,13 @@
     font-size: 1.15rem;
     max-width: 24rem;
   }
-  .fcard--hero > .fcard__beacon {
+  .fcard--hero > .fcard__vehicle {
     grid-row: 1;
     align-self: center;
     justify-self: center;
+    width: 100%;
+    max-height: 100%;
     margin: 0;
-    transform: scale(1.6);
   }
   .fcard--hero > .fcard__light-bar {
     grid-row: 2;
@@ -858,7 +645,7 @@
     min-height: 300px;
   }
   .fcard--robot {
-    min-height: 360px;
+    min-height: 400px;
   }
   .fcard__action {
     flex: 1;

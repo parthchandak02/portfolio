@@ -3,6 +3,8 @@ import { reducedMotion } from '../hooks/glassMotion';
 import { glassNotes, glassPad } from '../hooks/glassSound';
 import SelectedMark from './SelectedMark';
 import { FEATURED } from '../data/featured';
+import { Cabin, Mixer, ZooxScene } from './FeatureArt';
+import './FeatureArt.css';
 import './FeatureCards.css';
 
 // Calls back once, the first time part of the card is on screen. Each moment plays only then, once per visit.
@@ -72,18 +74,26 @@ const PULSE = [
   { opacity: 1 },
 ];
 
-// Find My Zoox: the glass calls out once with a light and three notes of its own. Each colour has its own notes,
-// the way each rider's car would. Abstract on purpose: it is not the vehicle's real light pattern.
+// Find My Zoox: the car calls out to its rider with a light and three notes of its own, and the rider's phone
+// lights the same colour. Each colour has its own notes, the way each rider's car would. The light pattern is
+// illustrative, not the vehicle's real one.
 const LightMoment = ({ card }) => {
   const [hue, setHue] = useState(SWATCHES[0]);
+  const [calling, setCalling] = useState(false);
   const glow = useRef(null);
   const beacon = useRef(null);
+  const quiet = useRef(0);
   const call = (swatch) => {
     glassNotes(swatch.notes, { gain: 0.035, decay: 0.8 });
     if (reducedMotion()) return;
     glow.current?.animate(PULSE, { duration: 1500, easing: 'ease-in-out' });
     beacon.current?.animate(PULSE, { duration: 1500, easing: 'ease-in-out' });
+    setCalling(false);
+    requestAnimationFrame(() => setCalling(true));
+    clearTimeout(quiet.current);
+    quiet.current = setTimeout(() => setCalling(false), 1800);
   };
+  useEffect(() => () => clearTimeout(quiet.current), []);
   useFirstSight(card, () => call(SWATCHES[0]));
   // The chosen colour lights the whole card: its aura, its rim and its edge on hover
   useEffect(() => {
@@ -92,11 +102,7 @@ const LightMoment = ({ card }) => {
   return (
     <>
       <span ref={glow} className="fcard__glow" aria-hidden="true" />
-      <span ref={beacon} className="fcard__beacon" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
+      <ZooxScene lights={beacon} calling={calling} />
       <div className="fcard__light-bar">
         <span className="fcard__note">Simulated light and chime</span>
         <div className="fcard__swatches" role="group" aria-label="Try a color">
@@ -130,6 +136,15 @@ const RobotMoment = ({ card, lightMode }) => {
   const start = () => {
     if (reducedMotion()) robot.current?.rest();
     else robot.current?.walkIn();
+  };
+  // The sun in the sky moves with the pool of light on the floor, and the robot walks after it
+  const lead = (at) => {
+    if (!robot.current) return;
+    robot.current.follow(at);
+    card.current?.style.setProperty(
+      '--sun-x',
+      `${Math.min(88, Math.max(12, at * 100))}%`
+    );
   };
 
   useEffect(() => {
@@ -185,21 +200,27 @@ const RobotMoment = ({ card, lightMode }) => {
       )
         return;
       const r = el.getBoundingClientRect();
-      robot.current.follow((e.clientX - r.left) / r.width);
+      lead((e.clientX - r.left) / r.width);
     };
     el.addEventListener('pointermove', move);
     return () => el.removeEventListener('pointermove', move);
+    // lead only reads refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card]);
 
   // A click on the floor moves the sun there and nothing else; the rest of the card opens the details
   const tap = (e) => {
     e.stopPropagation();
     const r = card.current.getBoundingClientRect();
-    robot.current?.follow((e.clientX - r.left) / r.width);
+    lead((e.clientX - r.left) / r.width);
   };
 
   return (
     <>
+      <span className="fcard__sky" aria-hidden="true">
+        <span className="fcard__beam" />
+        <span className="fcard__sun" />
+      </span>
       <canvas ref={canvas} className="fcard__robot" aria-hidden="true" />
       <span className="fcard__floor" onClick={tap} aria-hidden="true" />
       <div className="fcard__cue-bar" aria-hidden="true">
@@ -213,79 +234,18 @@ const RobotMoment = ({ card, lightMode }) => {
 };
 
 // The audio patent: music, and sounds that matter more. The more one matters, the further the music steps back,
-// which is what the application describes; the percentages here are for illustration.
+// which is what the application describes; the levels here are for illustration.
 const DUCK = { none: 1, nav: 0.45, urgent: 0.12 };
-const AudioMoment = ({ card, lightMode }) => {
-  const canvas = useRef(null);
-  const state = useRef({ mode: 'none', music: 1, other: 0 });
+const AudioMoment = ({ card }) => {
   const pad = useRef(null);
   const timers = useRef([]);
-  const frame = useRef(0);
   const [mode, setMode] = useState('none');
-  const dark = useRef(!lightMode);
-  dark.current = !lightMode;
-  const live = useRef(false); // on screen, with motion allowed: the music keeps playing quietly
 
-  const draw = (t) => {
-    const cv = canvas.current;
-    if (!cv) return;
-    const s = state.current;
-    s.music += (DUCK[s.mode] - s.music) * 0.11;
-    s.other += ((s.mode === 'none' ? 0 : 1) - s.other) * 0.13;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const w = cv.clientWidth;
-    const h = cv.clientHeight;
-    if (
-      cv.width !== Math.round(w * ratio) ||
-      cv.height !== Math.round(h * ratio)
-    ) {
-      cv.width = Math.round(w * ratio);
-      cv.height = Math.round(h * ratio);
-    }
-    const x = cv.getContext('2d');
-    x.setTransform(ratio, 0, 0, ratio, 0, 0);
-    x.clearRect(0, 0, w, h);
-    const n = Math.floor(w / 7);
-    const mid = h / 2;
-    const ink = dark.current ? 'rgba(255,255,255,0.72)' : 'rgba(20,20,24,0.62)';
-    for (let i = 0; i < n; i += 1) {
-      const px = ((i + 0.5) * w) / n;
-      const wave =
-        0.3 +
-        0.7 *
-          Math.abs(Math.sin(i * 0.42 + t / 620) * Math.sin(i * 0.13 - t / 900));
-      const a = wave * s.music * mid * 0.72;
-      x.fillStyle = ink;
-      x.fillRect(px - 1, mid - a, 2, a * 2);
-      if (s.other > 0.02) {
-        const b =
-          s.other *
-          (0.4 + 0.6 * Math.abs(Math.sin(i * 1.3 + t / 150))) *
-          mid *
-          0.9 *
-          Math.max(0, 1 - Math.abs(i - n * 0.5) / (n * 0.3));
-        x.fillStyle = '#ff5a52';
-        x.fillRect(px + 1.5, mid - b, 2, b * 2);
-      }
-    }
-  };
-
-  // It only draws while something is changing
-  const run = (until) => {
-    cancelAnimationFrame(frame.current);
-    const tick = (t) => {
-      draw(t);
-      frame.current =
-        t < until || live.current ? requestAnimationFrame(tick) : 0;
-    };
-    frame.current = requestAnimationFrame(tick);
-  };
   const clear = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
   const set = (m) => {
-    state.current.mode = m;
     setMode(m);
     pad.current?.setLevel(DUCK[m]);
   };
@@ -310,7 +270,6 @@ const AudioMoment = ({ card, lightMode }) => {
         ],
         { gain: 0.07, decay: 0.4, from: 1 }
       );
-    run(performance.now() + 4200);
     timers.current.push(setTimeout(() => set('none'), 2000));
     timers.current.push(
       setTimeout(() => {
@@ -326,31 +285,10 @@ const AudioMoment = ({ card, lightMode }) => {
     timers.current.push(setTimeout(() => set('nav'), 700));
     timers.current.push(setTimeout(() => set('urgent'), 2500));
     timers.current.push(setTimeout(() => set('none'), 4300));
-    run(performance.now() + 5600);
   });
-  useEffect(() => {
-    requestAnimationFrame(draw);
-  }, [lightMode]);
-  // While the card is on screen the waveform moves, so it reads as sound before anyone presses a thing
-  useEffect(() => {
-    const el = canvas.current;
-    if (!el || reducedMotion()) return undefined;
-    const io = new IntersectionObserver((entries) => {
-      live.current = entries[0].isIntersecting;
-      if (live.current && !frame.current) run(0);
-    });
-    io.observe(el);
-    return () => {
-      live.current = false;
-      io.disconnect();
-    };
-    // run and draw only read refs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   useEffect(
     () => () => {
       clear();
-      cancelAnimationFrame(frame.current);
       pad.current?.stop();
     },
     []
@@ -358,14 +296,23 @@ const AudioMoment = ({ card, lightMode }) => {
 
   return (
     <div className="fcard__audio">
-      <canvas ref={canvas} className="fcard__wave" aria-hidden="true" />
+      <div className="fcard__audio-stage">
+        <Cabin mode={mode} />
+        <Mixer
+          levels={[
+            ['Music', DUCK[mode], 'music'],
+            ['Nav', mode === 'nav' ? 0.85 : 0.04, 'nav'],
+            ['Alert', mode === 'urgent' ? 1 : 0.04, 'urgent'],
+          ]}
+        />
+      </div>
       <div className="fcard__audio-row">
         <span className="fcard__level" aria-live="polite">
           {mode === 'none'
             ? 'Example sounds. Music at full volume'
             : mode === 'nav'
-              ? 'Example sounds. Navigation prompt: music steps back'
-              : 'Example sounds. Urgent alert: music almost silent'}
+              ? 'Navigation prompt: music steps back'
+              : 'Urgent alert: music almost silent'}
         </span>
         <span className="fcard__actions">
           <button
@@ -390,68 +337,97 @@ const AudioMoment = ({ card, lightMode }) => {
   );
 };
 
-// CALarm: a pill opens into the app's flip clock, counts down, rings once, then keeps the visitor's own time
-const clockNow = () => {
-  const d = new Date();
-  return [
-    (d.getHours() % 12 || 12).toString(),
-    String(d.getMinutes()).padStart(2, '0'),
-  ];
-};
+// CALarm: the app's Live Activity on a locked phone in Silent mode. It counts down to the meeting's alarm, and the
+// alarm rings anyway. On first sight the last seconds run out and it rings once; then it counts down for real.
+const REST_LEFT = 299; // seconds before the alarm, at rest
 const AlarmMoment = ({ card }) => {
-  const [digits, setDigits] = useState(clockNow);
-  const [phase, setPhase] = useState('rest');
+  const [left, setLeft] = useState(REST_LEFT);
+  const [ringing, setRinging] = useState(false);
   const timers = useRef([]);
+  const live = useRef(false);
+  const rushing = useRef(false);
+
   useFirstSight(card, () => {
     if (reducedMotion()) return;
     const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
-    setPhase('open');
-    setDigits(['0', '02']);
-    at(280, () => setDigits(['0', '01']));
-    at(580, () => {
-      setDigits(['0', '00']);
-      setPhase('ring');
+    rushing.current = true;
+    setLeft(3);
+    at(450, () => setLeft(2));
+    at(900, () => setLeft(1));
+    at(1350, () => {
+      setLeft(0);
+      setRinging(true);
       glassNotes(
         [
           [1319, 0],
           [1568, 0.12],
+          [1319, 0.36],
+          [1568, 0.48],
         ],
         { gain: 0.04, decay: 0.4, from: 1 }
       );
     });
-    at(1150, () => {
-      setPhase('rest');
-      setDigits(clockNow());
+    at(3000, () => {
+      setRinging(false);
+      setLeft(REST_LEFT);
+      rushing.current = false;
     });
   });
+
+  // While it is on screen it keeps counting down, a second at a time
   useEffect(() => {
-    const t = setInterval(
-      () =>
-        setPhase((p) => {
-          if (p === 'rest') setDigits(clockNow());
-          return p;
-        }),
-      20000
-    );
+    const el = card.current;
+    const io = new IntersectionObserver((entries) => {
+      live.current = entries[0].isIntersecting;
+    });
+    io.observe(el);
+    const t = setInterval(() => {
+      if (!live.current || rushing.current || reducedMotion()) return;
+      setLeft((l) => (l > 1 ? l - 1 : REST_LEFT));
+    }, 1000);
     const list = timers.current;
     return () => {
+      io.disconnect();
       clearInterval(t);
       list.forEach(clearTimeout);
     };
-  }, []);
-  const [h, m] = digits;
+  }, [card]);
+
+  const m = Math.floor(left / 60).toString();
+  const s = String(left % 60).padStart(2, '0');
+  const lockMinute = 59 - Math.ceil(left / 60);
   return (
     <div className="fcard__alarm-wrap" aria-hidden="true">
-      <span className="fcard__alarm-pill">
-        <span className="fcard__alarm-dot" />
-        Calendar alarm · Overrides Silent
-      </span>
-      <span className={`fcard__clock is-${phase}`}>
-        <span className="fcard__flip">{h}</span>
-        <i className="fcard__colon">:</i>
-        <span className="fcard__flip">{m[0]}</span>
-        <span className="fcard__flip">{m[1]}</span>
-      </span>
+      <div className={`fcard__phone${ringing ? ' is-ring' : ''}`}>
+        <span className="fcard__mute" />
+        <div className="fcard__screen">
+          <span className="fcard__status">
+            <span className="fcard__island" />
+            <span className="fcard__silent">
+              <svg viewBox="0 0 16 16">
+                <path d="M8 2.5c-2.2 0-3.6 1.6-3.6 3.8v2.6L3 11h10l-1.4-2.1V6.3C11.6 4.1 10.2 2.5 8 2.5Z M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+                <path className="fcard__slash" d="M2.5 2.5l11 11" />
+              </svg>
+              {ringing ? 'Ringing' : 'Silent'}
+            </span>
+          </span>
+          <span className="fcard__lock-time">
+            10:{String(lockMinute).padStart(2, '0')}
+          </span>
+          <div className="fcard__live">
+            <span className="fcard__live-head">
+              <span>Product sync · 11:00</span>
+              <span>Rings 10:59</span>
+            </span>
+            <span className={`fcard__clock${ringing ? ' is-ring' : ''}`}>
+              <span className="fcard__flip">{m}</span>
+              <i className="fcard__colon">:</i>
+              <span className="fcard__flip">{s[0]}</span>
+              <span className="fcard__flip">{s[1]}</span>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -526,7 +502,7 @@ const FeatureCard = ({ feature, lightMode, open, onOpen, hero = false }) => {
         <h3 className="fcard__name">{feature.name}</h3>
         <p className="fcard__line">{feature.line}</p>
       </div>
-      {moment === 'audio' && <AudioMoment card={card} lightMode={lightMode} />}
+      {moment === 'audio' && <AudioMoment card={card} />}
       {moment === 'alarm' && <AlarmMoment card={card} />}
       <span className="fcard__rim" aria-hidden="true" />
     </div>
