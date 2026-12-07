@@ -3,6 +3,7 @@
   --line: rgba(255, 255, 255, 0.14);
   --fg: rgba(255, 255, 255, 0.94);
   --muted: rgba(255, 255, 255, 0.58);
+  --now: #ff8a5c;
   position: relative;
   border-radius: 18px;
   padding: 20px 24px 10px;
@@ -13,6 +14,7 @@
   --line: rgba(20, 20, 24, 0.14);
   --fg: rgba(20, 20, 24, 0.92);
   --muted: rgba(20, 20, 24, 0.58);
+  --now: #d0602e;
 }
 
 .company__head {
@@ -55,73 +57,106 @@
   filter: invert(1) brightness(0.8);
 }
 
-/* The roles: behind each, the glass fills in for its stretch of the company's years (see CompanyCard). The
-   current role's fill takes the band's colour and fades out, as it hasn't ended. Dates come in on hover. */
+/* The roles. With several at one company they hang on a vertical line, newest at the top, one dot each, so a
+   promotion reads as the next step up. The current role's dot is lit in the band's colour and marked "Now".
+   Every role shows its dates and length, with no hover needed (phones have none). */
 .company__roles {
+  --dot: 11px;
+  --rail-x: 5px; /* centre of the dot, from the role's left edge */
+  --dot-y: 23px; /* centre of the dot, from the top of the role: level with the title */
   list-style: none;
   margin: 6px 0 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 0;
 }
 .company__role {
   position: relative;
   margin: 0;
+}
+/* The line joins this role's dot to the next (older) one */
+.company--many .company__role:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--rail-x) - 1px);
+  /* from just under this dot to just above the next, so the dots stay open rings */
+  top: calc(var(--dot-y) + var(--dot) / 2 + 4px);
+  bottom: calc(var(--dot) / 2 + 4px - var(--dot-y));
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.company--many .company__role.is-current:not(:last-child)::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--now) 70%, transparent),
+    var(--line)
+  );
 }
 .company__role-head {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 14px;
   width: calc(100% + 24px);
   margin: 0 -12px;
   padding: 14px 12px;
   border-radius: 12px;
+  transition: background 0.3s ease;
+}
+.company--many .company__role-head {
+  width: calc(100% + 12px);
+  margin: 0 -12px 0 0;
+  padding-left: 0;
+}
+.company__role-head:hover,
+.company__role-head:focus-visible,
+.company__role.is-open .company__role-head {
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.company--many .company__role-head:hover,
+.company--many .company__role-head:focus-visible,
+.company--many .company__role.is-open .company__role-head {
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--rail-x) * 2 + 4px),
+    color-mix(in srgb, var(--fg) 5%, transparent) calc(var(--rail-x) * 2 + 4px)
+  );
 }
 .company__role-head:focus-visible {
   outline: 2px solid #ff6b35;
   outline-offset: 2px;
 }
-.company__fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: -1;
-  border-radius: 10px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--fg) 8%, transparent),
-    color-mix(in srgb, var(--fg) 3%, transparent)
-  );
-  transition: background 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+.company__dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  margin-top: calc(var(--dot-y) - 14px - var(--dot) / 2);
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  background: transparent;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease;
 }
-.company__role.is-current .company__fill {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--band-hue, #f0875a) 24%, transparent),
-    transparent
-  );
+.company__role-head:hover .company__dot {
+  border-color: var(--fg);
 }
-.company__role-head:hover .company__fill,
-.company__role.is-open .company__fill,
-.company__role-head:focus-visible .company__fill {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--band-hue, #f0875a) 28%, transparent),
-    color-mix(in srgb, var(--band-hue, #f0875a) 8%, transparent)
-  );
+.company__role.is-current .company__dot {
+  border-color: var(--now);
+  background: var(--now);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--now) 22%, transparent);
 }
 .company__role-text {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 16px;
+  display: grid;
+  gap: 3px;
   flex: 1;
   min-width: 0;
 }
@@ -131,32 +166,34 @@
   line-height: 1.3;
   transition: color 0.3s ease;
 }
+.company__now {
+  display: inline-block;
+  vertical-align: 0.08em;
+  margin-right: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-family-label);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--now);
+  background: color-mix(in srgb, var(--now) 16%, transparent);
+}
 .company__role-date {
   font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   color: var(--muted);
-  opacity: 0;
-  filter: blur(6px);
-  transform: translateY(-3px);
-  transition:
-    opacity 0.45s cubic-bezier(0.32, 0.72, 0, 1),
-    filter 0.45s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
 }
-.company__role-head:hover .company__role-date,
-.company__role-head:focus-visible .company__role-date,
-.company__role.is-open .company__role-date {
-  opacity: 1;
-  filter: none;
-  transform: none;
+.company__role-length {
+  opacity: 0.8;
 }
-.company__role.is-current .company__role-title,
 .company__role.is-highlighted .company__role-title,
 .company__role[data-current] .company__role-title {
   color: #ff8a5c;
 }
-.company--light .company__role.is-current .company__role-title,
 .company--light .company__role[data-current] .company__role-title {
   color: #d0602e;
 }
@@ -176,6 +213,10 @@
 
 .company__detail-body {
   padding: 4px 0 22px;
+}
+/* An open role's details sit to the right of the line, which keeps running down to the next role */
+.company--many .company__detail {
+  margin-left: calc(var(--dot) + 14px);
 }
 
 /* The card on the band bar's lit line takes on a little of the band's colour in its glass, with no edge */
@@ -200,8 +241,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .company__chev,
-  .company__fill,
-  .company__role-date {
+  .company__dot,
+  .company__role-head {
     transition: none;
   }
 }

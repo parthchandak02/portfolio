@@ -1,4 +1,4 @@
-// Tenure lines and the glass behind each role (src/components/companySpan.js).
+// Tenure lines and the dates shown on each role (src/components/companySpan.js).
 // CompanyCard shows these on every job and degree. Run with `npm test`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -9,8 +9,8 @@ import {
   ends,
   lengthOf,
   monthOf,
-  roleFill,
   roleLength,
+  shortDate,
 } from '../src/components/companySpan.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -88,16 +88,22 @@ test('a span that is still open runs through this month', () => {
   const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const from = `${monthName(prev.getMonth())} ${prev.getFullYear()}`;
   assert.equal(lengthOf(from, 'Present'), '2 mos');
-  assert.equal(lengthOf('October 2018', 'Present'), companyLength([
-    { item: { date: 'October 2026 - Present' } },
-    { item: { date: 'October 2018 - January 2022' } },
-  ]));
+  assert.equal(
+    lengthOf('October 2018', 'Present'),
+    companyLength([
+      { item: { date: 'October 2026 - Present' } },
+      { item: { date: 'October 2018 - January 2022' } },
+    ])
+  );
 });
 
 test('only a range is given a tenure line', () => {
   assert.equal(roleLength('May 2018'), null);
   assert.equal(roleLength('May 2018 - August 2018'), '4 mos');
-  assert.equal(roleLength('October 2026 - Present'), lengthOf('October 2026', 'Present'));
+  assert.equal(
+    roleLength('October 2026 - Present'),
+    lengthOf('October 2026', 'Present')
+  );
   // Day-precise ends match the same months as dates without a day.
   assert.equal(
     roleLength('October 25, 2026 - Present'),
@@ -118,81 +124,34 @@ test('a later role that ended does not cut off an earlier role that ran longer',
     'January 2020 - January 2021'
   );
   assert.equal(companyLength(ended), lengthOf('January 2020', 'December 2025'));
-  const glass = roleFill(ended, 'June 2022 - December 2025');
-  assert.ok(parseFloat(glass.left) >= 0);
-  assert.ok(parseFloat(glass.left) + parseFloat(glass.width) <= 100.000001);
-
   const open = roles('March 2024 - June 2024', 'January 2020 - Present');
   assert.equal(companyLength(open), lengthOf('January 2020', 'Present'));
-  const openGlass = roleFill(open, 'January 2020 - Present');
-  assert.equal(openGlass.left, '0%');
-  assert.equal(parseFloat(openGlass.width), 100);
 });
 
-test('one role fills the card and has no company total', () => {
-  const tesla = roles('May 2018 - August 2018');
-  assert.equal(companyLength(tesla), null);
-  assert.deepEqual(roleFill(tesla, 'May 2018 - August 2018'), {
-    left: '0%',
-    width: '100%',
-  });
+test('one role has no company total', () => {
+  assert.equal(companyLength(roles('May 2018 - August 2018')), null);
 });
 
-test('a date with no month, or a company that lasts one month, fills the card', () => {
-  assert.deepEqual(roleFill(roles('2018', '2016'), '2016'), {
-    left: '0%',
-    width: '100%',
-  });
-  assert.deepEqual(
-    roleFill(roles('May 2018 - May 2018', 'May 2018 - May 2018'), 'May 2018 - May 2018'),
-    { left: '0%', width: '100%' }
+test('role dates shorten their months and keep Present and odd dates as written', () => {
+  assert.equal(shortDate('October 2018 - January 2022'), 'Oct 2018 – Jan 2022');
+  assert.equal(shortDate('October 2026 - Present'), 'Oct 2026 – Present');
+  assert.equal(shortDate('May 2018 - Aug 2018'), 'May 2018 – Aug 2018');
+  assert.equal(shortDate('October 25, 2026'), 'Oct 25, 2026');
+  assert.equal(shortDate('2016 - 2018'), '2016 – 2018');
+  assert.equal(
+    shortDate('Filed June 2024, published January 2026'),
+    'Filed June 2024, published January 2026'
   );
 });
 
-test('glass shares the company years, and a short role stays visible', () => {
-  // August 2015 through May 2018 is 34 months, counting both ends.
-  const wsu = roles('August 2016 - May 2018', 'August 2015 - May 2016');
-  assert.equal(companyLength(wsu), '2 yrs 10 mos');
-  assert.deepEqual(roleFill(wsu, 'August 2015 - May 2016'), {
-    left: '0%',
-    width: '29.411764705882355%',
-  });
-  assert.deepEqual(roleFill(wsu, 'August 2016 - May 2018'), {
-    left: '35.294117647058826%',
-    width: '64.70588235294117%',
-  });
-
-  // January 2000 through December 2020. A one-month role at the end would
-  // otherwise start past the right edge and shrink to a hairline.
-  const long = roles(
-    'December 2020 - December 2020',
-    'January 2010 - December 2010',
-    'January 2000 - January 2000'
-  );
-  assert.deepEqual(roleFill(long, 'December 2020 - December 2020'), {
-    left: '94%',
-    width: '6%',
-  });
-  assert.deepEqual(roleFill(long, 'January 2010 - December 2010'), {
-    left: '47.61904761904761%',
-    width: '6%',
-  });
-  assert.deepEqual(roleFill(long, 'January 2000 - June 2010'), {
-    left: '0%',
-    width: '50%',
-  });
-});
-
-test('the portfolio roles keep the tenure and glass the page shows', () => {
+test('the portfolio roles keep the tenure the page shows', () => {
   const { bySection } = loadCards(root);
   const cards = ['experience', 'education'].flatMap((id) => bySection[id]);
   const at = (category, company) =>
     cards
       .filter(
         (item) =>
-          item.category === category &&
-          item.company === company &&
-          !item.parent
+          item.category === category && item.company === company && !item.parent
       )
       .sort((a, b) => newestFirst(a.date, b.date))
       .map((item) => ({ item }));
@@ -219,19 +178,7 @@ test('the portfolio roles keep the tenure and glass the page shows', () => {
   assert.equal(companyLength(wsu), '2 yrs 10 mos');
   assert.equal(roleLength(wsu[0].item.date), '1 yr 10 mos');
   assert.equal(roleLength(wsu[1].item.date), '10 mos');
-  assert.deepEqual(roleFill(wsu, wsu[1].item.date).left, '0%');
-  assert.equal(
-    parseFloat(roleFill(wsu, wsu[0].item.date).left) >
-      parseFloat(roleFill(wsu, wsu[1].item.date).left),
-    true
-  );
-
-  assert.equal(
-    roleLength(
-      at('experience', 'Tesla')[0].item.date
-    ),
-    '4 mos'
-  );
+  assert.equal(roleLength(at('experience', 'Tesla')[0].item.date), '4 mos');
   assert.equal(companyLength(at('experience', 'Tesla')), null);
   assert.equal(
     roleLength(at('experience', 'BERG Manufacturing')[0].item.date),
@@ -247,10 +194,12 @@ test('the portfolio roles keep the tenure and glass the page shows', () => {
 test('CompanyCard and UITypewriter match Present as its own word', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
-  for (const rel of ['src/components/CompanyCard.jsx', 'src/components/UITypewriter.jsx']) {
+  for (const rel of [
+    'src/components/CompanyCard.jsx',
+    'src/components/UITypewriter.jsx',
+  ]) {
     const src = fs.readFileSync(path.join(root, rel), 'utf8');
     assert.match(src, /\/\\bpresent\\b\/i/, rel);
     assert.doesNotMatch(src, /\/present\/i/, rel);
   }
 });
-
