@@ -7,6 +7,7 @@ import { glowPrism } from '../hooks/prismGlow';
 import { swarmLight } from '../hooks/swarmLight';
 import SelectedMark from './SelectedMark';
 import { place } from './spectroPlace';
+import { readerItems } from './spectroReader';
 import './Spectrograph.css';
 
 const SWITCH_MS = 140; // ms a mouse aimed at the readout's link must rest before a line it passes takes over
@@ -182,13 +183,7 @@ const Spectrograph = ({ lightMode = false, handedOver = false, onBand }) => {
   }, [band, onBand]);
 
   const sectionRef = useRef(null);
-  const all = useMemo(
-    () =>
-      spectrumBands.flatMap((band) =>
-        band.items.map((item) => ({ item, band }))
-      ),
-    []
-  );
+  const all = useMemo(() => readerItems(spectrumBands), []);
   const rows = useMemo(
     () =>
       spectrumBands.map((band) => ({
@@ -706,7 +701,7 @@ const Spectrograph = ({ lightMode = false, handedOver = false, onBand }) => {
         )}
       </div>
 
-      {/* Plain list for screen readers: every item with its link */}
+      {/* Plain list for screen readers: every item with its link, earlier years first */}
       <ul className="spectro__sr">
         {all.map(({ item, band }) => (
           <li key={`${band.key}-${item.title}`}>

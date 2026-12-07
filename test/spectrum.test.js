@@ -14,6 +14,7 @@ import {
   newestFirst as cardsNewestFirst,
   startOf as cardsStartOf,
 } from '../scripts/cards.mjs';
+import { readerItems } from '../src/components/spectroReader.js';
 import { FEATURED } from '../src/data/featured.js';
 import { labProjects } from '../src/data/lab.js';
 import { SECTIONS } from '../src/data/sections.js';
@@ -309,4 +310,45 @@ test('coloured bands run from the red end of the beam toward violet', () => {
     waves,
     [...waves].sort((a, b) => b - a)
   );
+});
+
+test('the screen reader list reads each band from earlier to later', () => {
+  const src = fs.readFileSync(
+    path.join(root, 'src/components/Spectrograph.jsx'),
+    'utf8'
+  );
+  assert.match(src, /readerItems\(spectrumBands\)/);
+
+  for (const entry of spectrumBands) {
+    const times = readerItems([entry]).map((row) => row.item.t);
+    assert.deepEqual(
+      times,
+      [...times].sort((a, b) => a - b),
+      entry.key
+    );
+  }
+
+  const projects = readerItems(spectrumBands).filter(
+    (row) => row.band.key === 'projects'
+  );
+  const projectAt = (title) =>
+    projects.findIndex((row) => row.item.title === title);
+  // February 2017 sits on the left of the strip. The list used to read the
+  // 2026 lab experiments first, because those cards are stored first.
+  assert.ok(
+    projectAt('Center for Materials Research - ACRT Furnace System') <
+      projectAt('jobwright')
+  );
+
+  const judging = readerItems(spectrumBands).filter(
+    (row) => row.band.key === 'judging'
+  );
+  const judgingAt = (title) =>
+    judging.findIndex((row) => row.item.title === title);
+  // March and April hackathons are stored after the October peer reviews.
+  assert.ok(
+    judgingAt('HackMerced XI') <
+      judgingAt('International Journal of Social Robotics')
+  );
+  assert.ok(judgingAt('LA Hacks 2026') < judgingAt('Discover Applied Sciences'));
 });
