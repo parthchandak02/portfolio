@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import CardDetail from './CardDetail';
-import { companyLength, roleFill, roleLength } from './companySpan';
+import { companyLength, roleLength, shortDate } from './companySpan';
 import Molten from './Molten';
 import './CompanyCard.css';
 
 /**
- * One organisation in the timeline, with its roles inside it, newest first, so a run of roles at one company
- * reads as one continuous stretch. Behind each role, the glass fills in for the part of the company's years it
- * covers; its dates come in on hover or once opened. Each role is its own .timeline__item (the strip,
- * the band bar and the typewriter find it by title) and opens to its details.
+ * One organisation in the timeline, with its roles inside it, newest first. When there are several, they sit on
+ * a vertical line with a dot each, so a run of promotions reads top to bottom at a glance; the current role's
+ * dot is lit and marked "Now". Every role shows its dates and length without hover. Each role is its own
+ * .timeline__item (the strip, the band bar and the typewriter find it by title) and opens to its details.
  *
  * roles: [{ item, attrs, highlighted }], newest first; childrenOf: projects done in a role, by its title
  */
@@ -68,15 +68,17 @@ const CompanyCard = ({ roles, childrenOf = {}, lightMode = false }) => {
                 onClick={() => toggle(item.title)}
                 aria-expanded={isOpen}
               >
-                <span
-                  className="company__fill"
-                  style={roleFill(roles, item.date)}
-                  aria-hidden="true"
-                />
+                {roles.length > 1 && (
+                  <span className="company__dot" aria-hidden="true" />
+                )}
                 <span className="company__role-text">
                   <span className="company__role-title">{item.title}</span>
                   <span className="company__role-date">
-                    {[item.date, length].filter(Boolean).join(' · ')}
+                    {current && <span className="company__now">Now</span>}
+                    <time>{shortDate(item.date)}</time>
+                    {length && (
+                      <span className="company__role-length"> · {length}</span>
+                    )}
                   </span>
                 </span>
                 <ChevronDown

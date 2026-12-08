@@ -1,4 +1,4 @@
-// How long a role lasted, and where its glass sits on a company card (see CompanyCard).
+// How long a role lasted, and how its dates read on a company card (see CompanyCard).
 // A date with a month counts both ends, the way a tenure line does ("3 yrs 4 mos").
 // Present means this month. A year with no month cannot be measured.
 
@@ -81,24 +81,14 @@ export const companyLength = (roles) => {
   return formatMonths(span.stop - span.start + 1);
 };
 
-// Where a role's glass sits across the company's years, as a share of the card.
-// One role, or a date with no month, fills the card. A sliver stays at least 6% wide,
-// and nothing starts past 94%, so a short recent role remains visible.
-export const roleFill = (roles, date) => {
-  const span = spanOf(roles);
-  const [a, b] = ends(date).map(monthOf);
-  if (
-    roles.length === 1 ||
-    a == null ||
-    b == null ||
-    !span ||
-    !(span.stop > span.start)
-  )
-    return { left: '0%', width: '100%' };
-  const months = span.stop - span.start + 1;
-  const left = Math.min(94, ((a - span.start) / months) * 100);
-  return {
-    left: `${left}%`,
-    width: `${Math.max(6, ((b - a + 1) / months) * 100)}%`,
-  };
-};
+// A role's dates as the card shows them: "October 2018 - January 2022" -> "Oct 2018 – Jan 2022".
+// Only "Month Year" ends (with an optional day) are shortened; anything else is kept as written.
+export const shortDate = (date = '') =>
+  date
+    .split(' - ')
+    .map((end) =>
+      monthOf(end) == null || /\bpresent\b/i.test(end)
+        ? end.trim()
+        : end.trim().replace(/^([a-z]{3})[a-z]*\.?/i, '$1')
+    )
+    .join(' – ');
