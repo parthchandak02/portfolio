@@ -53,6 +53,9 @@
     "three-stdlib": "^2.36.0",
     "zod": "4.6.7"
   },
+  "overrides": {
+    "css-what": "8.1.0"
+  },
   "scripts": {
     "cleanup:port": "node -e \"const {execSync}=require('node:child_process');try{const pids=execSync('lsof -ti tcp:3000',{stdio:['ignore','pipe','ignore']}).toString().trim();if(pids){execSync('kill-port 3000',{stdio:'ignore'});}}catch(_){process.exit(0);}\"",
     "prestart": "npm run cleanup:port",
