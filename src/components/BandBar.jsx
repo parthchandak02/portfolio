@@ -497,7 +497,7 @@ const BandBar = ({ category, title, lightMode = false }) => {
                   </span>
                   <span className="bandbar__label" aria-live="polite">
                     {shown.key === 'projects' && label === 'Lab'
-                      ? '27 experiments'
+                      ? `${timelineDataByCategory.lab.length} experiments`
                       : label}
                   </span>
                 </>

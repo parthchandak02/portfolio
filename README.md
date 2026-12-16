@@ -141,7 +141,7 @@ The eight bands, each with its own colour on the strip and the bar:
 | Impact | Volunteering and fundraising |
 | Recognition | Awards, talks and press |
 | Memberships | Professional societies |
-| Projects | Built work, plus the Lab: 27 public side projects shown as one card of tiles |
+| Projects | Built work, plus the Lab: 37 public side projects shown as one card of tiles |
 
 <div align="center">
 

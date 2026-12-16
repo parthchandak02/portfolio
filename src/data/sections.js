@@ -31,6 +31,8 @@ export const SECTIONS = [
     noun: 'experiments',
     preview: [
       'jobwright',
+      'parkwaits',
+      'branch',
       'tide',
       'inkwell',
       'aeris',
@@ -38,8 +40,6 @@ export const SECTIONS = [
       'wc26',
       'orbiter',
       'echo',
-      'rift',
-      'atmos',
     ],
   },
   { id: 'projects', layout: 'tiles' },
