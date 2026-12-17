@@ -65,7 +65,15 @@ const FADE = {
   shatter: { out: 0.22, back: 0.62, dur: 0.5 },
   vortex: { out: 0.22, back: 0.95, dur: 0.5 },
 };
-const ui = () => [...document.querySelectorAll('.layout > :not(.scene3d)')];
+// Layers hidden by their own styles (the reading veil, until reading begins) are left alone: fading one "back
+// in" would show it, at full strength, until the fade ended, dimming the whole scene behind the page
+const hiddenByStyle = (el) =>
+  typeof getComputedStyle === 'function' &&
+  Number(getComputedStyle(el).opacity) === 0;
+const ui = () =>
+  [...document.querySelectorAll('.layout > :not(.scene3d)')].filter(
+    (el) => !hiddenByStyle(el)
+  );
 
 /**
  * Switch modes. `apply` flips the app's state. The scene starts its half at once; the page changes colour

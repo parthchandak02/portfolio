@@ -1,224 +1,39 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { animate } from 'motion';
-import Molten from './Molten';
-import { tileGlassOutline } from './tileGlassOutline';
+import Disclosure from './Disclosure';
+import { DISCLOSE_MS } from './disclosure';
 import { resolveShownRows, syncShownRows } from './tileGridRows';
-import {
-  CLOSE_MS,
-  GLASS_EASE_ARRAY,
-  OPEN_MS,
-  reducedMotion,
-} from '../hooks/glassMotion';
+import { reducedMotion } from '../hooks/glassMotion';
 
-// How many columns a grid is laid out in right now (its columns follow the width), and the gap between its rows
-const useLayout = (ref) => {
-  const [layout, setLayout] = useState({ cols: 1, gap: 12 });
+// How many columns a grid is laid out in right now (its columns follow the width)
+const useColumns = (ref) => {
+  const [cols, setCols] = useState(1);
   useLayoutEffect(() => {
     const grid = ref.current;
     if (!grid) return undefined;
     const measure = () => {
-      const css = getComputedStyle(grid);
-      const cols = Math.max(
-        1,
-        css.gridTemplateColumns.split(' ').filter(Boolean).length
-      );
-      const gap = parseFloat(css.rowGap) || 0;
-      setLayout((l) => (l.cols === cols && l.gap === gap ? l : { cols, gap }));
+      const tracks = getComputedStyle(grid).gridTemplateColumns;
+      setCols(Math.max(1, tracks.split(' ').filter(Boolean).length));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(grid);
     return () => ro.disconnect();
   }, [ref]);
-  return layout;
-};
-
-const R = 16; // a tile's corners
-
-/**
- * The glass of the opened tile and its details as one shape, joined by a neck, like a folder tab: once the neck has
- * mostly formed, the tile hands its own glass over to the shape (data-joined), the very same glass, so there is no
- * join to see. It follows the tile and the details as they flow (see Molten). Opening, it pours down out of the
- * tile and spreads out across the row; closing, it gathers back in and up into the tile. When another tile in the
- * row opens, the old tile's neck closes up into it as the new tile's opens down from it, both at once, each in
- * its own place (nothing moves along the row), and the details stay open at their height. Its box covers only the
- * row and the details, so the blur behind it stays small.
- */
-const TabGlass = ({ grid, row, tile, gap, open }) => {
-  const shape = useRef(null);
-  const edge = useRef(null);
-  const joins = useRef({}); // how open each tile's neck is, 0..1
-  const spread = useRef(0); // how far the details have spread out from under the necks, 0..1
-  const redraw = useRef(null);
-
-  useLayoutEffect(() => {
-    const g = grid.current;
-    if (!g) return undefined;
-    const tileEl = (i) => g.querySelector(`[data-tile="${i}"]`);
-    const draw = () => {
-      const el = tileEl(tile);
-      if (!el || !shape.current) return;
-      const top = el.offsetTop;
-      const foot = top + el.offsetHeight;
-      // Each neck opens out from the middle of its tile's foot to its full width. A tile whose neck is mostly
-      // open hands its glass to the shape: the two are the same glass, swapped in one frame.
-      const necks = [];
-      const caps = [];
-      Object.entries(joins.current).forEach(([i, a]) => {
-        const t = tileEl(i);
-        if (!t) return;
-        const j = spread.current > 0.02 && a > 0.5;
-        t.toggleAttribute('data-joined', j);
-        const c = t.offsetLeft + t.offsetWidth / 2;
-        const half = (t.offsetWidth / 2) * a;
-        const n = { x0: c - half, x1: c + half };
-        if (a > 0.01) necks.push(n);
-        if (j) caps.push({ t, n });
-      });
-      necks.sort((m, n) => m.x0 - n.x0);
-      const d = g.querySelector(`.tile-drawer[data-row="${row}"]`);
-      const b = d ? d.offsetTop + d.offsetHeight : foot;
-      const W = g.clientWidth;
-      const k = spread.current;
-      const lo = Math.min(...necks.map((n) => n.x0));
-      const hi = Math.max(...necks.map((n) => n.x1));
-      const out = necks.length
-        ? tileGlassOutline(
-            necks,
-            foot,
-            foot + gap,
-            b,
-            lo * (1 - k),
-            hi + (W - hi) * k,
-            top
-          )
-        : null;
-      const clip = [];
-      const line = [];
-      const f = foot - top;
-      caps.forEach(({ t, n }) => {
-        const x0 = t.offsetLeft;
-        const x1 = x0 + t.offsetWidth;
-        const side = `L${x0} ${R} Q${x0} 0 ${x0 + R} 0 L${x1 - R} 0 Q${x1} 0 ${x1} ${R} L${x1} ${f}`;
-        clip.push(`M${x0} ${f + 1} ${side} L${x1} ${f + 1} Z`);
-        // Its edge runs round the top, and along its foot either side of the neck
-        line.push(`M${x0} ${f} ${side}`);
-        if (n.x0 > x0 + 0.5) line.push(`M${x0} ${f} L${n.x0} ${f}`);
-        if (n.x1 < x1 - 0.5) line.push(`M${n.x1} ${f} L${x1} ${f}`);
-        shape.current.style.setProperty(
-          '--tab-hue',
-          t.style.getPropertyValue('--band-hue')
-        );
-      });
-      if (out) {
-        clip.push(out.clip);
-        line.push(out.edge);
-      }
-      const box = {
-        top: `${top}px`,
-        height: `${Math.max(0, Math.max(b, caps.length ? foot : top) - top)}px`,
-      };
-      Object.assign(shape.current.style, box, {
-        clipPath: clip.length ? `path("${clip.join(' ')}")` : 'path("M0 0")',
-      });
-      Object.assign(edge.current.ownerSVGElement.style, box);
-      edge.current.setAttribute('d', line.join(' '));
-    };
-    redraw.current = draw;
-    // This tile's neck opens as every other's closes, from wherever they are
-    const start = { ...joins.current };
-    const fresh = Object.keys(start).length === 0;
-    if (!(tile in start)) start[tile] = 0;
-    const step = (v) => {
-      Object.keys(start).forEach((i) => {
-        joins.current[i] =
-          start[i] + ((Number(i) === tile ? 1 : 0) - start[i]) * v;
-      });
-      draw();
-    };
-    let run;
-    let live = true;
-    if (fresh || !open || reducedMotion()) {
-      if (open) step(1);
-    } else {
-      run = animate(0, 1, {
-        duration: OPEN_MS / 1000,
-        ease: GLASS_EASE_ARRAY,
-        onUpdate: step,
-      });
-      run.then(() => {
-        if (!live) return;
-        Object.keys(joins.current).forEach((i) => {
-          if (Number(i) !== tile) {
-            delete joins.current[i];
-            tileEl(i)?.removeAttribute('data-joined');
-          }
-        });
-        draw();
-      });
-    }
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(g);
-    return () => {
-      live = false;
-      ro.disconnect();
-      run?.stop();
-    };
-  }, [grid, row, tile, gap, open]);
-
-  // Leaving the page, every tile it joined has its own glass whole again
-  useLayoutEffect(
-    () => () => {
-      grid.current?.querySelectorAll('[data-joined]').forEach((el) => {
-        if (el.closest('.tile-grid') === grid.current)
-          el.removeAttribute('data-joined');
-      });
-    },
-    [grid]
-  );
-
-  // Pour out and spread as it opens, gather back in and up into the tile as it closes
-  useLayoutEffect(() => {
-    if (reducedMotion()) {
-      spread.current = open ? 1 : 0;
-      redraw.current?.();
-      return undefined;
-    }
-    const run = animate(spread.current, open ? 1 : 0, {
-      duration: (open ? OPEN_MS : CLOSE_MS) / 1000,
-      ease: open ? [0.5, 0, 0.1, 1] : [0.4, 0, 0.2, 1],
-      onUpdate: (v) => {
-        spread.current = v;
-        redraw.current?.();
-      },
-      onComplete: () => redraw.current?.(),
-    });
-    return () => run.stop();
-  }, [open]);
-
-  return (
-    <>
-      <span ref={shape} className="tab-glass" aria-hidden="true" />
-      <svg className="tab-glass__edge" aria-hidden="true">
-        <path ref={edge} />
-      </svg>
-    </>
-  );
+  return cols;
 };
 
 /**
- * A grid of tiles whose opened tile stays put and becomes the tab of one piece of glass: its details form in a
- * full-width row under the tile's row (see Molten), and the glass runs down from the tile and spreads across
- * under it (see TabGlass). Opening another tile closes the open one fully first (see Timeline), then opens it.
+ * A grid of tiles whose opened tile stays put and is marked as open, while its details open in a full-width panel
+ * under the tile's row (see Disclosure). Opening another tile closes the open one fully first (see Timeline), then
+ * opens it.
  *
  * entries: [{ key, attrs, tile, detail }]: attrs go on the tile's wrapper, tile renders the tile, detail renders
  * what opens under it. holdKey names a tile waiting to open while another closes: it holds still meanwhile.
  */
 const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
   const grid = useRef(null);
-  const { cols, gap } = useLayout(grid);
-  // Each row's details remember the tile key they last showed, so they can melt away showing it, until they close
+  const cols = useColumns(grid);
+  // Each row's details remember the tile key they last showed, so they can close showing it
   const shown = useRef({});
   const laidOut = useRef(cols);
   const {
@@ -243,7 +58,7 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
     settle((n) => n + 1);
   };
 
-  // While one tile's glass melts away and then another's forms, the tile that was clicked holds still on the
+  // While one tile's details close and then another's open, the tile that was clicked holds still on the
   // screen, however the rows around it move; then its details come into view, without moving it off the screen
   const drawers = useRef({});
   const held = at >= 0 ? at : entries.findIndex((e) => e.key === holdKey);
@@ -256,7 +71,7 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
     // Where the tile sits in the scrolled content, so the reader's own scrolling is left alone
     const at0 = () => el.getBoundingClientRect().top + scroller.scrollTop;
     let top = at0();
-    const end = performance.now() + Math.max(OPEN_MS, CLOSE_MS) + 80;
+    const end = performance.now() + DISCLOSE_MS * 2 + 80;
     const hold = () => {
       const drift = at0() - top;
       if (Math.abs(drift) > 0.5) {
@@ -283,7 +98,7 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
           behavior: reducedMotion() ? 'auto' : 'smooth',
         });
     };
-    const t = at >= 0 && setTimeout(reveal, Math.max(OPEN_MS, CLOSE_MS) + 120);
+    const t = at >= 0 && setTimeout(reveal, DISCLOSE_MS + 120);
     const stop = setTimeout(() => ro.disconnect(), end - performance.now());
     return () => {
       ro.disconnect();
@@ -292,19 +107,9 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
     };
   }, [held, at, row]);
 
-  const { rows, byRow } = resolveShownRows(shown.current, entries);
+  const { byRow } = resolveShownRows(shown.current, entries);
   return (
     <div className="lab__grid tile-grid" ref={grid}>
-      {rows.map(({ row: r, index: i }) => (
-        <TabGlass
-          key={`glass-${r}`}
-          grid={grid}
-          row={r}
-          tile={i}
-          gap={gap}
-          open={r === row}
-        />
-      ))}
       {entries.map((e, i) => {
         const r = Math.floor(i / cols);
         const rowEnd = i === Math.min(entries.length - 1, (r + 1) * cols - 1);
@@ -319,14 +124,11 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
               {e.tile(() => (i === at ? onClose() : onOpen(e.key)), i === at)}
             </div>
             {rowEnd && entry && (
-              <Molten
+              <Disclosure
                 open={r === row}
                 contentKey={entry.key}
                 className="tile-drawer"
-                style={{
-                  '--band-hue': entry.attrs.style?.['--band-hue'],
-                  '--gap': `${gap}px`,
-                }}
+                style={{ '--band-hue': entry.attrs.style?.['--band-hue'] }}
                 role="region"
                 aria-label="Details"
                 data-row={r}
@@ -340,7 +142,7 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
                 >
                   {entry.detail()}
                 </div>
-              </Molten>
+              </Disclosure>
             )}
           </Fragment>
         );

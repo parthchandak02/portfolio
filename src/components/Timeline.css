@@ -313,130 +313,35 @@
   margin-bottom: 0;
 }
 
-/* An opened tile hands its glass over to one shape that runs from it down into its details (see TileGrid). The
-   shape is the very same glass, swapped in within one frame (no transition), so nothing changes but that the tile
-   now flows on below. Its picture squares off at the foot to meet it. */
-.tile-grid {
-  position: relative;
-}
+/* An opened tile stays as it is, marked by its border, and its details open in a panel spanning the row under it
+   (see TileGrid): the same card surface, corners and edge as the tiles. */
 .timeline__tiles .lab-tile {
   transition:
-    border-color 0.4s ease,
-    box-shadow 0.5s ease,
-    border-radius 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    clip-path 0.64s cubic-bezier(0.32, 0.72, 0, 1);
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
-.timeline__tiles .timeline__item[data-joined] .lab-tile {
-  transition: none;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border-radius: 16px 16px 0 0;
-  clip-path: inset(0 0 -1px 0 round 16px 16px 0 0);
+.timeline__tiles .timeline__item.is-open > .lab-tile {
+  border-color: color-mix(in srgb, var(--band-hue, #ff6b35) 55%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--band-hue, #ff6b35) 30%, transparent),
+    var(--glass-shadow-base);
 }
-/* Joined, a photo melts into the glass on all four sides, and most towards the tile's foot, so nothing marks where
-   the tile ends and the neck begins; its shade goes too, and the title reads on the glass there */
-.timeline__tiles .ctile--photo .ctile__img,
-.timeline__tiles .ctile--photo::before {
-  transition:
-    opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    filter 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    -webkit-mask-position 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    mask-position 0.64s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.timeline__tiles .ctile--photo::before {
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 75%);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent 75%);
-  -webkit-mask-size: 100% 300%;
-  mask-size: 100% 300%;
-  -webkit-mask-position: 0 0;
-  mask-position: 0 0;
-}
-.timeline__tiles .timeline__item[data-joined] .ctile--photo::before {
-  -webkit-mask-position: 0 60%;
-  mask-position: 0 60%;
-}
-.timeline__tiles .timeline__item[data-joined] .ctile--photo .ctile__img {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
-    linear-gradient(to bottom, transparent, #000 6%, #000 66%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
-    linear-gradient(to bottom, transparent, #000 6%, #000 66%, transparent 100%);
-  mask-composite: intersect;
-}
-.timeline__tiles .timeline__item[data-joined] .ctile--photo .ctile__name {
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
-}
-.lab--light .timeline__item[data-joined] .ctile--veiled.is-open {
-  color: rgba(20, 20, 24, 0.92);
-}
-.lab--light .timeline__item[data-joined] .ctile--veiled.is-open .ctile__name {
-  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
-}
-/* The year sits on the photo, which still shows at the top */
-.lab--light .timeline__item[data-joined] .ctile--veiled.is-open .ctile__year {
-  color: #fff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-.lab--light .timeline__item[data-joined] .ctile--veiled.is-open::before {
-  opacity: 0;
-}
-
-/* The shape: the tiles' own glass, its edge their edge, tinted like them when its tile is the lit one */
-.tab-glass {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 0;
-  pointer-events: none;
-  background: var(--glass-bg-base);
-  transition: box-shadow 0.5s ease;
-  -webkit-backdrop-filter: var(--glass-blur-subtle);
-  backdrop-filter: var(--glass-blur-subtle);
-  clip-path: path('M0 0');
-}
-.tile-grid:has(> .timeline__item[data-joined][data-current]) > .tab-glass {
-  box-shadow: inset 0 0 0 100vmax
-    color-mix(in srgb, var(--tab-hue, transparent) 12%, transparent);
-}
-.tab-glass__edge {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.tab-glass__edge path {
-  fill: none;
-  stroke: var(--glass-border-base);
-  stroke-width: 1;
-}
-/* The details row starts right at the tile's foot, so the glass can run straight down from it */
 .tile-drawer {
   grid-column: 1 / -1;
-  position: relative;
-  isolation: isolate;
-  margin-top: calc(-1 * var(--gap, 12px));
 }
 .tile-drawer__inner {
   position: relative;
-  padding: calc(var(--gap, 12px) + 26px) 28px 28px;
-}
-/* The shape carries the glass, so the row's own band of light would show past its edges */
-.tile-drawer .molten__sheen {
-  display: none;
+  padding: 24px; /* the company cards' inset */
+  border-radius: 16px;
+  border: 1px solid var(--glass-border-base);
+  background: var(--card-surface);
+  box-shadow: var(--glass-shadow-base);
+  -webkit-backdrop-filter: var(--glass-blur-subtle);
+  backdrop-filter: var(--glass-blur-subtle);
 }
 @media (max-width: 560px) {
   .tile-drawer__inner {
-    padding: calc(var(--gap, 10px) + 20px) 18px 22px;
+    padding: 18px 16px;
   }
 }
 

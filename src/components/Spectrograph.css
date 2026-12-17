@@ -75,7 +75,7 @@
 }
 @media (max-width: 768px) {
   .spectro-toggle {
-    top: 170px;
+    top: 178px; /* 124px + 44px + 10px gap, the same rhythm as the buttons above */
     right: 16px;
     width: 44px;
     height: 44px;

@@ -12,15 +12,17 @@ import Layout from './components/Layout';
 import LightToggle from './components/LightToggle';
 import LockToggle from './components/LockToggle';
 import PlayModeToggle from './components/PlayModeToggle';
+import ScenePicker from './components/ScenePicker';
 import Timeline from './components/Timeline';
 import BandBar from './components/BandBar';
 import ContactButton from './components/ContactButton';
-import SoundToggle from './components/SoundToggle';
 import UITypewriter from './components/UITypewriter';
 import useLightMode from './hooks/useLightMode';
 import { applyColorMode } from './hooks/colorMode';
 import { switchMode } from './hooks/modeShift';
 import useGlobalMouse from './hooks/useGlobalMouse';
+import useScene from './hooks/useScene';
+import { sceneById } from './scenes';
 import useScrollHighlight, {
   scrollCardToLine,
 } from './hooks/useScrollHighlight';
@@ -69,6 +71,8 @@ export default function App() {
   const { lightMode, toggleLightMode } = useLightMode();
   // Single source of truth for all mouse state
   const { isLocked, toggleLock, viewportPosition } = useGlobalMouse();
+  // Which background scene is up: the prism, or another from src/scenes (?scene=robot, or the picker)
+  const { scene, setScene } = useScene();
 
   // Play mode state - toggle between interactive mode and resume reading mode.
   // First visit: play mode. Returning visitors, and anyone arriving on a #section link, get the record.
@@ -87,7 +91,7 @@ export default function App() {
         toggleLock();
       }
     } else {
-      // Exiting play mode (returning to resume): automatically lock to avoid distracting rainbow
+      // Back to the record: hold the beam, so it drifts on its own and keeps the rainbow lit behind the page
       if (!isLocked) {
         toggleLock();
       }
@@ -133,7 +137,7 @@ export default function App() {
     ];
   }, []);
 
-  // Resume mode starts with the beam locked, matching what the toggle does at runtime
+  // The record starts with the beam held (drifting on its own, see Scene), matching the toggle at runtime
   useEffect(() => {
     markVisited();
     if (!isPlayMode && !isLocked) {
@@ -215,6 +219,7 @@ export default function App() {
         {/* 3D Canvas Background */}
         <Suspense fallback={null}>
           <Canvas3D
+            scene={scene}
             lightMode={lightMode}
             viewportPosition={viewportPosition}
             isLocked={isLocked}
@@ -224,36 +229,33 @@ export default function App() {
           />
         </Suspense>
 
-        {/* Quiet full-bleed backdrop veil once reading begins, softening the raw 3D beam behind cards */}
-        <div
-          className={`scroll-veil${handedOver ? ' is-active' : ''} ${lightMode ? 'scroll-veil--light' : 'scroll-veil--dark'}`}
-          aria-hidden="true"
-        />
-
         {/* One contact button, always on screen */}
         <ContactButton
           lightMode={lightMode}
           away={isPlayMode}
           reading={handedOver}
         />
-        <SoundToggle away={isPlayMode} reading={handedOver} />
 
         {/* UI Overlay Layer */}
         <div
-          className={`layout__ui${handedOver ? ' layout__ui--reading' : ''}${atTop ? ' layout__ui--top' : ''}${isPlayMode ? ' layout__ui--play' : ''}`}
+          className={`layout__ui${handedOver ? ' layout__ui--reading' : ''}${atTop ? ' layout__ui--top' : ''}${isPlayMode ? ' layout__ui--play' : ''}${sceneById(scene).usesLock ? '' : ' layout__ui--nolock'}`}
         >
           {/* Fixed UI Components */}
           <LightToggle lightMode={lightMode} onToggle={flipMode} />
-          <LockToggle
-            isLocked={isLocked}
-            onToggle={toggleLock}
-            lightMode={lightMode}
-          />
+          {sceneById(scene).usesLock && (
+            <LockToggle
+              isLocked={isLocked}
+              onToggle={toggleLock}
+              lightMode={lightMode}
+            />
+          )}
           <PlayModeToggle
             isPlayMode={isPlayMode}
             onToggle={togglePlayMode}
             lightMode={lightMode}
+            label={sceneById(scene).play[lightMode ? 1 : 0]}
           />
+          <ScenePicker scene={scene} onPick={setScene} />
           {!isPlayMode && (
             <BandBar
               category={visibleCategory}

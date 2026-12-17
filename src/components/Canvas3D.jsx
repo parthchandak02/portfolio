@@ -1,14 +1,57 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, LUT } from '@react-three/postprocessing';
 import { LUTCubeLoader } from 'postprocessing';
-import Scene from './Scene';
-import { Bubbles } from './Bubbles';
 import { SwarmLight } from './SwarmLight';
-import { ModeShift } from './ModeShift';
 import { modeShift, endShift } from '../hooks/modeShift';
 import { QUALITY } from '../hooks/quality';
+import { DEFAULT_SCENE, preloadScene, sceneById } from '../scenes';
+
+// The background is one of the scenes in src/scenes (see docs/scenes.md). Each loads on its own the first time
+// it is picked; the canvas, the colour grade, the warm-up and the loading screen's signal are shared.
+const lazyScenes = new Map();
+const sceneComponent = (id) => {
+  if (!lazyScenes.has(id))
+    lazyScenes.set(
+      id,
+      lazy(() => preloadScene(id))
+    );
+  return lazyScenes.get(id);
+};
+
+// How long a scene that doesn't play its own switch takes to cross over: the background eases across while the
+// page is faded out, and the switch ends as the page comes back (see hooks/modeShift)
+const SHIFT_MS = 1000;
+const PAGE = {
+  light: new THREE.Color('#f4f5f7'),
+  dark: new THREE.Color('black'),
+};
+
+// Eases the background between the two modes' colours, for scenes without a transition of their own
+const SoftBackdrop = ({ lightMode }) => {
+  const { scene } = useThree();
+  const goal = lightMode ? PAGE.light : PAGE.dark;
+  useEffect(() => {
+    if (!(scene.background instanceof THREE.Color))
+      scene.background = goal.clone();
+  }, [scene, goal]);
+  useFrame((_, delta) => {
+    const bg = scene.background;
+    if (bg instanceof THREE.Color && !bg.equals(goal))
+      bg.lerp(goal, Math.min(1, delta * 7));
+  });
+  return null;
+};
 
 // Both scenes and the switch's effects stay mounted (the one not showing hidden and idle), so no shader is
 // compiled at the moment you switch, which stalled phones for a second or two. As soon as the scene is up,
@@ -123,6 +166,7 @@ const Finish = memo(({ lut }) => {
 });
 
 const Canvas3D = ({
+  scene: sceneId = DEFAULT_SCENE,
   lightMode,
   viewportPosition,
   isLocked,
@@ -130,6 +174,8 @@ const Canvas3D = ({
   focusHue = null,
   isPlayMode = false,
 }) => {
+  const entry = sceneById(sceneId);
+  const SceneView = sceneComponent(entry.id);
   const loaded = useLoader(LUTCubeLoader, '/lut/F-6800-STD.cube');
   // The colour grade loads as 32-bit float data, which iPhones can't filter (no OES_texture_float_linear):
   // sampled that way it reads as black, and the whole scene went dark. Half floats filter on every WebGL2
@@ -147,13 +193,14 @@ const Canvas3D = ({
     return loaded;
   }, [loaded]);
 
-  // Which scene is up. Switching modes plays a transition (see hooks/modeShift) during which both are awake:
-  // the one leaving does its exit, the one arriving its entrance, and the switch's own effects run between them.
-  // Without one (motion reduced), the scenes simply swap.
+  // Switching modes plays a transition (see hooks/modeShift). The scene hears of it through `shift`, set the
+  // moment you switch, before the page has changed; once its half is done the switch ends (endShift), which
+  // lets the next one start. A scene that plays its own transition ends it itself (onShiftDone); for any
+  // other, the canvas ends it once the background has eased across. Without one (motion reduced), the scenes
+  // simply swap.
   const want = lightMode ? 'light' : 'dark';
   const [shown, setShown] = useState(want);
   const [shift, setShift] = useState(null);
-  // the scene starts its half the moment you switch, before the page has changed (see hooks/modeShift)
   useEffect(() => {
     const start = () => setShift(modeShift.kind);
     window.addEventListener('modeshift', start);
@@ -169,8 +216,12 @@ const Canvas3D = ({
     setShift(null);
     endShift();
   }, [want]);
-  const dark = shown === 'dark' || Boolean(shift);
-  const light = shown === 'light' || Boolean(shift);
+  const ownsShift = Boolean(entry.ownsShift);
+  useEffect(() => {
+    if (!shift || ownsShift) return undefined;
+    const timer = setTimeout(finish, SHIFT_MS);
+    return () => clearTimeout(timer);
+  }, [shift, ownsShift, finish]);
 
   return (
     <Canvas
@@ -196,29 +247,29 @@ const Canvas3D = ({
         pointerEvents: 'none', // Allow UI events to pass through, global tracking handles 3D
       }}
     >
-      <color attach="background" args={[lightMode ? '#f4f5f7' : 'black']} />{' '}
-      {/* pearl white, the same as --page-light (cook round 6) */}
-      {/* Dark mode is the prism and its beam; light mode, soap bubbles (a white page can't show added light) */}
-      <Bubbles
-        active={light}
-        interactive={isPlayMode || !isLocked}
-        canPop={isPlayMode}
-        viewportPosition={viewportPosition}
-        tint={focusHue}
-        shift={shift}
-      />
-      <Scene
-        active={dark}
-        lightMode={false}
-        viewportPosition={viewportPosition}
-        isLocked={isLocked}
-        focusWave={focusWave}
-        shift={shift}
-      />
-      <ModeShift kind={shift} onDone={finish} />
-      <Warmup />
-      <Ready />
-      <SwarmLight lightMode={lightMode} />
+      {ownsShift ? (
+        // pearl white, the same as --page-light (cook round 6); the scene's switch draws its own sweep
+        <color attach="background" args={[lightMode ? '#f4f5f7' : 'black']} />
+      ) : (
+        <SoftBackdrop lightMode={lightMode} />
+      )}
+      {/* The loading screen waits for the scene's own code; picking another keeps this one up until it loads */}
+      <Suspense fallback={null}>
+        <SceneView
+          key={entry.id}
+          lightMode={lightMode}
+          viewportPosition={viewportPosition}
+          isLocked={isLocked}
+          isPlayMode={isPlayMode}
+          focusWave={focusWave}
+          focusHue={focusHue}
+          shift={shift}
+          onShiftDone={finish}
+        />
+        <Warmup key={`warm-${entry.id}`} />
+        <Ready />
+        <SwarmLight lightMode={lightMode} />
+      </Suspense>
       <Finish lut={texture} />
     </Canvas>
   );

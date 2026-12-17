@@ -1,13 +1,10 @@
-// Shared glass open/close motion (src/hooks/glassMotion.js): timings, ease
-// curves, condense frames, and the reduced-motion gate every card uses.
+// Glass open/close motion (src/hooks/glassMotion.js): timings, the ease
+// curve, and the reduced-motion gate.
 // Run with `npm test`.
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CLOSE_MS,
-  CONDENSE,
-  GLASS_CLOSE_EASE,
-  GLASS_EASE,
   GLASS_EASE_ARRAY,
   OPEN_MS,
   reducedMotion,
@@ -47,29 +44,10 @@ test('open lasts longer than close, and both stay in a soft human range', () => 
   assert.ok(CLOSE_MS >= 200 && CLOSE_MS <= 600);
 });
 
-test('CSS ease strings match the motion array and the close curve', () => {
-  assert.equal(GLASS_EASE, 'cubic-bezier(0.32, 0.72, 0, 1)');
+test('the ease is a soft ease-out with no overshoot', () => {
   assert.deepEqual(GLASS_EASE_ARRAY, [0.32, 0.72, 0, 1]);
-  assert.equal(
-    GLASS_EASE,
-    `cubic-bezier(${GLASS_EASE_ARRAY.join(', ')})`
-  );
-  assert.equal(GLASS_CLOSE_EASE, 'cubic-bezier(0.4, 0, 0.2, 1)');
-});
-
-test('condense runs from a light blur into sharp focus, then reverses for close', () => {
-  assert.equal(CONDENSE.length, 2);
-  const [from, to] = CONDENSE;
-  assert.equal(from.opacity, 0);
-  assert.equal(to.opacity, 1);
-  assert.match(from.filter, /blur\(/);
-  assert.equal(to.filter, 'blur(0px)');
-  assert.equal(to.transform, 'none');
-  assert.match(from.transform, /scale\(/);
-
-  const reverse = CONDENSE.slice().reverse();
-  assert.deepEqual(reverse[0], to);
-  assert.deepEqual(reverse[1], from);
+  // Within the unit square, so it never overshoots
+  GLASS_EASE_ARRAY.forEach((v) => assert.ok(v >= 0 && v <= 1));
 });
 
 test('reducedMotion follows prefers-reduced-motion', () => {

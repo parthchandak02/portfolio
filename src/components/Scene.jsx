@@ -20,6 +20,17 @@ import {
 const PULSE_MS = 1500; // the pulse's run from the prism to the rainbow's far end
 const CATCH_MS = 900; // the flare's swell and settle
 
+// The rainbow is the site's highlight, so it never goes dark. While the beam is held (the record, and any
+// phone, where a finger scrolling the page shouldn't steer it), its source drifts slowly along an arc on the
+// left that always strikes the prism: from straight left to a little below, between the two boxes on that
+// side, so the beam never clips one and glances away. The rainbow fans gently back and forth as it drifts.
+const DRIFT_FROM = 0.02; // radians below straight left
+const DRIFT_TO = 0.26;
+const DRIFT_PERIOD = 38; // seconds for one sweep there and back
+const RAINBOW_LIT = 2.5;
+// Should the beam ever miss (a pointer steering it off the prism), the rainbow keeps this much of its light
+const RAINBOW_FLOOR = 1.1;
+
 // `active` is false while light mode is up: the scene stays mounted, so its shaders and buffers are ready the
 // moment you switch back, but it is hidden and does no work.
 const Scene = ({
@@ -43,6 +54,13 @@ const Scene = ({
   const beamLight = useMemo(() => ({ value: 1 }), []);
 
   const { viewport, invalidate } = useThree();
+  // Where the beam comes from, in scene units: glides to the drifting source while held, follows the pointer
+  // otherwise. Starts on the drift arc so the first frame already lights the prism.
+  const source = useRef(null);
+  const still = useMemo(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    []
+  );
 
   // Fix stale closure issue - use ref to store current lock state
   const isLockedRef = useRef(false);
@@ -121,32 +139,48 @@ const Scene = ({
       root.current.visible = false;
       return;
     }
-    // Always update positions if viewportPosition is available (whether locked or not)
-    if (viewportPosition) {
-      // Update flare position
-      if (flare.current) {
-        lerpV3(
-          flare.current.position,
-          [viewportPosition.x * 4, viewportPosition.y * 4, 5],
-          0.1
-        );
-      }
+    // Held: the drifting source. Free: the pointer, followed directly.
+    const reach = Math.max((viewport.width / 2) * 0.7, 2.6);
+    const sweep = still
+      ? 0.5
+      : 0.5 -
+        0.5 * Math.cos((state.clock.elapsedTime * 2 * Math.PI) / DRIFT_PERIOD);
+    const below = DRIFT_FROM + (DRIFT_TO - DRIFT_FROM) * sweep;
+    const held = isLockedRef.current || !viewportPosition;
+    const goalX = held
+      ? -Math.cos(below) * reach
+      : (viewportPosition.x * viewport.width) / 2;
+    const goalY = held
+      ? -Math.sin(below) * reach
+      : (viewportPosition.y * viewport.height) / 2;
+    if (!source.current) source.current = { x: goalX, y: goalY };
+    const follow = held ? 0.04 : 1;
+    source.current.x += (goalX - source.current.x) * follow;
+    source.current.y += (goalY - source.current.y) * follow;
+    const fromX = source.current.x;
+    const fromY = source.current.y;
 
-      // Update beam ray
-      const mouseX = (viewportPosition.x * viewport.width) / 2;
-      const mouseY = (viewportPosition.y * viewport.height) / 2;
-      boxreflect.current.setRay([mouseX, mouseY, 0], [0, 0, 0]);
-      // where the light runs, for the switch to light mode to scatter it
-      modeShift.beam = {
-        fx: mouseX,
-        fy: mouseY,
-        hx: hit.current.x,
-        hy: hit.current.y,
-        ox: 0,
-        oy: 0,
-        out: rainbow.current.rotation.z,
-      };
+    // Update flare position
+    if (flare.current) {
+      lerpV3(
+        flare.current.position,
+        [(fromX / viewport.width) * 8, (fromY / viewport.height) * 8, 5],
+        0.1
+      );
     }
+
+    // Update beam ray
+    boxreflect.current.setRay([fromX, fromY, 0], [0, 0, 0]);
+    // where the light runs, for the switch to light mode to scatter it
+    modeShift.beam = {
+      fx: fromX,
+      fy: fromY,
+      hx: hit.current.x,
+      hy: hit.current.y,
+      ox: 0,
+      oy: 0,
+      out: rainbow.current.rotation.z,
+    };
 
     // Switching modes (see hooks/modeShift). To light: the beam overloads the prism, then the scene gives way
     // to its shards. To dark: the scene waits unseen until the droplets' flash, then the prism and the boxes
@@ -194,11 +228,11 @@ const Scene = ({
       );
     if (p >= 1) glow.current = null;
 
-    // Animate rainbow intensity
+    // Animate rainbow intensity: full while the beam strikes the prism, never below the floor
     lerp(
       rainbow.current.material,
       'emissiveIntensity',
-      isPrismHit ? 2.5 * lit * (1 + overload * 0.6) : 0,
+      (isPrismHit ? RAINBOW_LIT : RAINBOW_FLOOR) * lit * (1 + overload * 0.6),
       lit < 1 ? 1 : 0.1
     );
     spot.current.intensity = rainbow.current.material.emissiveIntensity;

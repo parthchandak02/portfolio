@@ -82,6 +82,9 @@
   /* Ultra-subtle backgrounds - minimal white overlay for liquid glass effect */
   --glass-bg-base: rgba(255, 255, 255, 0.02);
   --glass-bg-hover: rgba(255, 255, 255, 0.05);
+  /* Cards that carry reading (company cards, tiles in the portfolio, opened details): near opaque, so the rainbow
+     behind the page only tints them and every word reads */
+  --card-surface: rgba(14, 15, 21, 0.88);
 
   /* Subtle borders that barely create an edge - more like light refraction */
   --glass-border-base: rgba(255, 255, 255, 0.08);
@@ -142,6 +145,7 @@
   --color-highlight-active-shadow: var(--color-highlight-active-shadow-light);
   --glass-bg-base: rgba(255, 255, 255, 0.72);
   --glass-bg-hover: rgba(255, 255, 255, 0.92);
+  --card-surface: rgba(250, 250, 252, 0.9);
   --glass-border-base: rgba(15, 23, 42, 0.08);
   --glass-border-hover: rgba(15, 23, 42, 0.16);
   --glass-shadow-base:
@@ -517,33 +521,6 @@ textarea {
 html.is-shifting,
 html.is-shifting * {
   transition: none !important;
-}
-
-/* Calm full-bleed backdrop behind cards once reading starts, keeping a soft ambient glow without harsh beams */
-.scroll-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.scroll-veil.is-active {
-  opacity: 1;
-}
-.scroll-veil--dark {
-  background: radial-gradient(
-    ellipse 88% 68% at 50% 46%,
-    rgba(5, 6, 9, 0.985),
-    rgba(3, 4, 6, 0.996)
-  );
-}
-.scroll-veil--light {
-  background: radial-gradient(
-    ellipse 85% 65% at 50% 45%,
-    rgba(244, 245, 247, 0.84),
-    rgba(244, 245, 247, 0.96)
-  );
 }
 
 /* Room under the hero for the prism and rainbow. On a phone it clears the prism apex cleanly before

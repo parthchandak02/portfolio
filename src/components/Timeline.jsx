@@ -11,7 +11,7 @@ import { sectionOf } from '../data/sections';
 import { FEATURED } from '../data/featured';
 import SelectedMark from './SelectedMark';
 import { bandForSection, newestFirst, spectrumBands } from '../data/spectrum';
-import { CLOSE_MS } from '../hooks/glassMotion';
+import { DISCLOSE_MS } from './disclosure';
 import './Timeline.css';
 
 // A section's visible title, where its band holds groups of different kinds (see data/sections.js)
@@ -141,7 +141,7 @@ const Timeline = ({
           setNextTile(null);
           setOpenTile(key);
         },
-        openTile ? CLOSE_MS + 80 : CLOSE_MS
+        openTile ? DISCLOSE_MS + 80 : DISCLOSE_MS
       );
     } else {
       setOpenTile(key);
