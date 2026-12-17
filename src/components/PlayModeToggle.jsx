@@ -9,8 +9,14 @@ import {
 import './PlayModeToggle.css';
 
 // The playground's toy: the prism in dark mode, soap bubbles in light mode
-const PlayModeToggle = ({ isPlayMode, onToggle, lightMode = false }) => {
-  const play = lightMode ? 'Play with bubbles' : 'Play with prism';
+// (another background scene names its own toy through `label`)
+const PlayModeToggle = ({
+  isPlayMode,
+  onToggle,
+  lightMode = false,
+  label = null,
+}) => {
+  const play = label ?? (lightMode ? 'Play with bubbles' : 'Play with prism');
   const [First, Second] = lightMode ? [Bubbles, Droplet] : [Pyramid, Rainbow];
   return (
     <button

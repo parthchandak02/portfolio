@@ -1,0 +1,100 @@
+/* Scene picker: the fifth round button, below the spectrograph's chevron (light 20, lock 78, play 136,
+   chevron 194 on a desktop) */
+.scene-picker {
+  position: fixed;
+  top: 252px;
+  right: 20px;
+  z-index: 100;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.scene-picker__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scene-picker-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scene-picker__icon svg {
+  stroke: currentColor;
+}
+
+@keyframes scene-picker-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dark-mode .scene-picker {
+  color: rgba(255, 255, 255, 0.9);
+}
+.dark-mode .scene-picker:hover {
+  color: rgba(255, 255, 255, 1);
+}
+.light-mode .scene-picker {
+  color: rgba(0, 0, 0, 0.8);
+}
+.light-mode .scene-picker:hover {
+  color: rgba(0, 0, 0, 1);
+}
+
+.scene-picker:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 3px;
+}
+
+/* Its label, like the other round buttons': on hover and keyboard focus */
+.scene-picker:hover > .ui-hint,
+.scene-picker:focus-visible > .ui-hint {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Like its neighbours it belongs to the top screen: it steps aside once reading starts, and in the playground */
+.layout__ui--reading .scene-picker,
+.layout__ui--play .scene-picker {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .scene-picker {
+    top: 222px; /* the chevron's 170px + 44px + 8px */
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+  .scene-picker:hover > .ui-hint {
+    opacity: 0;
+  }
+}
+
+/* On a phone the column of buttons ends level with the spectrograph's strip, so this one waits in the bottom
+   corner, out of the way of the strip and the name (the contact button has moved to the top there) */
+@media (max-width: 560px) {
+  .scene-picker {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-picker__icon {
+    animation: none;
+  }
+}

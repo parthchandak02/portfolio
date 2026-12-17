@@ -395,3 +395,22 @@ test('a cancelled fade-out still changes the page', async () => {
   assert.equal(dom.timeouts.length, 1);
   assert.equal(dom.timeouts[0].delay, 620);
 });
+
+test('a layer its own styles hide (the reading veil) is not faded, so it never flashes over the scene', async () => {
+  const dom = installDom();
+  const saved = globalThis.getComputedStyle;
+  const veil = { animate: () => assert.fail('the hidden veil was animated') };
+  const layers = [...document.querySelectorAll('.layout > :not(.scene3d)')];
+  document.querySelectorAll = () => [veil, ...layers];
+  globalThis.getComputedStyle = (el) => ({ opacity: el === veil ? '0' : '1' });
+  try {
+    switchMode(true, () => {});
+    await flush();
+    dom.timeouts[0].fn();
+    // the two visible layers fade out and back; the veil is never touched
+    assert.equal(dom.animations.length, 4);
+  } finally {
+    if (saved === undefined) delete globalThis.getComputedStyle;
+    else globalThis.getComputedStyle = saved;
+  }
+});

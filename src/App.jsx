@@ -12,6 +12,7 @@ import Layout from './components/Layout';
 import LightToggle from './components/LightToggle';
 import LockToggle from './components/LockToggle';
 import PlayModeToggle from './components/PlayModeToggle';
+import ScenePicker from './components/ScenePicker';
 import Timeline from './components/Timeline';
 import BandBar from './components/BandBar';
 import ContactButton from './components/ContactButton';
@@ -20,6 +21,8 @@ import useLightMode from './hooks/useLightMode';
 import { applyColorMode } from './hooks/colorMode';
 import { switchMode } from './hooks/modeShift';
 import useGlobalMouse from './hooks/useGlobalMouse';
+import useScene from './hooks/useScene';
+import { sceneById } from './scenes';
 import useScrollHighlight, {
   scrollCardToLine,
 } from './hooks/useScrollHighlight';
@@ -68,6 +71,8 @@ export default function App() {
   const { lightMode, toggleLightMode } = useLightMode();
   // Single source of truth for all mouse state
   const { isLocked, toggleLock, viewportPosition } = useGlobalMouse();
+  // Which background scene is up: the prism, or another from src/scenes (?scene=robot, or the picker)
+  const { scene, setScene } = useScene();
 
   // Play mode state - toggle between interactive mode and resume reading mode.
   // First visit: play mode. Returning visitors, and anyone arriving on a #section link, get the record.
@@ -214,6 +219,7 @@ export default function App() {
         {/* 3D Canvas Background */}
         <Suspense fallback={null}>
           <Canvas3D
+            scene={scene}
             lightMode={lightMode}
             viewportPosition={viewportPosition}
             isLocked={isLocked}
@@ -251,7 +257,9 @@ export default function App() {
             isPlayMode={isPlayMode}
             onToggle={togglePlayMode}
             lightMode={lightMode}
+            label={sceneById(scene).play[lightMode ? 1 : 0]}
           />
+          <ScenePicker scene={scene} onPick={setScene} />
           {!isPlayMode && (
             <BandBar
               category={visibleCategory}
