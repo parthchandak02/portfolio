@@ -1,5 +1,4 @@
-// The reader's light or dark choice, remembered the same way sound remembers
-// mute (`pc-muted` in glassSound.js). Nothing stored follows the system.
+// The reader's light or dark choice, remembered in localStorage. Nothing stored follows the system.
 // `colorModeBoot` is that decision inlined into the page head, so the document
 // is already in the right mode before the first paint.
 
@@ -15,7 +14,7 @@ export const resolveLight = (stored, systemLight) => {
   return !!systemLight;
 };
 
-// Use window.localStorage (same as glassSound.js): bare globalThis.localStorage in Node
+// Use window.localStorage: bare globalThis.localStorage in Node
 // is an experimental getter that warns when tests call these helpers without --localstorage-file.
 const defaultStorage = () =>
   typeof window === 'undefined' ? null : window.localStorage;

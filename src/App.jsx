@@ -15,7 +15,6 @@ import PlayModeToggle from './components/PlayModeToggle';
 import Timeline from './components/Timeline';
 import BandBar from './components/BandBar';
 import ContactButton from './components/ContactButton';
-import SoundToggle from './components/SoundToggle';
 import UITypewriter from './components/UITypewriter';
 import useLightMode from './hooks/useLightMode';
 import { applyColorMode } from './hooks/colorMode';
@@ -236,7 +235,6 @@ export default function App() {
           away={isPlayMode}
           reading={handedOver}
         />
-        <SoundToggle away={isPlayMode} reading={handedOver} />
 
         {/* UI Overlay Layer */}
         <div

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../hooks/glassMotion';
-import { glassNotes } from '../hooks/glassSound';
 import SelectedMark from './SelectedMark';
 import { FEATURED } from '../data/featured';
 import { ZooxScene } from './FeatureArt';
@@ -194,15 +193,6 @@ const AlarmMoment = ({ card }) => {
     at(1350, () => {
       setLeft(0);
       setRinging(true);
-      glassNotes(
-        [
-          [1319, 0],
-          [1568, 0.12],
-          [1319, 0.36],
-          [1568, 0.48],
-        ],
-        { gain: 0.04, decay: 0.4, from: 1 }
-      );
     });
     at(3000, () => {
       setRinging(false);

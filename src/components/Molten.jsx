@@ -7,7 +7,6 @@ import {
   OPEN_MS,
   reducedMotion,
 } from '../hooks/glassMotion';
-import { glassSound } from '../hooks/glassSound';
 import { cancelMoltenClose, startMoltenClose } from './moltenMotion';
 import './Molten.css';
 
@@ -74,7 +73,6 @@ const Molten = ({
     const o = outer.current;
     if (!open || !o) return;
     const from = cancelMoltenClose(closing, o) ?? height.current;
-    glassSound(from ? 'switch' : 'open');
     flowing.current?.cancel();
     flow(fit(), from);
     if (reducedMotion()) return;
@@ -129,7 +127,6 @@ const Molten = ({
     const o = outer.current;
     if (open || !mounted || !o) return undefined;
     const from = o.getBoundingClientRect().height;
-    glassSound('close');
     flowing.current?.cancel();
     height.current = 0;
     if (reducedMotion()) {
