@@ -1,28 +1,6 @@
-// The Lab: public side projects. Add one object here and it appears as a tile and as a line in the Projects band.
+// The Lab: visual and data explorations (working tools are cards in content/cards/tools/). Add one object here and it appears as a tile and as a line in the Projects band.
 // `location` is a short tagline, `date` is when it was first built.
 export const labProjects = [
-  {
-    title: 'jobwright',
-    date: 'Feb 2026',
-    category: 'lab',
-    location: 'Daily scored job list',
-    description:
-      'One short list of jobs a day, picked for you and explained. Searches job boards each morning and scores each role against your own rules and past ratings, using Claude and Gemini.',
-    url: 'https://github.com/parthchandak02/jobwright',
-    projectImage: '/images/lab/jobwright.png',
-    skills: ['Python', 'LLMs'],
-  },
-  {
-    title: 'parkwaits',
-    date: 'Oct 2026',
-    category: 'lab',
-    location: 'Theme park ride waits',
-    description:
-      'Live ride waits on a satellite map of the park, with a route that weighs queues against walking.',
-    url: 'https://waits.parthchandak.info',
-    projectImage: '/images/lab/parkwaits.png',
-    skills: ['JavaScript', 'Data'],
-  },
   {
     title: 'local-llm-intelligence',
     date: 'Oct 2026',

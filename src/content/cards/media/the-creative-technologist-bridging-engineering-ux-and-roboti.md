@@ -1,7 +1,7 @@
 ---
-title: "The Creative Technologist: Bridging Engineering, UX, and Robotics"
+title: 'The Creative Technologist: Bridging Engineering, UX, and Robotics'
 projectImage: /images/media/creative-technologist-deccan.jpg
-date: "2025"
+date: '2025'
 location: Deccan Chronicle
 skills:
   - User Experience
@@ -9,4 +9,5 @@ skills:
   - Prototyping
   - Technology
 ---
+
 Profile on bringing engineering, UX and robotics together in autonomous vehicles.

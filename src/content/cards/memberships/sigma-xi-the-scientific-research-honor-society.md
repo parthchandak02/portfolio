@@ -6,4 +6,5 @@ date: March 2026
 skills:
   - Research
 ---
+
 Member of the scientific research honor society.

@@ -93,10 +93,7 @@ test('a dated line is placed by its month, and an open span has no end', () => {
     startOf('Filed June 2024, published January 2026'),
     2024 + 5 / 12
   );
-  assert.equal(
-    endOf('Filed June 2024, published January 2026'),
-    2026 + 0 / 12
-  );
+  assert.equal(endOf('Filed June 2024, published January 2026'), 2026 + 0 / 12);
   assert.equal(startOf(''), 0);
   assert.equal(endOf(''), 0);
   assert.equal(startOf('no year here'), 0);
@@ -136,7 +133,10 @@ test('newest first, and a longer or ongoing span wins a shared start', () => {
   // Two open spans with the same start both end at Infinity. Subtracting those
   // used to yield NaN, which made Array.sort skip the documented tie.
   assert.equal(newestFirst('May 2018 - Present', 'May 2018 - Present'), 0);
-  assert.equal(Number.isNaN(newestFirst('May 2018 - Present', 'May 2018 - Present')), false);
+  assert.equal(
+    Number.isNaN(newestFirst('May 2018 - Present', 'May 2018 - Present')),
+    false
+  );
 });
 
 test('cards loaded onto a band keep their date, order, and parent', () => {
@@ -150,7 +150,7 @@ test('cards loaded onto a band keep their date, order, and parent', () => {
     band('impact').items.map((item) => item.title),
     impact.map((card) => card.title)
   );
-  const projects = [...labProjects, ...bySection.projects];
+  const projects = [...bySection.tools, ...labProjects, ...bySection.projects];
   assert.deepEqual(
     band('projects').items.map((item) => item.title),
     projects.map((card) => card.title)

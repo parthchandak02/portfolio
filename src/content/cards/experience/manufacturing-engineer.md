@@ -12,4 +12,5 @@ skills:
   - CAD
   - Automation
 ---
+
 Built part-tracking and quality tools for vehicle hardware, from DFMEA to OQC.

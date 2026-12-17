@@ -1,7 +1,7 @@
 ---
 title: User-Centered Design Approaches for Manufacturing Systems
 projectImage: /images/media/ucd-manufacturing-zoox.jpg
-date: "2025"
+date: '2025'
 location: Analytics Insight
 skills:
   - User Experience
@@ -9,4 +9,5 @@ skills:
   - Data Analysis
   - Automation
 ---
+
 User-centered design for modern manufacturing systems.

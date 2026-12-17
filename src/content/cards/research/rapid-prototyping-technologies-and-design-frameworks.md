@@ -2,7 +2,7 @@
 title: Rapid Prototyping Technologies and Design Frameworks
 companyLogo: /logos/topic-prototyping.png
 url: https://doi.org/10.47363/JMSMR/2023(4)E115
-date: "2023"
+date: '2023'
 volume: JMSMR, Volume 4, Issue 1
 skills:
   - Prototyping
@@ -12,4 +12,5 @@ skills:
 typewriterTitle: Researcher
 typewriterPrefix: I am a
 ---
+
 Rapid prototyping methods and design frameworks across industries.

@@ -11,4 +11,5 @@ skills:
 typewriterTitle: Researcher
 typewriterPrefix: I am a
 ---
+
 Adaptive UX for more accessible telemedicine platforms.

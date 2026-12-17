@@ -415,11 +415,15 @@ export const spectrumBands = [
   },
   {
     key: 'projects',
-    sections: ['lab', 'projects'],
+    sections: ['tools', 'lab', 'projects'],
     name: 'Projects',
     hue: '#b07cff',
     wave: 430,
-    items: [...fromCards(['lab']), ...fromCards(['projects'])],
+    items: [
+      ...fromCards(['tools']),
+      ...fromCards(['lab']),
+      ...fromCards(['projects']),
+    ],
   },
 ];
 

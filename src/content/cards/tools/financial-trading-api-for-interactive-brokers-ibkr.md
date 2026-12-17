@@ -9,4 +9,5 @@ skills:
 typewriterTitle: Programmer
 typewriterPrefix: I am a
 ---
+
 REST API for automated trading, portfolio management and live market data.

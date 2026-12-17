@@ -12,4 +12,5 @@ skills:
 typewriterTitle: Team Leader
 typewriterPrefix: I am a
 ---
+
 Doubled the team to 12+ members, and lead its mentorship programs and cross-team initiatives.

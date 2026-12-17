@@ -35,8 +35,6 @@ const LabShowcase = ({
 
   return (
     <div className={`lab ${lightMode ? 'lab--light' : 'lab--dark'}`}>
-      <h3 className="lab__sr">Lab</h3>
-
       <div className="lab__grid">
         {items.map((item) => (
           <a

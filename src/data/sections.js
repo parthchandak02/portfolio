@@ -25,14 +25,31 @@ export const SECTIONS = [
   { id: 'speaking', layout: 'tiles' },
   { id: 'media', layout: 'tiles' },
   { id: 'memberships', layout: 'tiles' },
+  // heading: a visible title over the section's group, where one band holds groups of different kinds
+  {
+    id: 'tools',
+    layout: 'tiles',
+    noun: 'tools',
+    heading: { title: 'Tools', line: 'Working tools I built and use.' },
+    preview: [
+      'Tandem',
+      'Mixer',
+      'Music Sync',
+      'Outfits',
+      'jobwright',
+      'parkwaits',
+      'Calendar and Alarm Productivity System',
+      'LLM Assisted Research Platform',
+    ],
+  },
   {
     id: 'lab',
     layout: 'tiles',
     noun: 'experiments',
+    heading: { title: 'Lab', line: 'Explorations of art, data and motion.' },
     preview: [
-      'jobwright',
-      'parkwaits',
       'branch',
+      'local-llm-intelligence',
       'tide',
       'inkwell',
       'aeris',
@@ -40,9 +57,17 @@ export const SECTIONS = [
       'wc26',
       'orbiter',
       'echo',
+      'rift',
     ],
   },
-  { id: 'projects', layout: 'tiles' },
+  {
+    id: 'projects',
+    layout: 'tiles',
+    heading: {
+      title: 'Engineering',
+      line: 'Robots, rigs and research builds.',
+    },
+  },
 ];
 
 export const categoryOrder = SECTIONS.map((s) => s.id);

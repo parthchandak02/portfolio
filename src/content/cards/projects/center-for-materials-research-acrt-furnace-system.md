@@ -11,4 +11,5 @@ skills:
 typewriterTitle: Mechanical Engineer
 typewriterPrefix: I am a
 ---
+
 Designed and built a standardization system for an ACRT crystal-growth furnace.

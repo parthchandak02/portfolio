@@ -14,6 +14,17 @@ import { bandForSection, newestFirst, spectrumBands } from '../data/spectrum';
 import { CLOSE_MS } from '../hooks/glassMotion';
 import './Timeline.css';
 
+// A section's visible title, where its band holds groups of different kinds (see data/sections.js)
+const headingOf = (item) => sectionOf(item.category?.toLowerCase())?.heading;
+
+const GroupHead = ({ heading }) =>
+  heading ? (
+    <div className="timeline__group-head">
+      <h3 className="timeline__group-title">{heading.title}</h3>
+      <p className="timeline__group-line">{heading.line}</p>
+    </div>
+  ) : null;
+
 const Timeline = ({
   data = [],
   className = '',
@@ -59,7 +70,8 @@ const Timeline = ({
         const byCategory =
           categoryOrder.indexOf(a.category?.toLowerCase()) -
           categoryOrder.indexOf(b.category?.toLowerCase());
-        if (a.category === 'lab' || b.category === 'lab') {
+        // A band's headed groups (Tools, Lab, Engineering) keep their section order
+        if (headingOf(a) || headingOf(b)) {
           if (byCategory) return byCategory;
         }
       }
@@ -172,7 +184,12 @@ const Timeline = ({
       const prev = out[out.length - 1];
       // Runs follow the bands, so a keynote sitting among press pieces joins their grid
       const band = bandIndex(item);
-      if (prev && prev.kind === 'tiles' && prev.band === band)
+      if (
+        prev &&
+        prev.kind === 'tiles' &&
+        prev.band === band &&
+        headingOf(prev.items[0].item) === headingOf(item)
+      )
         prev.items.push({ item, index });
       else out.push({ kind: 'tiles', band, items: [{ item, index }] });
     });
@@ -297,6 +314,7 @@ const Timeline = ({
                     data-index={segment.index}
                     id="lab"
                   >
+                    <GroupHead heading={sectionOf('lab').heading} />
                     <LabShowcase
                       items={labItems.filter(isShown)}
                       revealed={revealed}
@@ -315,6 +333,7 @@ const Timeline = ({
                     key={`tiles-${segment.items[0].item.title}`}
                     className={`timeline__tiles lab ${lightMode ? 'lab--light' : 'lab--dark'}`}
                   >
+                    <GroupHead heading={headingOf(segment.items[0].item)} />
                     <TileGrid
                       openKey={openTile}
                       holdKey={nextTile}

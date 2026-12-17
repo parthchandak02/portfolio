@@ -6,4 +6,5 @@ date: May 2018
 skills:
   - Robotics
 ---
+
 Member of the engineering honor society.

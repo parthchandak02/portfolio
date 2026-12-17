@@ -11,4 +11,5 @@ skills:
 typewriterTitle: Inventor
 typewriterPrefix: I am an
 ---
+
 Named inventor on context-aware audio prioritization for autonomous vehicle cabins.

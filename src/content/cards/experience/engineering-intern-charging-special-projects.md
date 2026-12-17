@@ -9,4 +9,5 @@ skills:
   - Electric Vehicles
   - CAD
 ---
+
 Planned a 2,000+ mile Tesla Semi charging trip, built a library of 20+ Supercharger components, and designed 10+ Supercharger sites.
