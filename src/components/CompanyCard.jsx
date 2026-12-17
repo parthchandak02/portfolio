@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import CardDetail from './CardDetail';
 import { companyLength, roleLength, shortDate } from './companySpan';
-import Molten from './Molten';
+import Disclosure from './Disclosure';
 import './CompanyCard.css';
 
 /**
@@ -87,7 +87,7 @@ const CompanyCard = ({ roles, childrenOf = {}, lightMode = false }) => {
                   aria-hidden="true"
                 />
               </button>
-              <Molten open={isOpen} className="company__detail">
+              <Disclosure open={isOpen} className="company__detail">
                 <div className="company__detail-body">
                   <CardDetail
                     item={{
@@ -98,7 +98,7 @@ const CompanyCard = ({ roles, childrenOf = {}, lightMode = false }) => {
                     subprojects={childrenOf[item.title]}
                   />
                 </div>
-              </Molten>
+              </Disclosure>
             </li>
           );
         })}

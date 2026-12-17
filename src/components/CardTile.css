@@ -38,7 +38,7 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   word-break: normal;
   hyphens: manual;
   text-wrap: pretty;
@@ -78,16 +78,16 @@
 }
 .ctile__year {
   position: absolute;
-  top: 14px;
+  top: 13px; /* on the venue's line: the same top, size and leading */
   right: 14px;
   z-index: 1;
   font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: 0.02em;
   opacity: 0.88;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 .ctile--photo .ctile__year {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
@@ -219,6 +219,10 @@
   .ctile__venue {
     max-width: 100%;
   }
+  .ctile__year:not(.ctile__year--beside) {
+    top: 11px;
+    right: 12px;
+  }
   .ctile__text {
     padding: 0 12px 11px;
   }
@@ -329,7 +333,7 @@
   }
 }
 
-/* Opened, the tile is the tab that heads its details: its whole title shows */
+/* Opened, the tile heads its details: its whole title shows */
 .ctile.is-open .ctile__name {
   -webkit-line-clamp: 5;
 }

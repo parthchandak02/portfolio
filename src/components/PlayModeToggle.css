@@ -201,7 +201,7 @@
 /* Responsive design */
 @media (max-width: 768px) {
   .play-mode-toggle {
-    top: 120px; /* Adjusted for mobile (70px + 44px + 6px gap) */
+    top: 124px; /* Below the LockToggle on mobile (70px + 44px + 10px gap) */
     right: 16px;
     width: 44px;
     height: 44px;

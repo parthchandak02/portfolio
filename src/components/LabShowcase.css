@@ -273,12 +273,12 @@
    opaque surface, still lightly frosted, so the rainbow behind the page only tints them and every word reads
    cleanly. Selected work keeps its clear glass. Opened details share the tiles' glass through these values. */
 .timeline__items .lab--dark {
-  --glass-bg-base: rgba(14, 15, 21, 0.88);
+  --glass-bg-base: var(--card-surface);
   --glass-border-base: rgba(255, 255, 255, 0.11);
   --glass-border-hover: rgba(255, 255, 255, 0.24);
 }
 .timeline__items .lab--light {
-  --glass-bg-base: rgba(250, 250, 252, 0.88);
+  --glass-bg-base: var(--card-surface);
   --glass-border-base: rgba(20, 20, 24, 0.1);
   --glass-border-hover: rgba(20, 20, 24, 0.2);
 }

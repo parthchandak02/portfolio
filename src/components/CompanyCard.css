@@ -5,10 +5,15 @@
   --muted: rgba(255, 255, 255, 0.58);
   --now: #ff8a5c;
   position: relative;
-  border-radius: 18px;
+  border-radius: 16px; /* the same corners as the tiles and the opened details */
   padding: 20px 24px 10px;
   margin-bottom: 32px;
   color: var(--fg);
+  background: var(--card-surface);
+}
+.company:hover {
+  background: var(--card-surface);
+  transform: none;
 }
 .company--light {
   --line: rgba(20, 20, 24, 0.14);
@@ -102,34 +107,13 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  width: calc(100% + 24px);
-  margin: 0 -12px;
-  padding: 14px 12px;
-  border-radius: 12px;
-  transition: background 0.3s ease;
-}
-.company--many .company__role-head {
-  width: calc(100% + 12px);
-  margin: 0 -12px 0 0;
-  padding-left: 0;
-}
-.company__role-head:hover,
-.company__role-head:focus-visible,
-.company__role.is-open .company__role-head {
-  background: color-mix(in srgb, var(--fg) 5%, transparent);
-}
-.company--many .company__role-head:hover,
-.company--many .company__role-head:focus-visible,
-.company--many .company__role.is-open .company__role-head {
-  background: linear-gradient(
-    90deg,
-    transparent calc(var(--rail-x) * 2 + 4px),
-    color-mix(in srgb, var(--fg) 5%, transparent) calc(var(--rail-x) * 2 + 4px)
-  );
+  width: 100%;
+  padding: 14px 0;
+  border-radius: 8px;
 }
 .company__role-head:focus-visible {
   outline: 2px solid #ff6b35;
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 .company__dot {
   position: relative;
@@ -242,7 +226,7 @@
 @media (prefers-reduced-motion: reduce) {
   .company__chev,
   .company__dot,
-  .company__role-head {
+  .company__role-title {
     transition: none;
   }
 }

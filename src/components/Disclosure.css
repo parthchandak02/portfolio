@@ -1,0 +1,5 @@
+/* Details that open under a row or a tile (see Disclosure.jsx). The box clips while its height animates. */
+.disclosure {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}

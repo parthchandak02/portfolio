@@ -82,6 +82,9 @@
   /* Ultra-subtle backgrounds - minimal white overlay for liquid glass effect */
   --glass-bg-base: rgba(255, 255, 255, 0.02);
   --glass-bg-hover: rgba(255, 255, 255, 0.05);
+  /* Cards that carry reading (company cards, tiles in the portfolio, opened details): near opaque, so the rainbow
+     behind the page only tints them and every word reads */
+  --card-surface: rgba(14, 15, 21, 0.88);
 
   /* Subtle borders that barely create an edge - more like light refraction */
   --glass-border-base: rgba(255, 255, 255, 0.08);
@@ -142,6 +145,7 @@
   --color-highlight-active-shadow: var(--color-highlight-active-shadow-light);
   --glass-bg-base: rgba(255, 255, 255, 0.72);
   --glass-bg-hover: rgba(255, 255, 255, 0.92);
+  --card-surface: rgba(250, 250, 252, 0.9);
   --glass-border-base: rgba(15, 23, 42, 0.08);
   --glass-border-hover: rgba(15, 23, 42, 0.16);
   --glass-shadow-base:
