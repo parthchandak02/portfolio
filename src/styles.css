@@ -519,33 +519,6 @@ html.is-shifting * {
   transition: none !important;
 }
 
-/* Calm full-bleed backdrop behind cards once reading starts, keeping a soft ambient glow without harsh beams */
-.scroll-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.scroll-veil.is-active {
-  opacity: 1;
-}
-.scroll-veil--dark {
-  background: radial-gradient(
-    ellipse 88% 68% at 50% 46%,
-    rgba(5, 6, 9, 0.985),
-    rgba(3, 4, 6, 0.996)
-  );
-}
-.scroll-veil--light {
-  background: radial-gradient(
-    ellipse 85% 65% at 50% 45%,
-    rgba(244, 245, 247, 0.84),
-    rgba(244, 245, 247, 0.96)
-  );
-}
-
 /* Room under the hero for the prism and rainbow. On a phone it clears the prism apex cleanly before
    Selected work enters at the bottom of the screen. */
 .navigation-placeholder {

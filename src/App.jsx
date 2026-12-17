@@ -86,7 +86,7 @@ export default function App() {
         toggleLock();
       }
     } else {
-      // Exiting play mode (returning to resume): automatically lock to avoid distracting rainbow
+      // Back to the record: hold the beam, so it drifts on its own and keeps the rainbow lit behind the page
       if (!isLocked) {
         toggleLock();
       }
@@ -132,7 +132,7 @@ export default function App() {
     ];
   }, []);
 
-  // Resume mode starts with the beam locked, matching what the toggle does at runtime
+  // The record starts with the beam held (drifting on its own, see Scene), matching the toggle at runtime
   useEffect(() => {
     markVisited();
     if (!isPlayMode && !isLocked) {
@@ -222,12 +222,6 @@ export default function App() {
             focusHue={litBand?.hue ?? null}
           />
         </Suspense>
-
-        {/* Quiet full-bleed backdrop veil once reading begins, softening the raw 3D beam behind cards */}
-        <div
-          className={`scroll-veil${handedOver ? ' is-active' : ''} ${lightMode ? 'scroll-veil--light' : 'scroll-veil--dark'}`}
-          aria-hidden="true"
-        />
 
         {/* One contact button, always on screen */}
         <ContactButton
