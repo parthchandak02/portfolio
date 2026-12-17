@@ -1,16 +1,93 @@
-// The Lab: public side projects. Add one object here and it appears as a tile and as a line in the Projects band.
+// The Lab: visual and data explorations (working tools are cards in content/cards/tools/). Add one object here and it appears as a tile and as a line in the Projects band.
 // `location` is a short tagline, `date` is when it was first built.
 export const labProjects = [
   {
-    title: 'jobwright',
-    date: 'Feb 2026',
+    title: 'local-llm-intelligence',
+    date: 'Oct 2026',
     category: 'lab',
-    location: 'Daily scored job list',
+    location: 'Which open LLM fits your Mac',
     description:
-      'One short list of jobs a day, picked for you and explained. Searches job boards each morning and scores each role against your own rules and past ratings, using Claude and Gemini.',
-    url: 'https://github.com/parthchandak02/jobwright',
-    projectImage: '/images/lab/jobwright.png',
-    skills: ['Python', 'LLMs'],
+      'Open models matched to Macs by benchmark scores, Q4 memory footprints and current Mac prices.',
+    url: 'https://local-llm-intelligence.parthchandak.info',
+    projectImage: '/images/lab/local-llm-intelligence.png',
+    skills: ['LLMs', 'Data'],
+  },
+  {
+    title: 'branch',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'GitHub activity tree',
+    description:
+      'Public GitHub activity as a 3D tree: each repository is a branch and each push, pull request or issue a glowing leaf.',
+    url: 'https://branch.parthchandak.info',
+    projectImage: '/images/lab/branch.png',
+    skills: ['TypeScript', '3D'],
+  },
+  {
+    title: 'contour',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Mountain contour maps',
+    description:
+      'Topographic contour maps of any mountain, drawn from real elevation tiles and exported as PNG.',
+    url: 'https://contour.parthchandak.info',
+    projectImage: '/images/lab/contour.png',
+    skills: ['TypeScript', 'Design'],
+  },
+  {
+    title: 'lume',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Sea state in light',
+    description:
+      'The sea at any surf spot as a field of light, from live waves, swell, tide and sea temperature.',
+    url: 'https://lume.parthchandak.info',
+    projectImage: '/images/lab/lume.png',
+    skills: ['TypeScript', 'Data'],
+  },
+  {
+    title: 'textdrift',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Words in the weather',
+    description:
+      "Your words blown by today's weather: the wind pushes the letters and the temperature colours them.",
+    url: 'https://textdrift.parthchandak.info',
+    projectImage: '/images/lab/textdrift.png',
+    skills: ['TypeScript', 'Creativity'],
+  },
+  {
+    title: 'tremor',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Earthquake globe',
+    description:
+      "A 3D globe of the month's 50 strongest USGS earthquakes, drawn as rings coloured by depth.",
+    url: 'https://tremor-5y7.pages.dev',
+    projectImage: '/images/lab/tremor.png',
+    skills: ['TypeScript', '3D'],
+  },
+  {
+    title: 'morph',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Breathing coastal cities',
+    description:
+      'Five coastal cities as breathing polygons: sea temperature sets the number of sides and wave height the pulse.',
+    url: 'https://parthchandak02.github.io/morph/',
+    projectImage: '/images/lab/morph.png',
+    skills: ['JavaScript', 'Data'],
+  },
+  {
+    title: 'pokemon-constellation',
+    date: 'Jul 2026',
+    category: 'lab',
+    location: 'Pokémon constellation',
+    description:
+      'Thirty random Pokémon as a constellation, coloured by type and sized by base stats.',
+    url: 'https://parthchandak02.github.io/pokemon-constellation/',
+    projectImage: '/images/lab/pokemon-constellation.png',
+    skills: ['JavaScript', 'Data'],
   },
   {
     title: 'omen',
@@ -217,6 +294,17 @@ export const labProjects = [
     url: 'https://parthchandak02.github.io/wisp/',
     projectImage: '/images/lab/wisp.png',
     skills: ['JavaScript', 'Physics'],
+  },
+  {
+    title: 'grow',
+    date: 'Jun 2026',
+    category: 'lab',
+    location: 'Forest history garden',
+    description:
+      'A canvas forest that replays FAO forest area change from 1991 to 2025, with a garden you plant by tapping.',
+    url: 'https://parthchandak02.github.io/grow/',
+    projectImage: '/images/lab/grow.png',
+    skills: ['JavaScript', 'Data'],
   },
   {
     title: 'trace',

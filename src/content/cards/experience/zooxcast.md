@@ -15,4 +15,5 @@ skills:
 typewriterTitle: Prototyper
 typewriterPrefix: I am a
 ---
+
 Riders stream their own audio over Bluetooth. Helped designers test audio connections to the vehicle.

@@ -6,4 +6,5 @@ date: April 2025
 skills:
   - Advisor
 ---
+
 Member of the product advisory panel for the QuillBot writing tool.

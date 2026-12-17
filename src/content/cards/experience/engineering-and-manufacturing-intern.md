@@ -9,4 +9,5 @@ skills:
   - CAD
   - Process Optimization
 ---
+
 Raised production by 10%+ with LEAN manufacturing and CAD/CAM prototyping for hard-wall shelters.

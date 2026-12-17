@@ -9,4 +9,5 @@ skills:
   - Advisor
   - Creativity
 ---
+
 Ran events and upheld policies for 400+ residents.

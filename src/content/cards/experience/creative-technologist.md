@@ -15,4 +15,5 @@ skills:
 typewriterTitle: Creative Technologist
 typewriterPrefix: I am a
 ---
+
 Built prototyping systems that let designers try robotaxi cabin ideas, from lights and sound to displays and controls, on real vehicle hardware.

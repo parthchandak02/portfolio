@@ -6,4 +6,5 @@ date: February 2026
 skills:
   - Technology
 ---
+
 Elevated membership grade of the IEEE, awarded for professional achievement.

@@ -8,4 +8,5 @@ url: https://tiny.cc/crimsoncode2018
 date: March 2018
 location: Pullman, WA
 ---
+
 First place with team Caffeine Cycle, for webcam vision that steers the Centi-seed robot toward sunlight.

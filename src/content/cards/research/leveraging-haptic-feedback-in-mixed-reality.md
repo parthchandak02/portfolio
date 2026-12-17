@@ -13,4 +13,5 @@ skills:
 typewriterTitle: Researcher
 typewriterPrefix: I am a
 ---
+
 How haptic feedback in mixed reality affects experience and performance.

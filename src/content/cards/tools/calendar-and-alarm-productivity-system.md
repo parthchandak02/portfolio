@@ -1,7 +1,8 @@
 ---
 title: Calendar and Alarm Productivity System
+note: Meetings as real iPhone alarms
 projectImage: /images/calarm-live-activity.jpg
-url: https://github.com/parthchandak02/calarm
+url: https://calarm.parthchandak.info
 date: September 2024 - October 2026
 skills:
   - TypeScript
@@ -10,4 +11,5 @@ skills:
 typewriterTitle: Programmer
 typewriterPrefix: I am a
 ---
-Calendar management paired with context-aware alarms.
+
+CALarm reads your calendar and rings a real iPhone alarm before each meeting you choose, with a countdown on the Lock Screen and in the Dynamic Island.

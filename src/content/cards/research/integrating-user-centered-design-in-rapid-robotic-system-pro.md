@@ -12,4 +12,5 @@ skills:
 typewriterTitle: Researcher
 typewriterPrefix: I am a
 ---
+
 A framework for user-centered design in rapid robot prototyping.

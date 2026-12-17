@@ -7,4 +7,5 @@ skills:
   - Advisor
   - Innovation
 ---
+
 Invite-only judge for a hackathon of 1,000+ students.

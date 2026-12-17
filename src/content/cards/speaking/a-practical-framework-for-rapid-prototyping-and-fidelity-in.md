@@ -6,4 +6,5 @@ location: ICETAIA Conference
 skills:
   - Presentation
 ---
+
 Keynote on rapid prototyping and choosing the right fidelity, drawn from autonomous vehicle work.

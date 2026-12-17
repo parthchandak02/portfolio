@@ -16,4 +16,5 @@ skills:
 typewriterTitle: Prototyper
 typewriterPrefix: I am a
 ---
+
 Riders find their robotaxi by a personal light and sound sequence. Helped prototype it and built the tools designers used to try colors.

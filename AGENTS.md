@@ -180,6 +180,8 @@ cards stay in [docs/content.md](docs/content.md); this section is how to ship a 
 
 ### Purpose
 
+The Lab is for visual and data explorations. A working tool (an app, CLI or service Parth uses, public or private) is a Markdown card in `src/content/cards/tools/` instead: private ones set `note: <tagline> · Private` and have no `url` and no screenshot, or link only to a public repo.
+
 When Parth ships a new public experiment, the Lab is the fast path onto the page: no card loader front
 matter, no logo script. The same list feeds `timelineDataByCategory.lab` in `src/data/timelineData.js`,
 so the strip, the Lab grid, and the Projects band stay in sync from one file.

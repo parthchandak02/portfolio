@@ -1,5 +1,5 @@
 ---
-title: "Boeing: Damping Ratios of Piloted Systems"
+title: 'Boeing: Damping Ratios of Piloted Systems'
 company: Boeing
 companyLogo: /logos/boeing-logo.png
 projectImage: /images/damping-ratios-of-piloted-systems.png
@@ -12,4 +12,5 @@ skills:
 typewriterTitle: Programmer
 typewriterPrefix: I am a
 ---
+
 Technical lead and liaison; built a tool to analyze damping ratios of piloted aircraft systems.

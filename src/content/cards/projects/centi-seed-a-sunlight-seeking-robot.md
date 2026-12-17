@@ -14,4 +14,5 @@ skills:
 typewriterTitle: Maker
 typewriterPrefix: I am a
 ---
+
 A walking robot that carries plants and seeks out sunlight. Team Caffeine Cycle gave it OpenCV webcam vision at Crimson Code and won first place.

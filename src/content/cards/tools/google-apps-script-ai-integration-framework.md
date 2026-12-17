@@ -11,4 +11,5 @@ skills:
 typewriterTitle: Programmer
 typewriterPrefix: I am a
 ---
+
 Brings Gemini into Google Workspace through Apps Script, for document processing and data analysis.
