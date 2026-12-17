@@ -38,7 +38,7 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   word-break: normal;
   hyphens: manual;
   text-wrap: pretty;
@@ -87,7 +87,6 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   opacity: 0.88;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 .ctile--photo .ctile__year {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
@@ -329,7 +328,7 @@
   }
 }
 
-/* Opened, the tile is the tab that heads its details: its whole title shows */
+/* Opened, the tile heads its details: its whole title shows */
 .ctile.is-open .ctile__name {
   -webkit-line-clamp: 5;
 }

@@ -188,7 +188,7 @@ html.is-playground .play-mode-toggle {
 }
 @media (max-width: 768px) {
   .layout__ui--play .play-mode-toggle {
-    translate: 0 -104px;
+    translate: 0 -108px;
   }
 }
 

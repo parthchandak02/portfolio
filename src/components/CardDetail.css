@@ -1,4 +1,4 @@
-/* An opened card's content (see CardDetail): a picture that dissolves into the glass, then the text. Colours
+/* An opened card's content (see CardDetail): a picture, then the text. Colours
    come from --fg / --muted, set by whatever holds it, so it reads in both modes. */
 .cdetail {
   --fg: rgba(255, 255, 255, 0.94);
@@ -130,11 +130,10 @@
   border: 1px solid var(--chip-edge);
 }
 
-/* The picture: its edges fade into the glass, over a blurred glow of itself */
+/* The picture: plain rounded corners and a hairline edge */
 .cdetail__media {
   position: relative;
   margin: 0;
-  isolation: isolate;
   display: block;
   width: 100%;
   padding: 0;
@@ -142,6 +141,16 @@
   background: none;
   font: inherit;
   color: inherit;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cdetail__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--chip-edge);
+  pointer-events: none;
 }
 .cdetail__img {
   display: block;
@@ -149,30 +158,6 @@
   height: auto;
   max-height: 340px;
   object-fit: cover;
-  border-radius: 14px;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
-  mask-composite: intersect;
-}
-.cdetail__glow {
-  position: absolute;
-  inset: 6%;
-  z-index: -1;
-  width: 88%;
-  height: 88%;
-  object-fit: cover;
-  filter: blur(36px) saturate(1.5);
-  opacity: 0.5;
-  transform: scale(1.1);
-  pointer-events: none;
-}
-.timeline--light .cdetail__glow {
-  opacity: 0.35;
 }
 .cdetail__media--video {
   cursor: pointer;
@@ -207,10 +192,9 @@
 .cdetail__media--video:focus-visible {
   outline: 2px solid #ff6b35;
   outline-offset: 4px;
-  border-radius: 14px;
 }
 .cdetail__player {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: #000;

@@ -25,9 +25,7 @@
   transition:
     transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
     border-color 0.4s ease,
-    box-shadow 0.5s ease,
-    border-radius 0.64s cubic-bezier(0.32, 0.72, 0, 1),
-    clip-path 0.64s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow 0.5s ease;
 }
 .fcard--light {
   --light: #6a8cff;
@@ -229,12 +227,6 @@
     opacity: 1;
   }
 }
-.timeline__item[data-joined] .fcard__spot,
-.timeline__item[data-joined] .fcard__rim,
-.timeline__item[data-joined] .fcard__aura,
-.timeline__item[data-joined] .fcard::before {
-  opacity: 0;
-}
 .fcard__aura,
 .fcard::before {
   transition:
@@ -306,9 +298,6 @@
   transition:
     opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
     background 0.45s ease;
-}
-.timeline__item[data-joined] .fcard::after {
-  opacity: 0;
 }
 .lab--dark .fcard__text {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);

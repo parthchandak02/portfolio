@@ -16,7 +16,7 @@ const urlText = (url) => {
 
 const still = (video) => `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
 
-// A picture that dissolves into the glass: its edges fade out, over a soft glow of its own colours. A video is
+// A picture with plain rounded corners and a hairline edge. A video is
 // its still with a play button until clicked, so no third-party code loads up front; `chip` shows just a small
 // play button instead, where the still is already on show (a tile's tab).
 const Media = ({ item, compact = false, chip = false }) => {
@@ -52,13 +52,6 @@ const Media = ({ item, compact = false, chip = false }) => {
   }
   const picture = (
     <>
-      <img
-        className="cdetail__glow"
-        src={src}
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-      />
       <img
         className="cdetail__img"
         src={src}
