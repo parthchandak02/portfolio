@@ -238,15 +238,17 @@ export default function App() {
 
         {/* UI Overlay Layer */}
         <div
-          className={`layout__ui${handedOver ? ' layout__ui--reading' : ''}${atTop ? ' layout__ui--top' : ''}${isPlayMode ? ' layout__ui--play' : ''}`}
+          className={`layout__ui${handedOver ? ' layout__ui--reading' : ''}${atTop ? ' layout__ui--top' : ''}${isPlayMode ? ' layout__ui--play' : ''}${sceneById(scene).usesLock ? '' : ' layout__ui--nolock'}`}
         >
           {/* Fixed UI Components */}
           <LightToggle lightMode={lightMode} onToggle={flipMode} />
-          <LockToggle
-            isLocked={isLocked}
-            onToggle={toggleLock}
-            lightMode={lightMode}
-          />
+          {sceneById(scene).usesLock && (
+            <LockToggle
+              isLocked={isLocked}
+              onToggle={toggleLock}
+              lightMode={lightMode}
+            />
+          )}
           <PlayModeToggle
             isPlayMode={isPlayMode}
             onToggle={togglePlayMode}

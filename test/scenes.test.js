@@ -49,6 +49,9 @@ test('the prism is the default and plays its own switch; the robot is offered', 
   assert.equal(DEFAULT_SCENE, 'prism');
   assert.equal(SCENES[0].id, 'prism');
   assert.equal(sceneById('prism').ownsShift, true);
+  // only the prism has a beam to hold, so only it shows the lock button
+  assert.equal(sceneById('prism').usesLock, true);
+  assert.ok(!sceneById('robot').usesLock);
   assert.ok(isScene('robot'));
   assert.equal(SCENE_KEY, 'pc-scene');
   assert.equal(SCENE_PARAM, 'scene');
@@ -148,6 +151,7 @@ test('docs/scenes.md describes the contract, and CLAUDE.md and AGENTS.md link to
     'onShiftDone',
     'usePointer',
     'ownsShift',
+    'usesLock',
     '?scene=',
     'pc-scene',
   ])

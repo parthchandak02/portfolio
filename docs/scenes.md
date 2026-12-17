@@ -26,6 +26,7 @@ frames (`scene-ready`).
   play: ['Play with the robot', 'Play with the robot'], // the play button's label, [dark, light]
   load: () => import('./Robot.jsx'), // default export: the scene component
   ownsShift: false,                  // see "The light/dark switch" below
+  usesLock: false,                   // true only if the lock button means something here (the prism's beam)
 }
 ```
 

@@ -6,6 +6,7 @@
 //   label:     what the picker calls it
 //   play:      the play button's label, [dark mode, light mode]
 //   load:      () => import('./File.jsx'), whose default export is the scene component
+//   usesLock:  true if the scene has a beam the lock button holds; other scenes hide that button
 //   ownsShift: true if the scene plays its own light/dark transition and calls onShiftDone when it ends;
 //              otherwise the canvas eases the background across and ends the switch itself
 
@@ -16,6 +17,7 @@ export const SCENES = [
     play: ['Play with prism', 'Play with bubbles'],
     load: () => import('./PrismScene.jsx'),
     ownsShift: true,
+    usesLock: true,
   },
   {
     id: 'robot',

@@ -74,7 +74,7 @@
 
 @media (max-width: 768px) {
   .scene-picker {
-    top: 222px; /* the chevron's 170px + 44px + 8px */
+    top: 232px; /* the chevron's 178px + 44px + 10px */
     right: 16px;
     width: 44px;
     height: 44px;
@@ -96,5 +96,34 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-picker__icon {
     animation: none;
+  }
+}
+
+/* Scenes without a beam have no lock button, so the buttons below it close up into its slot */
+.layout__ui--nolock:not(.layout__ui--play) .play-mode-toggle {
+  top: 78px;
+}
+.layout__ui--nolock .spectro-toggle {
+  top: 136px;
+}
+.layout__ui--nolock .scene-picker {
+  top: 194px;
+}
+
+@media (max-width: 768px) {
+  .layout__ui--nolock:not(.layout__ui--play) .play-mode-toggle {
+    top: 70px;
+  }
+  .layout__ui--nolock .spectro-toggle {
+    top: 124px;
+  }
+  .layout__ui--nolock .scene-picker {
+    top: 178px;
+  }
+}
+
+@media (max-width: 560px) {
+  .layout__ui--nolock .scene-picker {
+    top: auto;
   }
 }
