@@ -69,5 +69,7 @@ canvas one colour.
 1. Build, then run four switches in a visible Chrome window at desktop and phone sizes.
 2. Check the iPhone simulator.
 3. Check every shader you touched against the table above.
-4. After deploying, switch modes on a real Mac and phone with `?perf`, and record the screen if anything looks
+4. If you touched the cards' glass (`src/glass`), open `?glass=grid` and scroll fast on a real Mac and iPhone
+   (see [liquid-glass.md](liquid-glass.md)).
+5. After deploying, switch modes on a real Mac and phone with `?perf`, and record the screen if anything looks
    off.

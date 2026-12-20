@@ -1,0 +1,156 @@
+// The liquid glass's page side (src/glass/lenses.js, src/glass/settings.js): reading each card's corner radius,
+// sizing its rim, cutting it to the scrolling column, fading it with the page and under the band bar, and
+// picking Apple's regular or clear glass from the URL. Run with `npm test`.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  clipBox,
+  fadeOf,
+  lensShape,
+  MAX_LENSES,
+  parseRadius,
+  readLenses,
+  visibleAmount,
+} from '../src/glass/lenses.js';
+import { gridFrom, variantFrom, VARIANTS } from '../src/glass/settings.js';
+
+test('corner radius reads px, percent and the first of two values, capped at half the card', () => {
+  assert.equal(parseRadius('16px', 300, 200), 16);
+  assert.equal(parseRadius('16px 8px', 300, 200), 16);
+  assert.equal(parseRadius('50%', 44, 44), 22);
+  assert.equal(parseRadius('999px', 120, 44), 22);
+  assert.equal(parseRadius('', 100, 100), 0);
+  assert.equal(parseRadius('auto', 100, 100), 0);
+});
+
+test('the rim grows with the card but stays within a few pixels of fold', () => {
+  const button = lensShape(44, 44);
+  const card = lensShape(990, 300);
+  assert.ok(button.bezel < card.bezel);
+  assert.ok(button.thickness < card.thickness);
+  assert.equal(card.bezel, 28);
+  assert.equal(card.thickness, 32);
+  assert.ok(lensShape(4, 4).bezel >= 6);
+});
+
+test('boxes clip to their overlap, or to nothing', () => {
+  assert.deepEqual(clipBox([0, 0, 10, 10], [5, 5, 20, 20]), [5, 5, 10, 10]);
+  assert.equal(clipBox([0, 0, 10, 10], [10, 0, 20, 10]), null);
+});
+
+// A tiny stand-in for the DOM: elements with a parent, a style and a box
+const node = (style = {}, parent = null, rect = null, cls = []) => ({
+  nodeType: 1,
+  parentElement: parent,
+  style: {
+    ...style,
+    getPropertyValue: (k) => style[k] ?? '',
+  },
+  rect,
+  classes: new Set(cls),
+  getBoundingClientRect() {
+    return this.rect;
+  },
+  closest(sel) {
+    const want = sel.replace('.', '');
+    for (let n = this; n; n = n.parentElement)
+      if (n.classes?.has(want)) return n;
+    return null;
+  },
+});
+const styleOf = (n) => ({
+  opacity: '1',
+  visibility: 'visible',
+  display: 'block',
+  borderTopLeftRadius: '16px',
+  ...n.style,
+});
+
+test('a card is as visible as its faded ancestors, and gone under a hidden one', () => {
+  const root = node({ opacity: '0.5' });
+  const mid = node({ opacity: '0.5' }, root);
+  const card = node({}, mid);
+  const cache = new Map();
+  assert.equal(visibleAmount(card, styleOf, cache), 0.25);
+  assert.equal(cache.get(mid), 0.25);
+  assert.equal(cache.get(root), 0.5);
+  // a sibling reuses the cache
+  assert.equal(
+    visibleAmount(node({ opacity: '0.8' }, mid), styleOf, cache),
+    0.2
+  );
+  const hidden = node({ visibility: 'hidden' });
+  assert.equal(visibleAmount(node({}, hidden), styleOf), 0);
+  // opacity 0 on a card doesn't make its parent count as hidden
+  const parent = node({ opacity: '0.9' });
+  const c2 = new Map();
+  assert.equal(visibleAmount(node({ opacity: '0' }, parent), styleOf, c2), 0);
+  assert.equal(c2.get(parent), 0.9);
+});
+
+test('a card fading under the band bar fades its glass over the same line', () => {
+  const canvas = { left: 0, top: 0, width: 1000, height: 800 };
+  const plain = node({}, null, { top: 100 });
+  assert.deepEqual(fadeOf(plain, plain.rect, canvas), [0, 0]);
+  const item = node(
+    { '--fade-cut': '40px', '--fade-ramp': '34px' },
+    null,
+    { top: 60 },
+    ['is-top-fading']
+  );
+  const card = node({}, item, { top: 70 });
+  assert.deepEqual(fadeOf(card, card.rect, canvas), [100, 134]);
+});
+
+test('lenses are read relative to the canvas, cut to the column and skipped off screen', () => {
+  const canvas = { left: 0, top: 0, width: 1000, height: 800 };
+  const scroller = node(
+    {},
+    null,
+    { left: 100, top: 0, right: 900, bottom: 800 },
+    ['main-content-scroll']
+  );
+  const box = (left, top, w, h) => ({
+    left,
+    top,
+    right: left + w,
+    bottom: top + h,
+    width: w,
+    height: h,
+  });
+  const onScreen = node({}, scroller, box(80, 100, 400, 200));
+  const offScreen = node({}, scroller, box(100, 900, 400, 200));
+  const faded = node({ opacity: '0' }, scroller, box(100, 400, 400, 200));
+  const doc = { querySelectorAll: () => [onScreen, offScreen, faded] };
+  const lenses = readLenses(doc, canvas, styleOf);
+  assert.equal(lenses.length, 1);
+  assert.deepEqual(lenses[0].box, [80, 100, 480, 300]);
+  assert.deepEqual(lenses[0].clip, [100, 100, 480, 300]);
+  assert.equal(lenses[0].radius, 16);
+  assert.equal(lenses[0].amount, 1);
+});
+
+test('no more lenses than the shader has slots', () => {
+  const canvas = { left: 0, top: 0, width: 1000, height: 800 };
+  const many = Array.from({ length: MAX_LENSES + 10 }, (_, i) =>
+    node({}, null, {
+      left: 0,
+      top: i,
+      right: 50,
+      bottom: i + 50,
+      width: 50,
+      height: 50,
+    })
+  );
+  const lenses = readLenses({ querySelectorAll: () => many }, canvas, styleOf);
+  assert.equal(lenses.length, MAX_LENSES);
+});
+
+test('?glass= picks regular or clear glass, and the grid to check the bending', () => {
+  assert.equal(variantFrom(''), 'regular');
+  assert.equal(variantFrom('?glass=clear'), 'clear');
+  assert.equal(variantFrom('?glass=nonsense'), 'regular');
+  assert.ok(VARIANTS.clear.frost < VARIANTS.regular.frost);
+  assert.equal(gridFrom('?glass=grid'), true);
+  assert.equal(gridFrom('?scene=robot'), false);
+});
