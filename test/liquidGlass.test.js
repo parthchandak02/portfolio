@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ancestorClip,
   clipBox,
   fadeOf,
   lensShape,
@@ -22,6 +23,8 @@ import {
   variantFrom,
   VARIANTS,
 } from '../src/glass/settings.js';
+import { MAX_SLOSH, newBody, springOf, stepBody } from '../src/glass/liquid.js';
+import { everyFrame, runFrameJobs } from '../src/glass/frameSync.js';
 
 test('corner radius reads px, percent and the first of two values, capped at half the card', () => {
   assert.equal(parseRadius('16px', 300, 200), 16);
@@ -189,4 +192,106 @@ test('every preset sets only known settings, each within its range', () => {
       assert.equal(cleanSettings({ [key]: v })[key], v, `${name}: ${key}`);
     });
   });
+});
+
+test('details still opening are glass only as far as their clipping box shows', () => {
+  const canvas = { left: 0, top: 0, width: 1000, height: 800 };
+  const box = (left, top, w, h) => ({
+    left,
+    top,
+    right: left + w,
+    bottom: top + h,
+    width: w,
+    height: h,
+  });
+  const scroller = node({ overflowY: 'auto' }, null, box(0, 0, 1000, 800), [
+    'main-content-scroll',
+  ]);
+  // the disclosure is 60px tall so far, and lets 8px of shadow out past its edge
+  const disclosure = node(
+    { overflowX: 'clip', overflowY: 'clip', overflowClipMargin: '8px' },
+    scroller,
+    box(100, 300, 600, 60)
+  );
+  const inner = node({}, disclosure, box(100, 300, 600, 240));
+  assert.deepEqual(ancestorClip(inner, scroller, styleOf), [92, 292, 708, 368]);
+  // the scroller itself only cuts (as before), it doesn't count as a clipping ancestor
+  assert.equal(ancestorClip(disclosure, scroller, styleOf), null);
+  const doc = { querySelectorAll: () => [inner] };
+  const [lens] = readLenses(doc, canvas, styleOf);
+  assert.deepEqual(lens.box, [100, 300, 700, 368]);
+  assert.equal(lens.el, inner);
+  // fully shut: no glass at all
+  disclosure.rect = box(100, 300, 600, 0);
+  disclosure.style.overflowClipMargin = '0px';
+  assert.equal(readLenses(doc, canvas, styleOf).length, 0);
+});
+
+test('the liquid lags a moving card, then settles back to the middle', () => {
+  const spring = springOf({ jelly: 0.4, viscosity: 0.3 });
+  const body = newBody([0, 0, 200, 100]);
+  // the card moves down 10px a frame for 10 frames: the liquid trails above
+  for (let i = 1; i <= 10; i += 1)
+    stepBody(body, [0, i * 10, 200, 100 + i * 10], 1 / 60, 1, spring);
+  assert.ok(body.oy < -2, `trails behind: ${body.oy}`);
+  assert.ok(Math.abs(body.ox) < 1e-9);
+  for (let i = 0; i < 180; i += 1)
+    stepBody(body, [0, 100, 200, 200], 1 / 60, 1, spring);
+  assert.ok(Math.abs(body.oy) < 0.05, `settles: ${body.oy}`);
+});
+
+test('slosh 0 holds the liquid still; long frames and jumps move nothing; it never strays far', () => {
+  const spring = springOf({});
+  const still = newBody([0, 0, 100, 100]);
+  stepBody(still, [0, 50, 100, 150], 1 / 60, 0, spring);
+  assert.equal(still.oy, 0);
+  const gap = newBody([0, 0, 100, 100]);
+  stepBody(gap, [0, 50, 100, 150], 0.5, 1, spring);
+  assert.equal(gap.oy, 0);
+  assert.equal(gap.cy, 100);
+  const far = newBody([0, 0, 100, 100]);
+  for (let i = 1; i <= 30; i += 1)
+    stepBody(far, [0, i * 300, 100, 100 + i * 300], 1 / 60, 3, spring);
+  assert.ok(Math.hypot(far.ox, far.oy) <= MAX_SLOSH + 1e-9);
+});
+
+test('bounce and thickness shape the spring: jelly overshoots, honey is slow', () => {
+  const run = (opts) => {
+    const b = newBody([0, 0, 100, 100]);
+    b.oy = -20;
+    let min = 0;
+    let at = -1;
+    for (let i = 0; i < 240; i += 1) {
+      stepBody(b, [0, 0, 100, 100], 1 / 60, 1, springOf(opts));
+      min = Math.max(min, b.oy);
+      if (at < 0 && Math.abs(b.oy) < 2) at = i;
+    }
+    return { overshoot: min, settleFrame: at };
+  };
+  const jelly = run({ jelly: 1, viscosity: 0 });
+  const calm = run({ jelly: 0, viscosity: 0 });
+  const honey = run({ jelly: 0, viscosity: 1 });
+  assert.ok(jelly.overshoot > 5, `jelly bounces: ${jelly.overshoot}`);
+  assert.ok(calm.overshoot < 0.5, `no bounce: ${calm.overshoot}`);
+  assert.ok(honey.settleFrame > calm.settleFrame);
+});
+
+test('frame jobs run until they finish or are stopped', () => {
+  const seen = [];
+  const stop = everyFrame((now) => {
+    seen.push(now);
+  });
+  let left = 2;
+  everyFrame(() => {
+    left -= 1;
+    return left > 0;
+  });
+  runFrameJobs(1);
+  runFrameJobs(2);
+  runFrameJobs(3);
+  assert.deepEqual(seen, [1, 2, 3]);
+  assert.equal(left, 0);
+  stop();
+  runFrameJobs(4);
+  assert.deepEqual(seen, [1, 2, 3]);
 });

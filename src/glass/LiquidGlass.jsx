@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { LiquidGlassPass } from './LiquidGlassPass';
 import { readLenses } from './lenses';
+import { runFrameJobs } from './frameSync';
+import { newBody, springOf, stepBody } from './liquid';
 import { GLASS } from './settings';
 
 // Puts the page's cards under liquid glass (see docs/liquid-glass.md). Goes inside the canvas's EffectComposer,
@@ -49,6 +51,7 @@ const LiquidGlass = () => {
       p.at = performance.now() / 1000; // a touch ripple starts here
       p.rx = e.clientX;
       p.ry = e.clientY;
+      p.kick = true; // and the liquid under it is pushed aside
     };
     const up = () => {
       p.press = 0;
@@ -92,10 +95,23 @@ const LiquidGlass = () => {
     root.setProperty('--lg-radius', `${GLASS.radius}px`);
     root.setProperty('--lg-press', String(1 - GLASS.press));
   };
+  // The liquid in each card, kept by its element (liquid.js)
+  const bodies = useRef(new WeakMap());
+  const frame = useRef(0);
   useFrame((_, delta) => {
     const u = pass.uniforms;
+    // Whatever moves the page this frame moves it now, before the cards are read (frameSync.js)
+    runFrameJobs();
     const canvasBox = gl.domElement.getBoundingClientRect();
     const lenses = readLenses(document, canvasBox);
+    const slosh = motion.current ? 0 : GLASS.slosh;
+    const spring = springOf(GLASS);
+    frame.current += 1;
+    const pt0 = pointer.current;
+    const kick = pt0.kick
+      ? [pt0.rx - canvasBox.left, pt0.ry - canvasBox.top]
+      : null;
+    pt0.kick = false;
     for (let i = 0; i < lenses.length; i += 1) {
       const l = lenses[i];
       u.uBox.value[i].set(l.box[0], l.box[1], l.box[2], l.box[3]);
@@ -106,7 +122,30 @@ const LiquidGlass = () => {
         l.thickness * GLASS.bend,
         l.amount
       );
-      u.uFade.value[i].set(l.fade[0], l.fade[1], 0, 0);
+      let body = bodies.current.get(l.el);
+      // a card back on screen after a while starts still, wherever it now is
+      if (!body || body.frame !== frame.current - 1) {
+        body = newBody(l.box);
+        bodies.current.set(l.el, body);
+      }
+      body.frame = frame.current;
+      // a press pushes the liquid away from the finger, and it sloshes back
+      if (kick && slosh) {
+        const kx = (l.box[0] + l.box[2]) / 2 - kick[0];
+        const ky = (l.box[1] + l.box[3]) / 2 - kick[1];
+        const inside =
+          kick[0] > l.box[0] &&
+          kick[0] < l.box[2] &&
+          kick[1] > l.box[1] &&
+          kick[1] < l.box[3];
+        if (inside) {
+          const len = Math.max(Math.hypot(kx, ky), 1);
+          body.vx += (kx / len) * 160 * slosh;
+          body.vy += (ky / len) * 160 * slosh;
+        }
+      }
+      stepBody(body, l.box, delta, slosh, spring);
+      u.uFade.value[i].set(l.fade[0], l.fade[1], body.ox, body.oy);
     }
     u.uCount.value = lenses.length;
     u.uView.value.set(
@@ -152,7 +191,12 @@ const LiquidGlass = () => {
       still ? 0 : GLASS.ripple
     );
     flow.current = (flow.current + delta * GLASS.flowSpeed) % 10000;
-    u.uFlow.value.set(flow.current, GLASS.flowSize, still ? 0 : GLASS.pull, 0);
+    u.uFlow.value.set(
+      flow.current,
+      GLASS.flowSize,
+      still ? 0 : GLASS.pull,
+      GLASS.idle
+    );
     const pt = pointer.current;
     u.uRipple.value.set(
       (pt.rx ?? -1e4) - canvasBox.left,

@@ -33,7 +33,8 @@ uniform int uCount;
 uniform vec4 uBox[MAX_LENSES];   // left, top, right, bottom (CSS px, y down)
 uniform vec4 uClip[MAX_LENSES];  // the box each lens is cut to
 uniform vec4 uShape[MAX_LENSES]; // corner radius, bezel width, thickness, visible amount
-uniform vec4 uFade[MAX_LENSES];  // a fade under the band bar: clear above .x, solid below .y (CSS px)
+uniform vec4 uFade[MAX_LENSES];  // a fade under the band bar: clear above .x, solid below .y (CSS px); .zw the
+                                 // liquid's offset in px (liquid.js), packed here to spare uniforms on phones
 uniform vec2 uLight;     // unit vector, in screen space, pointing towards the light
 uniform vec3 uPointer;   // pointer position (CSS px) and how lit it makes the glass
 uniform float uDark;     // 1 in dark mode, 0 in light
@@ -46,7 +47,7 @@ uniform vec4 uColour;    // tint amount, saturation, brightness, light spill
 uniform vec3 uTintColor; // the tint, linear RGB
 uniform vec4 uFx;        // iridescence, edge shade, grain, magnify
 uniform vec4 uMotion;    // time (s), liquid wobble (px), shimmer, touch ripple
-uniform vec4 uFlow;      // the liquid's own clock (s), wave size, pointer pull, unused
+uniform vec4 uFlow;      // the liquid's own clock (s), wave size, pointer pull, wobble at rest (0..1)
 uniform vec3 uRipple;    // where the last press landed (CSS px) and how long ago (s)
 uniform float uProfile;  // rim shape: 0 squircle, 1 circle, 2 raised lip
 uniform float uDebug;     // 1 draws a grid in place of the scene, to see the bending (?glass=grid)
@@ -159,6 +160,9 @@ void main() {
   float e = 0.004;
   float slope = (rimHeight(t + e, uProfile) - rimHeight(max(t - e, 0.0), uProfile)) / (t + e - max(t - e, 0.0));
   slope = clamp(slope, -40.0, 40.0) * (thickness / bezel) * amount;
+  // the liquid piles up on the side it has run to, so the rim there is deeper (fade.zw: see below)
+  float sl = length(fade.zw);
+  if (sl > 0.01) slope *= 1.0 + 0.8 * dot(outward, fade.zw / max(sl, 20.0));
   vec3 normal = normalize(vec3(outward * slope, 1.0));
 
   // A ray from the eye straight down into the glass, bent once at the surface (Snell), travels to the scene
@@ -174,14 +178,23 @@ void main() {
 
   // Extra bending: the face magnifies like a lens, the glass wobbles like liquid, a press sends out a ripple
   float face = smoothstep(0.0, 1.0, t);
-  vec2 extra = -q * (uFx.w / (1.0 + uFx.w)) * face;
-  if (uMotion.y > 0.0) {
+  // The liquid lags the card as it moves (liquid.js): the bulge of the lens shifts with it, so what is behind
+  // swims a little and the face swells while it is stirred up
+  vec2 slosh = fade.zw;
+  float stir = clamp(length(slosh) / 10.0, 0.0, 1.0);
+  vec2 extra = -(q - slosh * 1.5) * ((uFx.w + 0.15 * stir) / (1.0 + uFx.w)) * face;
+  extra += slosh * 0.5 * face;
+  // and the glass wobbles more where it is stirred or touched; at rest it keeps only part of its wobble
+  vec2 dh = p - uPointer.xy;
+  float touched = min(uPointer.z, 1.0) * exp(-dot(dh, dh) / (2.0 * 160.0 * 160.0));
+  float awake = mix(uFlow.w, 1.0, max(stir, touched));
+  if (uMotion.y > 0.0 && awake > 0.0) {
     float tm = uFlow.x;
     vec2 w = p / max(uFlow.y, 0.2);
     extra += uMotion.y * vec2(
       sin(w.y * 0.021 + tm * 1.1) + 0.5 * sin(w.x * 0.013 - tm * 0.7),
       cos(w.x * 0.019 + tm * 0.9) + 0.5 * cos(w.y * 0.017 + tm * 1.3)
-    ) * (0.35 + 0.65 * face);
+    ) * (0.35 + 0.65 * face) * awake;
   }
   // A drop of liquid follows the pointer through the glass, swelling what is under it
   if (uFlow.z > 0.0) {

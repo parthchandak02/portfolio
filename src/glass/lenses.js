@@ -89,6 +89,38 @@ export const fadeOf = (el, rect, canvasBox) => {
   return [from, from + (Number.isFinite(ramp) ? ramp : 0)];
 };
 
+// The box an element's ancestors clip it to, in the page's (viewport) pixels, up to but not including `stop`: an
+// ancestor whose overflow isn't visible cuts its content at its edge (or past it, by its overflow-clip-margin).
+// Details opening under a tile grow inside such a box, so the glass grows with it instead of standing at full
+// size from the first frame. Null when nothing clips; each ancestor's box is kept in `cache` for the frame.
+export const ancestorClip = (el, stop, styleOf, cache = new Map()) => {
+  let out = null;
+  for (
+    let node = el.parentElement;
+    node && node !== stop && node.nodeType === 1;
+    node = node.parentElement
+  ) {
+    if (!cache.has(node)) {
+      const style = styleOf(node);
+      const cuts = [style.overflowX, style.overflowY].some(
+        (o) => o && o !== 'visible'
+      );
+      let own = null;
+      if (cuts) {
+        const r = node.getBoundingClientRect();
+        const m = [style.overflowX, style.overflowY].includes('clip')
+          ? parseFloat(style.overflowClipMargin) || 0
+          : 0;
+        own = [r.left - m, r.top - m, r.right + m, r.bottom + m];
+      }
+      cache.set(node, own);
+    }
+    const own = cache.get(node);
+    if (own) out = out ? clipBox(out, own) || [0, 0, 0, 0] : own;
+  }
+  return out;
+};
+
 // Collects this frame's lenses relative to the canvas, in CSS pixels: the card's box, its corner radius, its bezel
 // and thickness, how visible it is, and the box it is clipped to (the scrolling column, so a card that slides
 // under the top edge is cut where the page cuts it). Cards off screen or faded out are skipped.
@@ -99,11 +131,27 @@ export const readLenses = (
 ) => {
   const out = [];
   const cache = new Map();
+  const clips = new Map();
   const view = [0, 0, canvasBox.width, canvasBox.height];
   const nodes = doc.querySelectorAll(LENS_SELECTOR);
   for (let i = 0; i < nodes.length && out.length < MAX_LENSES; i += 1) {
     const el = nodes[i];
-    const r = el.getBoundingClientRect();
+    const scroller = el.closest('.main-content-scroll');
+    let r = el.getBoundingClientRect();
+    // A card inside a box that clips it (details still opening) is glass only as far as it shows
+    const cut = ancestorClip(el, scroller, styleOf, clips);
+    if (cut) {
+      const seen = clipBox([r.left, r.top, r.right, r.bottom], cut);
+      if (!seen) continue;
+      r = {
+        left: seen[0],
+        top: seen[1],
+        right: seen[2],
+        bottom: seen[3],
+        width: seen[2] - seen[0],
+        height: seen[3] - seen[1],
+      };
+    }
     if (r.width < 2 || r.height < 2) continue;
     const box = [
       r.left - canvasBox.left,
@@ -113,7 +161,6 @@ export const readLenses = (
     ];
     let clip = clipBox(box, view);
     if (!clip) continue;
-    const scroller = el.closest('.main-content-scroll');
     if (scroller) {
       const s = scroller.getBoundingClientRect();
       clip = clipBox(clip, [
@@ -128,6 +175,7 @@ export const readLenses = (
     if (amount < 0.01) continue;
     const style = styleOf(el);
     out.push({
+      el,
       box,
       clip,
       fade: fadeOf(el, r, canvasBox),

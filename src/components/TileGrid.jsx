@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import Disclosure from './Disclosure';
+import { everyFrame, glideScroll } from '../glass/frameSync';
 import { DISCLOSE_MS } from './disclosure';
 import { resolveShownRows, syncShownRows } from './tileGridRows';
 import { reducedMotion } from '../hooks/glassMotion';
@@ -79,11 +80,18 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
         top += drift;
       }
     };
-    // Corrected as the content changes size, after layout and before it paints, so the tile never visibly moves
+    // Corrected every frame before the glass reads the cards (see glass/frameSync.js), so the tile and its glass
+    // never visibly move; and again after layout, for any change that lands later in the frame
+    const holding = everyFrame((now) => {
+      if (now >= end) return false;
+      hold();
+      return true;
+    });
     const ro = new ResizeObserver(() => {
       if (performance.now() < end) hold();
     });
     [...scroller.children].forEach((c) => ro.observe(c));
+    let glide = () => {};
     // Then as much of the details as fits comes into view, but never so much that the tile goes up under the bar
     const reveal = () => {
       const d = drawers.current[row];
@@ -92,15 +100,15 @@ const TileGrid = ({ entries, openKey, holdKey = null, onOpen, onClose }) => {
       const below = d.getBoundingClientRect().bottom - (view.bottom - 24);
       const room = el.getBoundingClientRect().top - (view.top + 96);
       const by = Math.min(below, room);
-      if (by > 1)
-        scroller.scrollBy({
-          top: by,
-          behavior: reducedMotion() ? 'auto' : 'smooth',
-        });
+      if (by <= 1) return;
+      if (reducedMotion()) scroller.scrollBy({ top: by, behavior: 'auto' });
+      else glide = glideScroll(scroller, by);
     };
     const t = at >= 0 && setTimeout(reveal, DISCLOSE_MS + 120);
     const stop = setTimeout(() => ro.disconnect(), end - performance.now());
     return () => {
+      holding();
+      glide();
       ro.disconnect();
       clearTimeout(t);
       clearTimeout(stop);

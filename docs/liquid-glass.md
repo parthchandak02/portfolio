@@ -36,6 +36,12 @@ The method follows Apple's [Meet Liquid Glass](https://developer.apple.com/video
 - `src/glass/LiquidGlass.jsx`: puts the pass in the canvas's `EffectComposer`, after the bloom and before the
   colour grade, and feeds it each frame. While it runs, `<html>` has `.lg-on`.
 - `src/glass/settings.js`: every setting, its default and range (`TUNABLES`), and the regular and clear presets.
+- `src/glass/liquid.js`: the liquid in each card, a damped spring kept by the card's element. It lags behind the
+  card as it scrolls, opens or is pressed, and the shader shifts the lens's bulge and deepens its rim on that side
+  (settings: slosh, bounce, thickness, and how much the glass wobbles at rest).
+- `src/glass/frameSync.js`: page code that moves cards (the tile grid holding a tile still, its scroll to new
+  details) runs as a frame job, just before the glass reads the cards. Done later in the frame (a ResizeObserver,
+  the browser's smooth scroll), the page paints the move but the glass shows it a frame late, which flickers.
 - `src/styles.css` (`html.lg-on`): the cards drop their fill and CSS blur while the canvas draws their glass.
 
 The contact button floats over other cards, which the canvas can't see, so it keeps its own CSS frost.
@@ -44,12 +50,12 @@ The contact button floats over other cards, which the canvas can't see, so it ke
 
 - `?glass=clear` shows Apple's clear variant, `?glass=regular` the default.
 - `?glass=grid` draws a grid in place of the scene, which shows exactly how each rim bends.
-- `?glass=tune` opens a settings panel (`src/glass/GlassTuner.jsx`) with presets and 34 live settings in five
+- `?glass=tune` opens a settings panel (`src/glass/GlassTuner.jsx`) with presets and 38 live settings in five
   groups: see-through (solid fill, frost, dimming, whiteness), colour (tint, vibrancy, brightness, light spill,
   iridescence, grain), shape (edge bend, width and profile, magnify, colour fringe, corner radius), light (rim
   highlight and width, far-side glint, sheen, edge shade, light direction, how far it follows the pointer, shadow)
   and touch and motion (pointer glow, touch ripple, press squish, shimmer, liquid wobble, flow speed and size,
-  pointer pull). Values are kept in that
+  pointer pull, wobble at rest, slosh, bounce, thickness). Values are kept in that
   browser only (localStorage `pc-glass-tune`) and only load with `?glass=tune`, so visitors always get the
   defaults. "Copy settings" copies them as JSON; to ship them, put them in `TUNABLES`' `value`s in
   `src/glass/settings.js`. Presets live in `PRESETS` there. Shadow, corner radius and press squish are CSS
@@ -64,7 +70,10 @@ or without WebGL, `.lg-on` is never set and the cards keep their solid frosted s
 ## Limits
 
 - The canvas reads the cards' positions on each animation frame. While scrolling fast, a browser that scrolls on
-  its compositor can show the page a frame ahead of the canvas. Check scrolling on a real Mac and iPhone after
+  its compositor can show the page a frame ahead of the canvas. Anything the page does to move cards should run
+  through `everyFrame` or `glideScroll` (`src/glass/frameSync.js`), not a ResizeObserver or `behavior: 'smooth'`.
+- A card inside a box that clips it (details opening under a tile) is glass only where that box shows it
+  (`ancestorClip` in `lenses.js`), so its glass grows with the box. Check scrolling on a real Mac and iPhone after
   changing anything here.
 - A lens can only bend the 3D scene, not other page content, so don't put glass over text or images.
 - To add glass to another element, add its selector to `LENS_SELECTOR`, and remove its own background and

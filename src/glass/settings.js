@@ -356,6 +356,46 @@ export const TUNABLES = [
     0.01,
     0
   ),
+  T(
+    'Touch & motion',
+    'idle',
+    'Wobble at rest',
+    'How much the glass wobbles on its own; the rest comes only when a card moves or you touch it',
+    0,
+    1,
+    0.05,
+    1
+  ),
+  T(
+    'Touch & motion',
+    'slosh',
+    'Slosh',
+    'The liquid has weight: it lags behind a card as it scrolls or opens, piles up on one side, then settles',
+    0,
+    3,
+    0.05,
+    0.6
+  ),
+  T(
+    'Touch & motion',
+    'jelly',
+    'Bounce',
+    'How long the liquid wobbles back and forth before it settles: 0 settles at once, 1 is jelly',
+    0,
+    1,
+    0.05,
+    0.4
+  ),
+  T(
+    'Touch & motion',
+    'viscosity',
+    'Thickness',
+    'How thick the liquid is: water snaps back quickly, honey slowly',
+    0,
+    1,
+    0.05,
+    0.3
+  ),
 ];
 
 // Starting points for the panel; each sets only what it changes, over the defaults
@@ -597,6 +637,86 @@ export const PRESETS = [
       magnify: 0.2,
       shadow: 0.7,
       glow: 3,
+    },
+  },
+  // Motion variations on Parth's mix (Dec 23): the glass moves with the cards, so the motion comes from what the
+  // reader does (scroll, open, press) more than from a constant drift
+  {
+    name: 'Poured',
+    about:
+      'Your mix, moving with the page: the liquid trails each card as it scrolls or opens, then settles',
+    values: { ...PARTH, idle: 0.35, slosh: 1, jelly: 0.35, viscosity: 0.35 },
+  },
+  {
+    name: 'Jelly',
+    about:
+      'Springy: a card that moves, opens or is pressed wobbles back and forth before it settles',
+    values: {
+      ...PARTH,
+      idle: 0.2,
+      slosh: 1.4,
+      jelly: 0.9,
+      viscosity: 0.15,
+      wobble: 5,
+      ripple: 0.4,
+    },
+  },
+  {
+    name: 'Honey',
+    about:
+      'Thick and slow: the liquid drags behind the cards and oozes back, no bounce',
+    values: {
+      ...PARTH,
+      idle: 0.25,
+      slosh: 1.6,
+      jelly: 0,
+      viscosity: 0.95,
+      magnify: 0.4,
+      flowSpeed: 0.35,
+      flowSize: 2,
+      wobble: 8,
+    },
+  },
+  {
+    name: 'Still water',
+    about:
+      'Perfectly still until something happens: scroll, hover, open or tap and it comes alive',
+    values: {
+      ...PARTH,
+      idle: 0,
+      slosh: 1.1,
+      jelly: 0.5,
+      viscosity: 0.3,
+      wobble: 9,
+      pull: 0.35,
+      ripple: 0.8,
+    },
+  },
+  {
+    name: 'Splash',
+    about:
+      'Every tap sends a ring through the card and the liquid jumps away from your finger',
+    values: {
+      ...PARTH,
+      idle: 0.3,
+      slosh: 2,
+      jelly: 0.6,
+      viscosity: 0.1,
+      ripple: 1.6,
+      press: 0.015,
+    },
+  },
+  {
+    name: 'Wake',
+    about:
+      'Scrolling drags the liquid hard, so the cards leave a wake that rolls back as they stop',
+    values: {
+      ...PARTH,
+      idle: 0.3,
+      slosh: 3,
+      jelly: 0.25,
+      viscosity: 0.55,
+      wobble: 4,
     },
   },
   {
