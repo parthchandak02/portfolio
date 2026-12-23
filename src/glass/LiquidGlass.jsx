@@ -26,7 +26,7 @@ const LiquidGlass = () => {
   const { gl, size } = useThree();
   const pass = useMemo(() => new LiquidGlassPass(), []);
   const pointer = useRef({ x: -1e4, y: -1e4, in: 0, press: 0 });
-  const angle = useRef(GLASS.lightAngle);
+  const angle = useRef((GLASS.lightDeg * Math.PI) / 180);
   const motion = useRef(
     typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -83,7 +83,12 @@ const LiquidGlass = () => {
       const l = lenses[i];
       u.uBox.value[i].set(l.box[0], l.box[1], l.box[2], l.box[3]);
       u.uClip.value[i].set(l.clip[0], l.clip[1], l.clip[2], l.clip[3]);
-      u.uShape.value[i].set(l.radius, l.bezel, l.thickness, l.amount);
+      u.uShape.value[i].set(
+        l.radius,
+        l.bezel * GLASS.bezel,
+        l.thickness * GLASS.bend,
+        l.amount
+      );
       u.uFade.value[i].set(l.fade[0], l.fade[1], 0, 0);
     }
     u.uCount.value = lenses.length;
@@ -99,11 +104,13 @@ const LiquidGlass = () => {
     u.uRimFrost.value = GLASS.rimFrost;
     u.uDispersion.value = GLASS.dispersion;
     u.uDebug.value = GLASS.grid ? 1 : 0;
+    u.uTint.value.set(GLASS.solid, GLASS.dim, GLASS.whiten, GLASS.glow);
+    u.uLightAmt.value.set(GLASS.rim, GLASS.sheen);
 
     // The light sits up and to the left and leans a little towards the pointer, so the highlights travel round
     // the rims as you move; held still when motion is reduced
     const p = pointer.current;
-    let goal = GLASS.lightAngle;
+    let goal = (GLASS.lightDeg * Math.PI) / 180;
     if (!motion.current && p.in && canvasBox.width) {
       const nx = (p.x - canvasBox.left) / canvasBox.width - 0.5;
       const ny = (p.y - canvasBox.top) / canvasBox.height - 0.5;

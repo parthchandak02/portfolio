@@ -12,7 +12,15 @@ import {
   readLenses,
   visibleAmount,
 } from '../src/glass/lenses.js';
-import { gridFrom, variantFrom, VARIANTS } from '../src/glass/settings.js';
+import {
+  cleanSettings,
+  DEFAULTS,
+  gridFrom,
+  TUNABLES,
+  tuneFrom,
+  variantFrom,
+  VARIANTS,
+} from '../src/glass/settings.js';
 
 test('corner radius reads px, percent and the first of two values, capped at half the card', () => {
   assert.equal(parseRadius('16px', 300, 200), 16);
@@ -153,4 +161,20 @@ test('?glass= picks regular or clear glass, and the grid to check the bending', 
   assert.ok(VARIANTS.clear.frost < VARIANTS.regular.frost);
   assert.equal(gridFrom('?glass=grid'), true);
   assert.equal(gridFrom('?scene=robot'), false);
+});
+
+test('?glass=tune shows the panel, and saved values keep only known settings within range', () => {
+  assert.equal(tuneFrom('?glass=tune'), true);
+  assert.equal(tuneFrom(''), false);
+  assert.deepEqual(cleanSettings({ frost: 0.4, bend: 99, nope: 1, rim: 'x' }), {
+    frost: 0.4,
+    bend: 2.5,
+  });
+  assert.deepEqual(cleanSettings(null), {});
+  // every default sits inside its own range, and regular glass is the default
+  TUNABLES.forEach(({ key, min, max }) => {
+    assert.ok(DEFAULTS[key] >= min && DEFAULTS[key] <= max, key);
+  });
+  assert.equal(DEFAULTS.frost, VARIANTS.regular.frost);
+  assert.equal(DEFAULTS.solid, 0);
 });

@@ -35,7 +35,7 @@ The method follows Apple's [Meet Liquid Glass](https://developer.apple.com/video
 - `src/glass/LiquidGlassPass.js`: the postprocessing pass and its shader.
 - `src/glass/LiquidGlass.jsx`: puts the pass in the canvas's `EffectComposer`, after the bloom and before the
   colour grade, and feeds it each frame. While it runs, `<html>` has `.lg-on`.
-- `src/glass/settings.js`: frost, rim frost, dispersion and the light's angle.
+- `src/glass/settings.js`: every setting, its default and range (`TUNABLES`), and the regular and clear presets.
 - `src/styles.css` (`html.lg-on`): the cards drop their fill and CSS blur while the canvas draws their glass.
 
 The contact button floats over other cards, which the canvas can't see, so it keeps its own CSS frost.
@@ -44,6 +44,11 @@ The contact button floats over other cards, which the canvas can't see, so it ke
 
 - `?glass=clear` shows Apple's clear variant, `?glass=regular` the default.
 - `?glass=grid` draws a grid in place of the scene, which shows exactly how each rim bends.
+- `?glass=tune` opens a settings panel (`src/glass/GlassTuner.jsx`): solid fill, frost, edge frost, dimming, light
+  mode whiteness, edge bend and width, colour fringe, rim highlight, sheen, light direction and pointer glow, all
+  live. Values are kept in that browser only (localStorage `pc-glass-tune`) and only load with `?glass=tune`, so
+  visitors always get the defaults. "Copy settings" copies them as JSON; to ship them, put them in `TUNABLES`'
+  `value`s in `src/glass/settings.js`.
 
 ## Fallbacks
 

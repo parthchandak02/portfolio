@@ -40,6 +40,8 @@ uniform float uDark;     // 1 in dark mode, 0 in light
 uniform float uFrost;    // 0 clear, 1 fully frosted
 uniform float uRimFrost; // the same on the rim, where the bent scene shows
 uniform float uDispersion;
+uniform vec4 uTint;      // solid fill, dimming (dark), whiteness (light), pointer glow
+uniform vec2 uLightAmt;  // rim highlight, inner sheen
 uniform float uDebug;     // 1 draws a grid in place of the scene, to see the bending (?glass=grid)
 varying vec2 vUv;
 
@@ -151,9 +153,11 @@ void main() {
 
   // Adaptive tint: keep the words on the card readable whatever is behind
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  vec3 darkGlass = col * 0.72 / (1.0 + 5.5 * lum) + vec3(0.0030, 0.0032, 0.0042);
-  vec3 lightGlass = mix(col, vec3(0.96, 0.965, 0.975), 0.5 + 0.2 * (1.0 - lum));
+  vec3 darkGlass = col * 0.72 / (1.0 + uTint.y * lum) + vec3(0.0030, 0.0032, 0.0042);
+  vec3 lightGlass = mix(col, vec3(0.96, 0.965, 0.975), clamp(uTint.z + 0.2 * (1.0 - lum), 0.0, 1.0));
   col = mix(lightGlass, darkGlass, uDark);
+  // a solid fill over the glass, up to the plain card surface
+  col = mix(col, mix(vec3(0.95, 0.95, 0.97), vec3(0.0044, 0.0048, 0.0074), uDark), uTint.x);
 
   // Light on the rim: a hairline round the edge and a soft sheen inside the bezel, both strongest where the rim
   // faces the light, with a fainter reflection on the far side
@@ -165,14 +169,14 @@ void main() {
   float hairline = exp(-inside * uDpr / 1.3);
   float sheen = exp(-inside / (bezel * 0.3));
   float rimLight = mix(0.5, 0.42, uDark);
-  col += vec3(1.0) * (hairline * (0.08 + 0.92 * spec) * rimLight + sheen * spec * mix(0.08, 0.035, uDark)) * amount;
+  col += vec3(1.0) * (hairline * (0.08 + 0.92 * spec) * rimLight * uLightAmt.x + sheen * spec * mix(0.08, 0.035, uDark) * uLightAmt.y) * amount;
   // and a slight shade on the rim facing away, which gives the glass its edge on a light page
   col *= 1.0 - (1.0 - uDark) * 0.08 * hairline * (1.0 - spec) * amount;
 
   // The glass lights up from within where the pointer is, and glows more while pressed
   vec2 dp = p - uPointer.xy;
   float glow = uPointer.z * exp(-dot(dp, dp) / (2.0 * 140.0 * 140.0));
-  col += vec3(1.0) * glow * mix(0.06, 0.012, uDark) * amount;
+  col += vec3(1.0) * glow * mix(0.06, 0.012, uDark) * uTint.w * amount;
 
   // Antialiased edge, one device pixel wide
   float mask = clamp(0.5 - d * uDpr, 0.0, 1.0) * clamp(amount * 4.0, 0.0, 1.0) * shown;
@@ -208,6 +212,8 @@ export class LiquidGlassPass extends Pass {
         uRimFrost: { value: 0.2 },
         uDispersion: { value: 0.035 },
         uDebug: { value: 0 },
+        uTint: { value: new THREE.Vector4(0, 5.5, 0.5, 1) },
+        uLightAmt: { value: new THREE.Vector2(1, 1) },
       },
     });
     // The frost: the scene blurred at half size. Only drawn while a lens is on screen.

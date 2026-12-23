@@ -1,0 +1,112 @@
+/* The glass tuning panel (?glass=tune): a plain, solid panel so it reads over anything */
+.glass-tuner,
+.glass-tuner__reopen {
+  position: fixed;
+  z-index: 200;
+  top: 12px;
+  right: 12px;
+  font-family: var(--font-family-primary, system-ui, sans-serif);
+  font-size: 13px;
+  color: #f2f2f5;
+  background: rgba(20, 21, 28, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+.glass-tuner {
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+.glass-tuner__reopen {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.glass-tuner button {
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.glass-tuner button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.glass-tuner__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.glass-tuner .glass-tuner__close {
+  padding: 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.glass-tuner__presets,
+.glass-tuner__foot {
+  display: flex;
+  gap: 6px;
+}
+.glass-tuner__presets {
+  margin-bottom: 8px;
+}
+.glass-tuner__foot {
+  margin-top: 10px;
+}
+.glass-tuner .glass-tuner__copy {
+  flex: 1;
+  background: #ff6b35;
+  border-color: #ff6b35;
+  color: #fff;
+  font-weight: 600;
+}
+.glass-tuner__list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 10px;
+  padding-right: 4px;
+}
+.glass-tuner__row {
+  display: grid;
+  gap: 2px;
+}
+.glass-tuner__label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.glass-tuner__label output {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.glass-tuner__row input {
+  width: 100%;
+  accent-color: #ff6b35;
+}
+.glass-tuner__row small {
+  opacity: 0.6;
+  font-size: 11px;
+}
+.glass-tuner__text {
+  margin-top: 8px;
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  resize: none;
+  font:
+    11px ui-monospace,
+    monospace;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px;
+}
