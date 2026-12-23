@@ -79,6 +79,7 @@ const LiquidGlass = () => {
   );
 
   const energy = useRef(0);
+  const flow = useRef(0); // the liquid's own clock, which runs at the flow speed
   const tint = useMemo(() => new THREE.Color(), []);
   // The settings that live in CSS (shadow, corners, press squish), written only when they change
   const css = useRef('');
@@ -150,6 +151,8 @@ const LiquidGlass = () => {
       still ? 0 : GLASS.shimmer,
       still ? 0 : GLASS.ripple
     );
+    flow.current = (flow.current + delta * GLASS.flowSpeed) % 10000;
+    u.uFlow.value.set(flow.current, GLASS.flowSize, still ? 0 : GLASS.pull, 0);
     const pt = pointer.current;
     u.uRipple.value.set(
       (pt.rx ?? -1e4) - canvasBox.left,

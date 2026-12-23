@@ -322,13 +322,68 @@ export const TUNABLES = [
     'Liquid wobble',
     'The glass drifts gently like liquid, in px',
     0,
-    6,
+    12,
     0.1,
+    0
+  ),
+  T(
+    'Touch & motion',
+    'flowSpeed',
+    'Flow speed',
+    'How fast the liquid drifts',
+    0,
+    3,
+    0.05,
+    1
+  ),
+  T(
+    'Touch & motion',
+    'flowSize',
+    'Flow size',
+    "How big the liquid's waves are",
+    0.3,
+    4,
+    0.05,
+    1
+  ),
+  T(
+    'Touch & motion',
+    'pull',
+    'Pointer pull',
+    'A drop of liquid follows the pointer through the glass, swelling what is under it',
+    0,
+    1,
+    0.01,
     0
   ),
 ];
 
 // Starting points for the panel; each sets only what it changes, over the defaults
+// Parth's own mix (Dec 23 2026): clean and minimal, no rim light, a deep lip-shaped edge that magnifies, a dark
+// inner edge, a strong shadow and the glass always moving. The "liquid" presets below are variations on it.
+const PARTH = {
+  frost: 0.8,
+  rimFrost: 0.1,
+  bend: 2,
+  bezel: 2,
+  profile: 2,
+  magnify: 0.4,
+  dispersion: 0.12,
+  radius: 10,
+  rim: 0,
+  rimWidth: 0.3,
+  farSide: 0,
+  sheen: 0,
+  edgeShade: 0.6,
+  lightDeg: -180,
+  follow: 3,
+  shadow: 1,
+  glow: 4,
+  ripple: 0.2,
+  press: 0.005,
+  wobble: 6,
+};
+
 export const PRESETS = [
   { name: 'Regular', about: "Apple's default glass", values: {} },
   {
@@ -468,6 +523,93 @@ export const PRESETS = [
       glow: 2,
       follow: 2.2,
       radius: 30,
+    },
+  },
+  {
+    name: 'Your mix',
+    about: 'Your settings, exactly as you made them',
+    values: PARTH,
+  },
+  {
+    name: 'Still pool',
+    about: 'Your mix, calmer: big slow swells, and rings spread when you tap',
+    values: {
+      ...PARTH,
+      wobble: 3,
+      flowSpeed: 0.4,
+      flowSize: 2.5,
+      ripple: 1.2,
+      glow: 2,
+      dispersion: 0.06,
+    },
+  },
+  {
+    name: 'Drop',
+    about:
+      'A drop of liquid follows your pointer through the glass, swelling what is under it',
+    values: {
+      ...PARTH,
+      pull: 0.7,
+      wobble: 2,
+      flowSpeed: 0.6,
+      magnify: 0.25,
+      ripple: 0.8,
+    },
+  },
+  {
+    name: 'Current',
+    about: 'Faster, tighter flow, like water running over the cards',
+    values: {
+      ...PARTH,
+      wobble: 9,
+      flowSpeed: 1.8,
+      flowSize: 0.7,
+      dispersion: 0.08,
+      edgeShade: 0.45,
+    },
+  },
+  {
+    name: 'Mercury',
+    about: 'Near colourless liquid metal: bright, round-edged, slow and heavy',
+    values: {
+      ...PARTH,
+      profile: 1,
+      bend: 2.5,
+      frost: 0.9,
+      saturation: 0.4,
+      brightness: 1.15,
+      magnify: 0.3,
+      wobble: 4,
+      flowSize: 3,
+      flowSpeed: 0.5,
+      pull: 0.4,
+      radius: 14,
+    },
+  },
+  {
+    name: 'Tide',
+    about: 'Huge waves rolling slowly through every card',
+    values: {
+      ...PARTH,
+      wobble: 12,
+      flowSpeed: 0.25,
+      flowSize: 4,
+      magnify: 0.2,
+      shadow: 0.7,
+      glow: 3,
+    },
+  },
+  {
+    name: 'Glass rain',
+    about: 'A fine, quick ripple all over, and big rings wherever you tap',
+    values: {
+      ...PARTH,
+      ripple: 2,
+      wobble: 1.5,
+      flowSize: 0.5,
+      flowSpeed: 1.2,
+      press: 0.02,
+      dispersion: 0.1,
     },
   },
 ];

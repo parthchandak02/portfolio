@@ -46,6 +46,7 @@ uniform vec4 uColour;    // tint amount, saturation, brightness, light spill
 uniform vec3 uTintColor; // the tint, linear RGB
 uniform vec4 uFx;        // iridescence, edge shade, grain, magnify
 uniform vec4 uMotion;    // time (s), liquid wobble (px), shimmer, touch ripple
+uniform vec4 uFlow;      // the liquid's own clock (s), wave size, pointer pull, unused
 uniform vec3 uRipple;    // where the last press landed (CSS px) and how long ago (s)
 uniform float uProfile;  // rim shape: 0 squircle, 1 circle, 2 raised lip
 uniform float uDebug;     // 1 draws a grid in place of the scene, to see the bending (?glass=grid)
@@ -175,11 +176,18 @@ void main() {
   float face = smoothstep(0.0, 1.0, t);
   vec2 extra = -q * (uFx.w / (1.0 + uFx.w)) * face;
   if (uMotion.y > 0.0) {
-    float tm = uMotion.x;
+    float tm = uFlow.x;
+    vec2 w = p / max(uFlow.y, 0.2);
     extra += uMotion.y * vec2(
-      sin(p.y * 0.021 + tm * 1.1) + 0.5 * sin(p.x * 0.013 - tm * 0.7),
-      cos(p.x * 0.019 + tm * 0.9) + 0.5 * cos(p.y * 0.017 + tm * 1.3)
+      sin(w.y * 0.021 + tm * 1.1) + 0.5 * sin(w.x * 0.013 - tm * 0.7),
+      cos(w.x * 0.019 + tm * 0.9) + 0.5 * cos(w.y * 0.017 + tm * 1.3)
     ) * (0.35 + 0.65 * face);
+  }
+  // A drop of liquid follows the pointer through the glass, swelling what is under it
+  if (uFlow.z > 0.0) {
+    vec2 pd = p - uPointer.xy;
+    float pull = exp(-dot(pd, pd) / (2.0 * 110.0 * 110.0)) * min(uPointer.z, 1.0);
+    extra += -pd * pull * uFlow.z * 0.35;
   }
   if (uMotion.w > 0.0 && uRipple.z < 2.0) {
     vec2 rd = p - uRipple.xy;
@@ -298,6 +306,7 @@ export class LiquidGlassPass extends Pass {
         uFx: { value: new THREE.Vector4(0, 0, 0, 0) },
         uMotion: { value: new THREE.Vector4(0, 0, 0, 0) },
         uRipple: { value: new THREE.Vector3(-1e4, -1e4, 9) },
+        uFlow: { value: new THREE.Vector4(0, 1, 0, 0) },
         uProfile: { value: 0 },
       },
     });

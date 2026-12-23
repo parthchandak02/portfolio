@@ -44,11 +44,12 @@ The contact button floats over other cards, which the canvas can't see, so it ke
 
 - `?glass=clear` shows Apple's clear variant, `?glass=regular` the default.
 - `?glass=grid` draws a grid in place of the scene, which shows exactly how each rim bends.
-- `?glass=tune` opens a settings panel (`src/glass/GlassTuner.jsx`) with presets and 31 live settings in five
+- `?glass=tune` opens a settings panel (`src/glass/GlassTuner.jsx`) with presets and 34 live settings in five
   groups: see-through (solid fill, frost, dimming, whiteness), colour (tint, vibrancy, brightness, light spill,
   iridescence, grain), shape (edge bend, width and profile, magnify, colour fringe, corner radius), light (rim
   highlight and width, far-side glint, sheen, edge shade, light direction, how far it follows the pointer, shadow)
-  and touch and motion (pointer glow, touch ripple, press squish, shimmer, liquid wobble). Values are kept in that
+  and touch and motion (pointer glow, touch ripple, press squish, shimmer, liquid wobble, flow speed and size,
+  pointer pull). Values are kept in that
   browser only (localStorage `pc-glass-tune`) and only load with `?glass=tune`, so visitors always get the
   defaults. "Copy settings" copies them as JSON; to ship them, put them in `TUNABLES`' `value`s in
   `src/glass/settings.js`. Presets live in `PRESETS` there. Shadow, corner radius and press squish are CSS
