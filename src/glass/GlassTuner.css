@@ -49,13 +49,37 @@
   font-size: 18px;
   line-height: 1.4;
 }
-.glass-tuner__presets,
 .glass-tuner__foot {
   display: flex;
   gap: 6px;
 }
 .glass-tuner__presets {
-  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.glass-tuner .glass-tuner__presets button.is-on {
+  background: rgba(255, 107, 53, 0.25);
+  border-color: #ff6b35;
+}
+.glass-tuner__about {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.glass-tuner__group {
+  display: grid;
+  gap: 10px;
+}
+.glass-tuner .glass-tuner__group-head {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.04);
 }
 .glass-tuner__foot {
   margin-top: 10px;

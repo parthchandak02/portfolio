@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { LiquidGlassPass } from './LiquidGlassPass';
 import { readLenses } from './lenses';
@@ -25,7 +26,7 @@ export const glassWanted = () =>
 const LiquidGlass = () => {
   const { gl, size } = useThree();
   const pass = useMemo(() => new LiquidGlassPass(), []);
-  const pointer = useRef({ x: -1e4, y: -1e4, in: 0, press: 0 });
+  const pointer = useRef({ x: -1e4, y: -1e4, in: 0, press: 0, at: -10 });
   const angle = useRef((GLASS.lightDeg * Math.PI) / 180);
   const motion = useRef(
     typeof window !== 'undefined' &&
@@ -45,6 +46,9 @@ const LiquidGlass = () => {
     const down = (e) => {
       move(e);
       p.press = 1;
+      p.at = performance.now() / 1000; // a touch ripple starts here
+      p.rx = e.clientX;
+      p.ry = e.clientY;
     };
     const up = () => {
       p.press = 0;
@@ -75,6 +79,18 @@ const LiquidGlass = () => {
   );
 
   const energy = useRef(0);
+  const tint = useMemo(() => new THREE.Color(), []);
+  // The settings that live in CSS (shadow, corners, press squish), written only when they change
+  const css = useRef('');
+  const writeCss = () => {
+    const key = `${GLASS.shadow}|${GLASS.radius}|${GLASS.press}`;
+    if (key === css.current) return;
+    css.current = key;
+    const root = document.documentElement.style;
+    root.setProperty('--lg-shadow', String(GLASS.shadow));
+    root.setProperty('--lg-radius', `${GLASS.radius}px`);
+    root.setProperty('--lg-press', String(1 - GLASS.press));
+  };
   useFrame((_, delta) => {
     const u = pass.uniforms;
     const canvasBox = gl.domElement.getBoundingClientRect();
@@ -105,7 +121,42 @@ const LiquidGlass = () => {
     u.uDispersion.value = GLASS.dispersion;
     u.uDebug.value = GLASS.grid ? 1 : 0;
     u.uTint.value.set(GLASS.solid, GLASS.dim, GLASS.whiten, GLASS.glow);
-    u.uLightAmt.value.set(GLASS.rim, GLASS.sheen);
+    u.uLightAmt.value.set(
+      GLASS.rim,
+      GLASS.sheen,
+      GLASS.rimWidth,
+      GLASS.farSide
+    );
+    tint.setHSL(GLASS.tintHue / 360, 0.85, 0.55); // three keeps colours linear, as the shader wants
+    u.uTintColor.value.set(tint.r, tint.g, tint.b);
+    u.uColour.value.set(
+      GLASS.tint,
+      GLASS.saturation,
+      GLASS.brightness,
+      GLASS.spill
+    );
+    u.uFx.value.set(
+      GLASS.iridescence,
+      GLASS.edgeShade,
+      GLASS.grain,
+      GLASS.magnify
+    );
+    u.uProfile.value = GLASS.profile;
+    const now = performance.now() / 1000;
+    const still = motion.current;
+    u.uMotion.value.set(
+      still ? 0 : now % 1000,
+      still ? 0 : GLASS.wobble,
+      still ? 0 : GLASS.shimmer,
+      still ? 0 : GLASS.ripple
+    );
+    const pt = pointer.current;
+    u.uRipple.value.set(
+      (pt.rx ?? -1e4) - canvasBox.left,
+      (pt.ry ?? -1e4) - canvasBox.top,
+      now - pt.at
+    );
+    writeCss();
 
     // The light sits up and to the left and leans a little towards the pointer, so the highlights travel round
     // the rims as you move; held still when motion is reduced
@@ -114,7 +165,7 @@ const LiquidGlass = () => {
     if (!motion.current && p.in && canvasBox.width) {
       const nx = (p.x - canvasBox.left) / canvasBox.width - 0.5;
       const ny = (p.y - canvasBox.top) / canvasBox.height - 0.5;
-      goal += nx * 0.9 - ny * 0.5;
+      goal += (nx * 0.9 - ny * 0.5) * GLASS.follow;
     }
     angle.current = ease(angle.current, goal, 3, delta);
     u.uLight.value.set(Math.cos(angle.current), Math.sin(angle.current));

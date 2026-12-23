@@ -231,6 +231,24 @@ html.lg-on :is(.company, .lab-tile, .tile-drawer__inner, .timeline__more) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* The glass's CSS settings (src/glass/settings.js, written by LiquidGlass.jsx): the shadow under each card, the
+   cards' corners (the canvas reads them back, so the glass follows) and the squish while a card is pressed */
+html.lg-on,
+html.lg-on .light-mode {
+  --glass-shadow-base:
+    0 14px 44px -16px rgba(0, 0, 0, calc(var(--lg-shadow, 0.12) * 1.6)),
+    0 2px 8px rgba(0, 0, 0, calc(var(--lg-shadow, 0.12) * 0.35));
+}
+html.lg-on :is(.company, .lab-tile, .tile-drawer__inner) {
+  border-radius: var(--lg-radius, 16px);
+}
+html.lg-on .lab-tile {
+  clip-path: inset(0 round var(--lg-radius, 16px));
+}
+html.lg-on :is(.company, .lab-tile):active {
+  transform: scale(var(--lg-press, 1));
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.2, 1.4);
+}
 
 /* Interactive glass elements */
 .glass-interactive {

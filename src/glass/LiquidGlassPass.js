@@ -41,7 +41,13 @@ uniform float uFrost;    // 0 clear, 1 fully frosted
 uniform float uRimFrost; // the same on the rim, where the bent scene shows
 uniform float uDispersion;
 uniform vec4 uTint;      // solid fill, dimming (dark), whiteness (light), pointer glow
-uniform vec2 uLightAmt;  // rim highlight, inner sheen
+uniform vec4 uLightAmt;  // rim highlight, inner sheen, hairline width (px), far-side reflection
+uniform vec4 uColour;    // tint amount, saturation, brightness, light spill
+uniform vec3 uTintColor; // the tint, linear RGB
+uniform vec4 uFx;        // iridescence, edge shade, grain, magnify
+uniform vec4 uMotion;    // time (s), liquid wobble (px), shimmer, touch ripple
+uniform vec3 uRipple;    // where the last press landed (CSS px) and how long ago (s)
+uniform float uProfile;  // rim shape: 0 squircle, 1 circle, 2 raised lip
 uniform float uDebug;     // 1 draws a grid in place of the scene, to see the bending (?glass=grid)
 varying vec2 vUv;
 
@@ -58,6 +64,28 @@ vec2 outwardOf(vec2 p, vec2 b, float r) {
   if (q.x > 0.0 && q.y > 0.0) g = normalize(q);
   else g = q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
   return s * g;
+}
+
+// The rim's height at t (0 edge, 1 where the face begins), from a squircle through a circle to a raised lip
+float rimHeight(float t, float profile) {
+  float s = 1.0 - clamp(t, 0.0, 1.0);
+  float s2 = s * s;
+  float squircle = sqrt(sqrt(max(1.0 - s2 * s2, 0.0)));
+  float circle = sqrt(max(1.0 - s2, 0.0));
+  float convex = mix(squircle, circle, clamp(profile, 0.0, 1.0));
+  // the lip (kube.io): convex at the edge, dipping back into a shallow bowl, so the face bends outwards a little
+  float x = clamp(t, 0.0, 1.0);
+  float smoother = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+  float lip = mix(circle, 1.0 - circle, smoother);
+  return mix(convex, lip, clamp(profile - 1.0, 0.0, 1.0));
+}
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+vec3 hueToRgb(float h) {
+  return clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
 }
 
 vec2 toUv(vec2 p) {
@@ -126,10 +154,10 @@ void main() {
   // t runs from 0 at the edge to 1 where the bezel meets the flat middle. The rim is a squircle,
   // h(t) = (1 - (1 - t)^4)^(1/4): it rises steeply at the edge and flattens smoothly into the face.
   float t = clamp(-dSoft / bezel, 0.0, 1.0);
-  float s = 1.0 - t;
-  float s2 = s * s;
-  float k = max(1.0 - s2 * s2, 1e-3);
-  float slope = s2 * s * pow(k, -0.75) * (thickness / bezel) * amount;
+  // the slope of the rim, by a small finite difference (the profiles have no simple closed form together)
+  float e = 0.004;
+  float slope = (rimHeight(t + e, uProfile) - rimHeight(max(t - e, 0.0), uProfile)) / (t + e - max(t - e, 0.0));
+  slope = clamp(slope, -40.0, 40.0) * (thickness / bezel) * amount;
   vec3 normal = normalize(vec3(outward * slope, 1.0));
 
   // A ray from the eye straight down into the glass, bent once at the surface (Snell), travels to the scene
@@ -143,6 +171,27 @@ void main() {
   vec2 oG = rG.xy / max(-rG.z, 0.25) * depth;
   vec2 oB = rB.xy / max(-rB.z, 0.25) * depth;
 
+  // Extra bending: the face magnifies like a lens, the glass wobbles like liquid, a press sends out a ripple
+  float face = smoothstep(0.0, 1.0, t);
+  vec2 extra = -q * (uFx.w / (1.0 + uFx.w)) * face;
+  if (uMotion.y > 0.0) {
+    float tm = uMotion.x;
+    extra += uMotion.y * vec2(
+      sin(p.y * 0.021 + tm * 1.1) + 0.5 * sin(p.x * 0.013 - tm * 0.7),
+      cos(p.x * 0.019 + tm * 0.9) + 0.5 * cos(p.y * 0.017 + tm * 1.3)
+    ) * (0.35 + 0.65 * face);
+  }
+  if (uMotion.w > 0.0 && uRipple.z < 2.0) {
+    vec2 rd = p - uRipple.xy;
+    float dist = length(rd);
+    float front = dist - uRipple.z * 700.0;
+    float wave = sin(front * 0.05) * exp(-front * front / 6000.0) * exp(-uRipple.z * 2.5);
+    extra += rd / max(dist, 1.0) * wave * 14.0 * uMotion.w;
+  }
+  oR += extra;
+  oG += extra;
+  oB += extra;
+
   // Frosted in the middle; a little clearer on the rim, so the bent scene shows there
   float frost = mix(uRimFrost, uFrost, smoothstep(0.15, 1.0, t)) * amount;
   vec3 col = vec3(
@@ -150,6 +199,14 @@ void main() {
     sampleAt(p + oG, frost).g,
     sampleAt(p + oB, frost).b
   );
+
+  // What the glass picked up from behind, before it is tinted: the colour that spills onto the rim
+  vec3 picked = col;
+
+  // Vibrancy and exposure, then a coloured tint mapped to the brightness behind, like coloured glass
+  float lum0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = max(mix(vec3(lum0), col, uColour.y), 0.0) * uColour.z;
+  col = mix(col, uTintColor * (0.12 + 1.6 * lum0), uColour.x);
 
   // Adaptive tint: keep the words on the card readable whatever is behind
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -165,13 +222,35 @@ void main() {
   float facing = dot(outward, uLight);
   float near = max(facing, 0.0);
   float far = max(-facing, 0.0);
-  float spec = near * near + 0.5 * far * far;
-  float hairline = exp(-inside * uDpr / 1.3);
+  float spec = near * near + uLightAmt.w * far * far;
+  float hairline = exp(-inside * uDpr / max(uLightAmt.z, 0.2));
   float sheen = exp(-inside / (bezel * 0.3));
   float rimLight = mix(0.5, 0.42, uDark);
-  col += vec3(1.0) * (hairline * (0.08 + 0.92 * spec) * rimLight * uLightAmt.x + sheen * spec * mix(0.08, 0.035, uDark) * uLightAmt.y) * amount;
-  // and a slight shade on the rim facing away, which gives the glass its edge on a light page
-  col *= 1.0 - (1.0 - uDark) * 0.08 * hairline * (1.0 - spec) * amount;
+  // The highlight's colour: white, or the scene's own colour spilling onto the rim, or a soap-film shimmer that
+  // turns with the rim's angle
+  float peak = max(max(picked.r, picked.g), max(picked.b, 1e-3));
+  vec3 spillColour = picked / peak;
+  vec3 light = mix(vec3(1.0), spillColour, clamp(uColour.w, 0.0, 1.0));
+  float angle = atan(outward.y, outward.x + 1e-5) / 6.2831853;
+  vec3 film = hueToRgb(angle * 2.0 + t * 0.8 + uMotion.x * 0.05);
+  light = mix(light, film * 1.2, uFx.x);
+  col += light * (hairline * (0.08 + 0.92 * spec) * rimLight * uLightAmt.x + sheen * spec * mix(0.08, 0.035, uDark) * uLightAmt.y) * amount;
+  // light from behind spills into the glass along the bezel
+  col += picked * uColour.w * 0.5 * sheen * amount;
+  // a shade on the rim facing away, which gives the glass its edge (always a touch on a light page)
+  float shade = uFx.y + (1.0 - uDark) * 0.08;
+  col *= 1.0 - shade * exp(-inside / (bezel * 0.35)) * (1.0 - spec) * amount;
+
+  // A band of light sweeps across the glass now and then, faster and brighter while it is pressed
+  if (uMotion.z > 0.0) {
+    float sweep = fract(uMotion.x * 0.12);
+    float along = (p.x + p.y * 0.6) / (uView.x + uView.y * 0.6);
+    float bx = (along - sweep * 1.6 + 0.3) * 18.0;
+    float band = exp(-bx * bx);
+    col += light * band * uMotion.z * mix(0.12, 0.05, uDark) * amount;
+  }
+  // a fine grain, as in frosted glass
+  col += (hash(floor(p * uDpr)) - 0.5) * uFx.z * 0.03 * amount;
 
   // The glass lights up from within where the pointer is, and glows more while pressed
   vec2 dp = p - uPointer.xy;
@@ -213,7 +292,13 @@ export class LiquidGlassPass extends Pass {
         uDispersion: { value: 0.035 },
         uDebug: { value: 0 },
         uTint: { value: new THREE.Vector4(0, 5.5, 0.5, 1) },
-        uLightAmt: { value: new THREE.Vector2(1, 1) },
+        uLightAmt: { value: new THREE.Vector4(1, 1, 1.3, 0.5) },
+        uColour: { value: new THREE.Vector4(0, 1, 1, 0) },
+        uTintColor: { value: new THREE.Vector3(1, 1, 1) },
+        uFx: { value: new THREE.Vector4(0, 0, 0, 0) },
+        uMotion: { value: new THREE.Vector4(0, 0, 0, 0) },
+        uRipple: { value: new THREE.Vector3(-1e4, -1e4, 9) },
+        uProfile: { value: 0 },
       },
     });
     // The frost: the scene blurred at half size. Only drawn while a lens is on screen.

@@ -16,6 +16,7 @@ import {
   cleanSettings,
   DEFAULTS,
   gridFrom,
+  PRESETS,
   TUNABLES,
   tuneFrom,
   variantFrom,
@@ -177,4 +178,15 @@ test('?glass=tune shows the panel, and saved values keep only known settings wit
   });
   assert.equal(DEFAULTS.frost, VARIANTS.regular.frost);
   assert.equal(DEFAULTS.solid, 0);
+});
+
+test('every preset sets only known settings, each within its range', () => {
+  assert.ok(PRESETS.length >= 8);
+  assert.equal(PRESETS[0].name, 'Regular');
+  PRESETS.forEach(({ name, values }) => {
+    Object.entries(values).forEach(([key, v]) => {
+      assert.ok(key in DEFAULTS, `${name}: ${key}`);
+      assert.equal(cleanSettings({ [key]: v })[key], v, `${name}: ${key}`);
+    });
+  });
 });
