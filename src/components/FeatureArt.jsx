@@ -341,7 +341,10 @@ const REEL = '0R7N3G5I8';
 // One split flap. A new second is a single turn; a jump to something else riffles through a few characters first.
 const Flap = ({ to, riffle }) => {
   const [[shown, before], turn] = useState([to, to]);
+  const settled = useRef(to);
   useEffect(() => {
+    if (settled.current === to) return undefined; // nothing to turn to yet
+    settled.current = to;
     const via = Array.from(
       { length: riffle },
       (_, i) => REEL[(to.charCodeAt(0) + i * 2) % REEL.length]
