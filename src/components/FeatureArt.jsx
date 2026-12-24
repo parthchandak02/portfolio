@@ -98,7 +98,7 @@ export const ZooxScene = () => {
             <svg viewBox="95 109 50 30.2">
               <path
                 className="zx__window"
-                d="M109 116 H131 V126 H127 V131.5 H113 V126 H109 Z"
+                d="M109 116 H131 V126 H126.5 V129 L124 131.5 H116 L113.5 129 V126 H109 Z"
               />
               <path className="zx__ink" d={ZOOX_BODY} />
               {ZOOX_WHEELS.map(([x, d]) => (

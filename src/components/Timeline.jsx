@@ -289,7 +289,7 @@ const Timeline = ({
                         item={item}
                         subprojects={childrenOf[item.title]}
                         tab
-                        picture
+                        picture={feature.moment !== 'robot'}
                       />
                     ),
                   }))}
