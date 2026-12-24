@@ -32,6 +32,8 @@ const Disclosure = ({
     const el = outer.current;
     run.current?.cancel();
     run.current = null;
+    // and any finished close still holding it shut
+    el?.getAnimations?.().forEach((x) => x.cancel());
     if (reducedMotion() || Math.abs(from - to) < 1) {
       done?.();
       return;
@@ -39,6 +41,9 @@ const Disclosure = ({
     const a = el.animate(disclosureFrames(from, to), {
       duration: DISCLOSE_MS,
       easing: DISCLOSE_EASE,
+      // Closed details stay shut until React removes them, a frame or two later: without this they spring back to
+      // full height for those frames, and the card (and its glass) flashes open again
+      fill: to === 0 ? 'forwards' : 'none',
     });
     run.current = a;
     a.onfinish = () => {

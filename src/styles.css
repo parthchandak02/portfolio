@@ -209,6 +209,47 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
+/* Liquid glass (src/glass, docs/liquid-glass.md). While the 3D canvas draws the cards' glass, <html> has .lg-on:
+   the cards give up their own fill and CSS blur, since the canvas bends, frosts, tints and lights the scene under
+   each one itself. Without it (before the scene loads, no WebGL, reduced transparency) they keep the solid
+   frosted surface above. */
+html.lg-on,
+html.lg-on .light-mode {
+  --card-surface: transparent;
+}
+html.lg-on .lab {
+  --glass-bg-base: transparent;
+}
+/* Selected work's cards keep a light smoke of their own, so each card's stage art stays the hero */
+html.lg-on .lab--dark .fcard {
+  background: rgba(14, 15, 22, 0.32);
+}
+html.lg-on .lab--light .fcard {
+  background: rgba(252, 252, 254, 0.35);
+}
+html.lg-on :is(.company, .lab-tile, .tile-drawer__inner, .timeline__more) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* The glass's CSS settings (src/glass/settings.js, written by LiquidGlass.jsx): the shadow under each card, the
+   cards' corners (the canvas reads them back, so the glass follows) and the squish while a card is pressed */
+html.lg-on,
+html.lg-on .light-mode {
+  --glass-shadow-base:
+    0 14px 44px -16px rgba(0, 0, 0, calc(var(--lg-shadow, 0.12) * 1.6)),
+    0 2px 8px rgba(0, 0, 0, calc(var(--lg-shadow, 0.12) * 0.35));
+}
+html.lg-on :is(.company, .lab-tile, .tile-drawer__inner) {
+  border-radius: var(--lg-radius, 16px);
+}
+html.lg-on .lab-tile {
+  clip-path: inset(0 round var(--lg-radius, 16px));
+}
+html.lg-on :is(.company, .lab-tile):active {
+  transform: scale(var(--lg-press, 1));
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.2, 1.4);
+}
+
 /* Interactive glass elements */
 .glass-interactive {
   cursor: pointer;

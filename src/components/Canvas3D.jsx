@@ -16,6 +16,7 @@ import { SwarmLight } from './SwarmLight';
 import { modeShift, endShift } from '../hooks/modeShift';
 import { QUALITY } from '../hooks/quality';
 import { DEFAULT_SCENE, preloadScene, sceneById } from '../scenes';
+import LiquidGlass, { glassWanted } from '../glass/LiquidGlass';
 
 // The background is one of the scenes in src/scenes (see docs/scenes.md). Each loads on its own the first time
 // it is picked; the canvas, the colour grade, the warm-up and the loading screen's signal are shared.
@@ -134,7 +135,7 @@ const Warmup = () => {
 
 // The finishing passes, kept out of the canvas's re-renders: the LUT's wrapper builds a new effect each time it
 // renders, and a new effect means its shader compiled again, mid-switch
-const Finish = memo(({ lut }) => {
+const Finish = memo(({ lut, glass }) => {
   // Dither the final image: the soft glow over a dark page otherwise shows steps when it is cut to 8 bits
   const composer = useRef(null);
   useEffect(() => {
@@ -160,6 +161,8 @@ const Finish = memo(({ lut }) => {
         luminanceThreshold={1}
         luminanceSmoothing={1}
       />
+      {/* The cards' liquid glass bends the finished scene, glow and all, and is graded with it */}
+      {glass ? <LiquidGlass /> : null}
       <LUT lut={lut} />
     </EffectComposer>
   );
@@ -175,6 +178,8 @@ const Canvas3D = ({
   isPlayMode = false,
 }) => {
   const entry = sceneById(sceneId);
+  // Asked once: turning on reduced transparency or more contrast keeps the cards solid (on next load)
+  const [withGlass] = useState(glassWanted);
   const SceneView = sceneComponent(entry.id);
   const loaded = useLoader(LUTCubeLoader, '/lut/F-6800-STD.cube');
   // The colour grade loads as 32-bit float data, which iPhones can't filter (no OES_texture_float_linear):
@@ -270,7 +275,7 @@ const Canvas3D = ({
         <Ready />
         <SwarmLight lightMode={lightMode} />
       </Suspense>
-      <Finish lut={texture} />
+      <Finish lut={texture} glass={withGlass} />
     </Canvas>
   );
 };

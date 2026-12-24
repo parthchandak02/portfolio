@@ -31,9 +31,12 @@ import { bandForSection } from './data/spectrum';
 import { TypewriterHighlightProvider } from './contexts/TypewriterHighlightContext';
 import ScrollTypewriterController from './components/ScrollTypewriterController';
 import Spectrograph from './components/Spectrograph';
+import { GLASS } from './glass/settings';
 
 // three.js is most of the download, so the scene loads on its own and the text doesn't wait for it
 const Canvas3D = lazy(() => import('./components/Canvas3D'));
+// The glass's tuning panel, only with ?glass=tune (see docs/liquid-glass.md)
+const GlassTuner = lazy(() => import('./glass/GlassTuner'));
 
 const VISITED_KEY = 'pc-has-visited';
 
@@ -228,6 +231,12 @@ export default function App() {
             focusHue={litBand?.hue ?? null}
           />
         </Suspense>
+
+        {GLASS.tune && (
+          <Suspense fallback={null}>
+            <GlassTuner />
+          </Suspense>
+        )}
 
         {/* One contact button, always on screen */}
         <ContactButton
