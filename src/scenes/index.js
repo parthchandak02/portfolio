@@ -6,6 +6,7 @@
 //   label:     what the picker calls it
 //   play:      the play button's label, [dark mode, light mode]
 //   load:      () => import('./File.jsx'), whose default export is the scene component
+//   credit:    who made a borrowed model, when its licence asks for a visible credit (SceneCredit.jsx)
 //   usesLock:  true if the scene has a beam the lock button holds; other scenes hide that button
 //   ownsShift: true if the scene plays its own light/dark transition and calls onShiftDone when it ends;
 //              otherwise the canvas eases the background across and ends the switch itself
@@ -24,6 +25,14 @@ export const SCENES = [
     label: 'Robot',
     play: ['Play with the robot', 'Play with the robot'],
     load: () => import('./Robot.jsx'),
+    credit: {
+      title: 'NEXBOT',
+      author: 'aximoris',
+      url: 'https://community.spline.design/file/615b9422-9985-43f6-8593-d7d7bc3b0be1',
+      licence: 'CC BY 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      changes: 'adapted',
+    },
   },
 ];
 

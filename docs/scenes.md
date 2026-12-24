@@ -1,7 +1,7 @@
 # Background scenes
 
-The 3D background is swappable. The prism (with soap bubbles in light mode) is the default; the robot that
-watches the pointer is the second. Each scene is one file in `src/scenes/` plus one line in
+The 3D background is swappable. The prism (with soap bubbles in light mode) is the default; a humanoid
+robot that watches the pointer is the second. Each scene is one file in `src/scenes/` plus one line in
 `src/scenes/index.js`. Read [3d-debugging.md](3d-debugging.md) before writing shaders for one.
 
 ## Picking a scene
@@ -9,7 +9,8 @@ watches the pointer is the second. Each scene is one file in `src/scenes/` plus 
 - **Link:** `?scene=robot` (any id from the registry). The choice is remembered in `localStorage` under
   `pc-scene`, so the next visit opens on it. An unknown id falls back to the remembered one, then the prism.
 - **Picker:** the round button under the spectrograph's chevron (bottom-right corner on a phone) steps to the
-  next scene, without a reload. It hides while reading and in the playground, like its neighbours.
+  next scene, without a reload. Its icon is the scene it leads to: a robot while the prism is up, a prism while the
+  robot is. It hides while reading and in the playground, like its neighbours.
 - **Code:** `useScene()` (`src/hooks/useScene.js`) returns `{ scene, setScene }`. `App.jsx` passes `scene` to
   `Canvas3D` and renders `ScenePicker`.
 
@@ -26,12 +27,21 @@ frames (`scene-ready`).
   play: ['Play with the robot', 'Play with the robot'], // the play button's label, [dark, light]
   load: () => import('./Robot.jsx'), // default export: the scene component
   ownsShift: false,                  // see "The light/dark switch" below
+  credit: { title, author, url, licence, licenceUrl, changes }, // only for a borrowed model, see below
   usesLock: false,                   // true only if the lock button means something here (the prism's beam)
 }
 ```
 
 Give the picker an icon for it in `ICONS` in `src/components/ScenePicker.jsx` (any `lucide-react` icon); a
-scene without one gets a generic shapes icon.
+scene without one gets a generic shapes icon. The play button's icons for a scene are in `SCENE_ICONS` in
+`src/components/PlayModeToggle.jsx`.
+
+### Borrowed models
+
+Check the licence allows a public site before using someone's model. If it asks for a credit (CC BY does), fill in
+`credit`: `SceneCredit` then shows it at the end of the page and at the foot of the playground while that scene is up.
+The robot is NEXBOT by aximoris (CC BY 4.0); [scripts/robot/README.md](../scripts/robot/README.md) says how its file
+was made.
 
 ## The contract: props every scene receives
 
@@ -93,7 +103,9 @@ If the visitor swaps scenes mid-switch, the canvas ends the switch itself.
 | --- | --- |
 | `src/scenes/index.js` | `SCENES`, `DEFAULT_SCENE`, `pickScene`, `nextScene`, `preloadScene` |
 | `src/scenes/PrismScene.jsx` | The prism, bubbles and their switch (`Scene`, `Bubbles`, `ModeShift`) |
-| `src/scenes/Robot.jsx`, `robotMotion.js` | The robot, and its testable maths |
+| `src/scenes/Robot.jsx`, `robotMotion.js` | The robot, and its joints and testable maths |
+| `public/gltf/nexbot.glb`, `scripts/robot/` | The robot's model, and how it was made |
+| `src/components/SceneCredit.jsx`, `.css` | The credit for a borrowed model |
 | `src/scenes/pointer.js` | `usePointer()`, the live pointer |
 | `src/hooks/useScene.js` | URL and storage, `setScene` |
 | `src/components/ScenePicker.jsx`, `.css` | The round button |
