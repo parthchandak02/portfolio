@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../hooks/glassMotion';
 import { LEG, SIZE, robotPose, settle, sunHeight } from './seedGait';
 
@@ -324,51 +324,103 @@ export const PatentScene = ({ card }) => {
   );
 };
 
-// CALarm: an example day's meetings, on a phone in Silent mode. Each counts down and rings anyway, one after another.
+// CALarm, in the app's own look: its split-flap board, pixel type and coral, and rows from its schedule. The next
+// alarm counts down; at zero the four flaps turn over to spell RING, though the phone is on Silent, and the board
+// moves on to the next meeting. An example day.
 const MEETINGS = [
-  ['Design review', '10:00'],
-  ['Product sync', '11:00'],
-  ['Demo', '2:30'],
+  ['9:30 AM', 'Team standup', '\u22121m'],
+  ['11:00 AM', 'Product sync', '\u22121m'],
+  ['3:30 PM', 'Client demo', '\u22125m'],
 ];
-const BEATS = ['0:03', '0:02', '0:01', 'Ringing', 'Ringing', 'Ringing'];
+// One beat a second. The wait is cut short: the board skips from minutes away to the last seconds.
+const BOARD = ['0459', '0458', '0003', '0002', '0001', 'RING', 'RING', 'RING'];
+const FLAP_MS = 260; // one turn; as long as the flap animations in FeatureArt.css
+const RIFFLE_MS = 90; // a turn when it riffles through others on its way
+const REEL = '0R7N3G5I8';
 
-const Bell = ({ off = false }) => (
-  <svg className="alarm__bell" viewBox="0 0 16 16">
-    <path d="M8 2.5c-2.2 0-3.6 1.6-3.6 3.8v2.6L3 11h10l-1.4-2.1V6.3C11.6 4.1 10.2 2.5 8 2.5Z M6.6 12.9a1.5 1.5 0 0 0 2.8 0" />
-    {off && <path d="M2.5 2.5l11 11" />}
-  </svg>
-);
+// One split flap. A new second is a single turn; a jump to something else riffles through a few characters first.
+const Flap = ({ to, riffle }) => {
+  const [[shown, before], turn] = useState([to, to]);
+  useEffect(() => {
+    const via = Array.from(
+      { length: riffle },
+      (_, i) => REEL[(to.charCodeAt(0) + i * 2) % REEL.length]
+    );
+    const timers = [...via, to].map((next, i) =>
+      setTimeout(
+        () => turn(([now, old]) => (now === next ? [now, old] : [next, now])),
+        i * RIFFLE_MS
+      )
+    );
+    return () => timers.forEach(clearTimeout);
+    // The riffle belongs to the change that started it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to]);
+  return (
+    <span className="flap" style={{ '--turn': `${FLAP_MS}ms` }}>
+      <i className="flap__half">{shown}</i>
+      <i className="flap__half flap__half--low">{before}</i>
+      {shown !== before && (
+        <Fragment key={before + shown}>
+          <i className="flap__half flap__fall">{before}</i>
+          <i className="flap__half flap__half--low flap__land">{shown}</i>
+        </Fragment>
+      )}
+    </span>
+  );
+};
 
 export const AlarmScene = () => {
   const ref = useRef(null);
-  const step = useSteps(useMoving(ref), 900);
-  const now = Math.floor(step / BEATS.length) % MEETINGS.length;
-  const beat = BEATS[step % BEATS.length];
-  const ringing = beat === 'Ringing';
+  const step = useSteps(useMoving(ref), 1000);
+  const now = Math.floor(step / BOARD.length);
+  const at = step % BOARD.length;
+  const board = BOARD[at];
+  const ringing = board === 'RING';
+  const jump = at === 0 || at === 2 || at === 5; // not just the next second
   return (
-    <div ref={ref} className="alarm" aria-hidden="true">
+    <div
+      ref={ref}
+      className={`alarm${ringing ? ' is-ringing' : ''}`}
+      aria-hidden="true"
+    >
       <div className="alarm__head">
-        <span>Today</span>
+        <span>{ringing ? 'Ringing' : 'Next alarm'}</span>
         <span className="alarm__silent">
-          <Bell off />
-          Silent
+          <svg viewBox="0 0 16 16">
+            <path d="M8 2.5c-2.2 0-3.6 1.6-3.6 3.8v2.6L3 11h10l-1.4-2.1V6.3C11.6 4.1 10.2 2.5 8 2.5Z M6.6 12.9a1.5 1.5 0 0 0 2.8 0 M2.5 2.5l11 11" />
+          </svg>
+          On silent
         </span>
       </div>
-      <div className="alarm__list">
-        <span
-          className={`alarm__now${ringing ? ' is-ringing' : ''}`}
-          style={{ transform: `translateY(${now * 100}%)` }}
-        />
-        {MEETINGS.map(([name, time], i) => (
-          <div
-            key={name}
-            className={`alarm__row${i === now ? ' is-now' : ''}${i === now && ringing ? ' is-ringing' : ''}`}
-          >
-            <Bell />
-            <span className="alarm__name">{name}</span>
-            <span className="alarm__time">{i === now ? beat : time}</span>
-          </div>
-        ))}
+      <div className="alarm__board">
+        <Flap to={board[0]} riffle={jump ? 1 : 0} />
+        <Flap to={board[1]} riffle={jump ? 2 : 0} />
+        <span className="alarm__colon">:</span>
+        <Flap to={board[2]} riffle={jump ? 3 : 0} />
+        <Flap to={board[3]} riffle={jump ? 4 : 0} />
+      </div>
+      <div className="alarm__rows">
+        {[-1, 0, 1, 2].map((row) => {
+          const n = now + row;
+          const [time, name, lead] =
+            MEETINGS[(n + MEETINGS.length) % MEETINGS.length];
+          return (
+            <div
+              key={n}
+              className={`alarm__row${row === 0 ? ' is-now' : ''}`}
+              style={{
+                transform: `translateY(${row * 100}%)`,
+                opacity: row === 0 || row === 1 ? 1 : 0,
+              }}
+            >
+              <span className="alarm__time">{time}</span>
+              <span className="alarm__name">{name}</span>
+              <span className="alarm__lead">{lead}</span>
+              <span className="alarm__box" />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -13,10 +13,10 @@
   cursor: default;
 }
 .fcard--audio {
-  --accent: #ff6f61;
+  --accent: #7c9bff;
 }
 .fcard--alarm {
-  --accent: #ffa940;
+  --accent: #ff736b;
 }
 .lab--dark .fcard {
   --card-solid: #11121a;

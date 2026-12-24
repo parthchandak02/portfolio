@@ -273,107 +273,185 @@
   }
 }
 
-/* CALarm: the day's meetings, each ringing in turn */
+/* CALarm: the app's own look, taken from the app and calarm.parthchandak.info. It is a dark app, so its card stays
+   dark in light mode too. */
+@font-face {
+  font-family: 'Geist Pixel';
+  src: url('/fonts/GeistPixel-Square.woff2') format('woff2');
+  font-display: swap;
+}
+.lab .fcard.fcard--alarm {
+  --ink: #f4f4f6;
+  --ground: rgba(255, 255, 255, 0.09);
+  --pixel: 'Geist Pixel', ui-monospace, monospace;
+  color: var(--ink);
+  background: #0f0f12;
+}
+.fcard--alarm .fcard__name {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
 .alarm {
   position: relative;
   z-index: 1;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 400px;
   margin-top: auto;
-  font-family: var(--font-family-label);
   pointer-events: none;
+}
+.alarm,
+.alarm * {
+  font-family: var(
+    --pixel
+  ); /* on every part, because the site sets its own font on every element */
 }
 .alarm__head {
   display: flex;
   justify-content: space-between;
-  padding-bottom: 10px;
   font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--ink) 64%, transparent);
+  line-height: 1;
+  color: var(--accent);
 }
 .alarm__silent {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  color: rgba(244, 244, 246, 0.58);
 }
-.alarm__bell {
-  flex: none;
-  width: 18px;
-  height: 18px;
+.alarm__silent svg {
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform-origin: 50% 15%;
 }
-.alarm__silent .alarm__bell {
-  width: 14px;
-  height: 14px;
+.alarm__board {
+  --flap-h: clamp(76px, 28cqi, 92px);
+  display: grid;
+  grid-template-columns: 1fr 1fr 14px 1fr 1fr;
+  gap: 5px;
 }
-.alarm__list {
+.alarm__colon {
+  align-self: center;
+  text-align: center;
+  font-size: 2rem;
+  line-height: 1;
+  color: rgba(244, 244, 246, 0.36);
+  transition: opacity 0.2s ease;
+}
+.is-ringing .alarm__colon {
+  opacity: 0;
+}
+/* A flap is four halves: the new character's top and the old one's bottom at rest, and over them the old top falling
+   and the new bottom landing */
+.flap {
   position: relative;
-  margin: 0 -10px;
+  height: var(--flap-h);
+  perspective: 260px;
+  font-size: calc(var(--flap-h) * 0.72);
+  color: var(--accent);
+  --flap-top: #2b2b32;
+  --flap-low: #222228;
+}
+.is-ringing .flap {
+  color: #0f0f12;
+  --flap-top: #ff827b;
+  --flap-low: #ff736b;
+}
+.flap__half {
+  position: absolute;
+  inset: 0 0 calc(50% + 1px);
+  overflow: hidden;
+  border-radius: 7px 7px 0 0;
+  background: var(--flap-top);
+  font-style: normal;
+  line-height: var(--flap-h);
+  text-align: center;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.flap__half--low {
+  inset: calc(50% + 1px) 0 0;
+  border-radius: 0 0 7px 7px;
+  background: var(--flap-low);
+  line-height: 0;
+  transform-origin: 50% 0;
+}
+.flap__fall {
+  transform: rotateX(-90deg);
+}
+.alarm__rows {
+  position: relative;
+  height: 80px;
+  margin: 0 -10px; /* room for the ringing box's glow */
+  overflow: hidden;
 }
 .alarm__row {
-  position: relative;
-  display: flex;
+  position: absolute;
+  inset: 0 10px auto;
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto 14px;
   align-items: center;
   gap: 10px;
-  height: 50px;
-  padding: 0 14px;
+  height: 40px;
   box-sizing: border-box;
-  font-size: 0.9375rem;
-  color: color-mix(in srgb, var(--ink) 64%, transparent);
-  transition: color 0.4s ease;
-}
-.alarm__row.is-now {
-  color: var(--ink);
-}
-.alarm__name {
-  flex: 1;
-  font-weight: 500;
-}
-.alarm__time {
-  font-variant-numeric: tabular-nums;
-}
-.alarm__row.is-now .alarm__time {
-  font-weight: 600;
-}
-.alarm__row.is-ringing .alarm__time,
-.alarm__row.is-ringing .alarm__bell {
-  color: var(--accent);
-}
-.lab--light .alarm__row.is-ringing .alarm__time,
-.lab--light .alarm__row.is-ringing .alarm__bell {
-  color: color-mix(in srgb, var(--accent) 62%, #141418);
-}
-/* The marker that moves down the list */
-.alarm__now {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  box-shadow: inset 0 0 0 1px transparent;
+  border-top: 1px solid var(--ground);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: rgba(244, 244, 246, 0.58);
   transition:
     transform 0.7s var(--ease),
-    background 0.4s ease,
-    box-shadow 0.4s ease;
+    opacity 0.5s ease,
+    color 0.4s ease;
 }
-.alarm__now.is-ringing {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+.alarm__row.is-now,
+.alarm__lead {
+  color: var(--accent);
 }
-@keyframes alarm-ring {
-  0%,
+.alarm__box {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+@keyframes flap-fall {
+  from {
+    transform: none;
+  }
+}
+@keyframes flap-land {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+@keyframes alarm-rattle {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}
+@keyframes alarm-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  }
   100% {
-    transform: rotate(0);
+    box-shadow: 0 0 0 9px transparent;
   }
-  25% {
-    transform: rotate(16deg);
-  }
-  75% {
-    transform: rotate(-16deg);
+}
+/* The card is a whole row here, so the board stands beside the words */
+@container (min-width: 600px) {
+  .alarm {
+    margin-left: auto;
   }
 }
 
@@ -399,7 +477,17 @@
   .wave.is-moving .wave__bars i {
     animation: wave-breathe 1.5s ease-in-out infinite alternate;
   }
-  .alarm__row.is-ringing .alarm__bell {
-    animation: alarm-ring 0.32s ease-in-out infinite;
+  .flap__fall {
+    animation: flap-fall calc(var(--turn) / 2) ease-in;
+  }
+  .flap__land {
+    animation: flap-land calc(var(--turn) / 2) ease-out calc(var(--turn) / 2)
+      backwards;
+  }
+  .is-ringing .alarm__board {
+    animation: alarm-rattle 0.07s linear 0.45s 30 alternate;
+  }
+  .is-ringing .alarm__row.is-now .alarm__box {
+    animation: alarm-pulse 0.8s ease-out infinite;
   }
 }
