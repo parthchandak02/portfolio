@@ -90,7 +90,8 @@ If the visitor swaps scenes mid-switch, the canvas ends the switch itself.
    for `usePointer()`.
 3. Place it for both sizes from `useThree().size`: the name and title sit top-centre on a desktop and across
    the top third on a phone, so keep the subject in the lower 60% (see `layout()` in `robotMotion.js`).
-4. Keep the site's identity: the spectrum is its highlight, so give the scene a rainbow element.
+4. Keep the site's identity: the spectrum is its highlight, so give the scene a rainbow element. The robot is the
+   exception: Parth asked for it plain, with no rainbow on it.
 5. Make it cheap on phones (`isPhone` from `src/hooks/quality.js`: fewer segments, no extra render targets),
    honour `prefers-reduced-motion` (no idle drift or bobbing), and check every shader against the table in
    [3d-debugging.md](3d-debugging.md).

@@ -25,8 +25,8 @@ import {
 //
 // The model is "NEXBOT - robot character concept" by aximoris, from the Spline Community, under CC BY 4.0. The
 // licence asks for a visible credit: the registry's `credit` puts one on the page, so keep it with the model.
-// scripts/robot/README.md says how the file was made. The materials, eyes, chest mark and movement are ours.
-// The site's spectrum stays in the picture: a rainbow is reflected in the visor and the prism is on its chest.
+// scripts/robot/README.md says how the file was made. The materials, eyes and movement are ours.
+// It is plain on purpose: no spectrum on it or round it, unlike the prism.
 
 export const MODEL_URL = '/gltf/nexbot.glb';
 const withMeshopt = (loader) => loader.setMeshoptDecoder(MeshoptDecoder);
@@ -35,12 +35,6 @@ const reduceMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// red (0) to violet (1), as plain HSV; every term is defined for any input (see docs/3d-debugging.md)
-const SPECTRUM = `
-  vec3 spectrum(float t) {
-    float h = clamp(t, 0.0, 1.0) * 0.8;
-    return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-  }`;
 const flatVert = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 // The eyes: two shapes lit up in a grid of small lamps, drawn straight onto the visor's curve. Head units.
@@ -69,40 +63,6 @@ const EYES = `
     return mix(lamp * lit, solid, far);
   }`;
 
-// The chest mark: a prism outline, a thin white ray in, and a fan of spectrum out
-const MARK = `${SPECTRUM}
-  uniform float uTime; uniform float uLight; varying vec3 vAt;
-  float tri(vec2 p, float r) {
-    const float k = 1.7320508;
-    p.x = abs(p.x) - r; p.y = p.y + r / k;
-    if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0;
-    p.x -= clamp(p.x, -2.0 * r, 0.0);
-    return -length(p) * sign(p.y);
-  }
-  // rgb: its light; a: where the shell under it goes dark, as ink on the white shell
-  vec4 markAt() {
-    if (vAt.z < 0.0) return vec4(0.0);
-    vec2 p = (vAt.xy - vec2(0.0, 118.0)) / 62.0;
-    if (abs(p.x) > 0.5 || abs(p.y) > 0.3) return vec4(0.0);
-    vec2 c = vec2(-0.03, 0.01);
-    float d = tri(p - c, 0.15);
-    float outline = 1.0 - smoothstep(0.008, 0.02, abs(d));
-    // the ray in, rising from the lower left to the middle of the prism's left face
-    float yl = c.y + 0.035 + (p.x - c.x + 0.07) * 0.32;
-    float ray = (1.0 - smoothstep(0.006, 0.014, abs(p.y - yl))) * smoothstep(-0.44, -0.34, p.x)
-              * step(0.0, d) * step(p.x, c.x);
-    // the fan out of the middle of the right face, spreading downwards, red on top
-    float q = p.x - c.x - 0.075;
-    float s = (p.y - c.y - 0.04) / max(q, 0.001);
-    float tt = (s + 0.95) / 0.85;
-    float fan = smoothstep(0.0, 0.06, tt) * (1.0 - smoothstep(0.94, 1.0, tt)) * step(0.0, q) * smoothstep(0.0, 0.012, d)
-              * (1.0 - smoothstep(0.22, 0.34, q));
-    float shimmer = 0.85 + 0.15 * sin(uTime * 2.2 - q * 40.0);
-    vec3 col = vec3(outline + ray) * (1.0 - uLight) + spectrum(1.0 - tt) * fan * shimmer;
-    col = pow(max(col, 0.0), vec3(2.2)) * mix(1.8, 0.9, uLight);
-    return vec4(col, clamp(outline + ray + fan, 0.0, 1.0) * uLight);
-  }`;
-
 // The room it stands in: a soft pool of light behind it, which on the dark page lifts it off the black
 const stageFrag = `uniform float uLight; varying vec2 vUv;
   void main() {
@@ -114,16 +74,14 @@ const stageFrag = `uniform float uLight; varying vec2 vUv;
     gl_FragColor = vec4(c, a * dark * dark * dark * dark);
   }`;
 
-// The glow it hovers on: a soft pool of spectrum on the dark page, a soft shadow on the light one
-const poolFrag = `${SPECTRUM}
-  uniform float uLight; uniform float uLift; varying vec2 vUv;
+// The floor it stands on: a soft pool of white light on the dark page, a soft shadow on the light one
+const poolFrag = `uniform float uLight; uniform float uLift; varying vec2 vUv;
   void main() {
     vec2 p = vUv * 2.0 - 1.0;
     float r = length(p);
     float a = 1.0 - smoothstep(0.0, 1.0, r);
     a = a * a;
-    vec3 glow = mix(spectrum(vUv.x), vec3(1.0), 0.45);
-    vec3 c = mix(pow(glow, vec3(2.2)) * 0.9, vec3(0.05, 0.06, 0.09), uLight);
+    vec3 c = mix(vec3(0.2, 0.21, 0.23), vec3(0.05, 0.06, 0.09), uLight);
     gl_FragColor = vec4(c, a * mix(0.55, 0.22, uLight) * uLift);
   }`;
 
@@ -141,8 +99,8 @@ const flat = (fragmentShader, uniforms, extra = {}) =>
     ...extra,
   });
 
-// A standard material that also draws its own light on the surface: `head` declares it, `light` is a vec4:
-// rgb is added to the emission, a darkens the surface. `vAt` is the point on the part, in the part's units.
+// A standard material that also draws its own light on the surface: `head` declares it, `light` is
+// added to the emission. `vAt` is the point on the part, in the part's units.
 const lit = (material, uniforms, head, light) => {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -156,17 +114,14 @@ const lit = (material, uniforms, head, light) => {
       .replace('#include <common>', `#include <common>\n${head}`)
       .replace(
         '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        vec4 drawn = ${light};
-        totalEmissiveRadiance += drawn.rgb;
-        diffuseColor.rgb *= 1.0 - 0.96 * drawn.a;`
+        `#include <emissivemap_fragment>\ntotalEmissiveRadiance += ${light};`
       );
   };
   material.customProgramCacheKey = () => light;
   return material;
 };
 
-// What the robot's shell reflects: a dark studio with soft lamps, and the site's spectrum as a tall strip.
+// What the robot's shell reflects: a dark studio with soft white lamps.
 // Drawn once into a small environment map; nothing is downloaded.
 const studio = (gl) => {
   const room = new THREE.Scene();
@@ -189,17 +144,6 @@ const studio = (gl) => {
   lamp('#cfdcff', 3.5, [-9, 1, -3], 2, 10); // and left
   lamp('#ffffff', 2.2, [0, 10, -1], 9, 3); // from above
   lamp('#8fa3c8', 0.5, [0, -9, 4], 12, 4); // off the floor
-  const n = 14;
-  for (let i = 0; i < n; i += 1) {
-    const a = 0.52 + (i / n) * 0.42; // round to the right of the visitor
-    lamp(
-      new THREE.Color().setHSL((i / (n - 1)) * 0.78, 1, 0.5),
-      3.4,
-      [Math.sin(a) * 9, 2.2, Math.cos(a) * 9],
-      0.3,
-      5.5
-    );
-  }
   const pmrem = new THREE.PMREMGenerator(gl);
   const target = pmrem.fromScene(room, 0.015);
   pmrem.dispose();
@@ -208,7 +152,7 @@ const studio = (gl) => {
 };
 
 // The file's parts are packed as small integers under a scaling node. Unpack each into its joint's own units, so
-// the shaders above can place the eyes and the mark by the part's real measurements.
+// the shader above can place the eyes by the part's real measurements.
 const unpack = (scene) => {
   const parts = {};
   scene.updateMatrixWorld(true);
@@ -252,18 +196,14 @@ const Joint = ({ name, joints, parts, mat, children }) => {
       scale={[flip ? -1 : 1, 1, 1]}
     >
       {(parts[name] ?? []).map(({ geometry, kind }) => (
-        <mesh
-          key={kind}
-          geometry={geometry}
-          material={name === 'torso' && kind === 'Body' ? mat.chest : mat[kind]}
-        />
+        <mesh key={kind} geometry={geometry} material={mat[kind]} />
       ))}
       {children}
     </group>
   );
 };
 
-const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
+const Robot = ({ lightMode, isPlayMode = false }) => {
   const pointer = usePointer();
   const { size, gl } = useThree();
   const still = useMemo(reduceMotion, []);
@@ -287,29 +227,24 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
   const mat = useMemo(() => {
     const env = studio(gl);
     const uLight = { value: lightMode ? 1 : 0 };
-    const uTime = { value: 0 };
     const eye = {
       uOpen: { value: 1 },
       uHappy: { value: 0 },
       uGaze: { value: new THREE.Vector2() },
       uEye: { value: new THREE.Color() },
     };
-    const shell = () =>
-      new THREE.MeshPhysicalMaterial({
+    return {
+      env,
+      uLight,
+      eye,
+      Body: new THREE.MeshPhysicalMaterial({
         roughness: 0.42,
         metalness: 0.35,
         clearcoat: 0.6,
         clearcoatRoughness: 0.25,
         envMap: env.texture,
         side: THREE.DoubleSide, // hides pinholes along the simplified seams
-      });
-    return {
-      env,
-      uLight,
-      uTime,
-      eye,
-      Body: shell(),
-      chest: lit(shell(), { uTime, uLight }, MARK, 'markAt()'),
+      }),
       Parts: new THREE.MeshStandardMaterial({
         roughness: 0.3,
         metalness: 0.9,
@@ -326,7 +261,7 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
         }),
         eye,
         EYES,
-        'vec4(uEye * eyeLight(), 0.0)'
+        'uEye * eyeLight()'
       ),
       pool: flat(poolFrag, { uLight, uLift: { value: 1 } }),
       stage: flat(stageFrag, { uLight }),
@@ -376,11 +311,6 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
     }),
     []
   );
-  const hue = useMemo(
-    () => (focusHue ? new THREE.Color(focusHue).multiplyScalar(2.4) : null),
-    [focusHue]
-  );
-
   useFrame((_, rawDelta) => {
     const s = state.current;
     const J = joints.current;
@@ -392,7 +322,6 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
     s.mode += ((lightMode ? 1 : 0) - s.mode) * approach(7, dt);
     s.play += ((isPlayMode ? 1 : 0) - s.play) * (still ? 1 : approach(3.2, dt));
     mat.uLight.value = s.mode;
-    mat.uTime.value = still ? 0 : s.t;
     const { scale, x, headY, floorY } = layout(size.width, size.height, s.play);
 
     // appearing: rises into place
@@ -499,7 +428,6 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
       (-s.pitch / PITCH) * 3
     );
     eye.uEye.value.copy(tint.eyeDark).lerp(tint.eyeLight, s.mode);
-    if (hue) eye.uEye.value.lerp(hue, 0.55);
 
     // arms: loose at the sides, out with a hop, and one up to wave. The left ones are mirrored in the model, so
     // the same angles work for both.
@@ -531,9 +459,6 @@ const Robot = ({ lightMode, isPlayMode = false, focusHue = null }) => {
     mat.Body.color.copy(tint.shellDark).lerp(tint.shellLight, m);
     mat.Body.metalness = 0.35 - m * 0.3;
     mat.Body.envMapIntensity = 1 - m * 0.45; // white shows a lamp far more than graphite does
-    mat.chest.envMapIntensity = mat.Body.envMapIntensity;
-    mat.chest.color.copy(mat.Body.color);
-    mat.chest.metalness = mat.Body.metalness;
     mat.Parts.color.copy(tint.partsDark).lerp(tint.partsLight, m);
     const L = lights.current;
     if (L.hemi) L.hemi.intensity = 0.5 + m * 0.75;
