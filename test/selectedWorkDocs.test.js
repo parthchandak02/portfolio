@@ -10,7 +10,7 @@ import { FEATURED, featuredName } from '../src/data/featured.js';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const featured = path.join(root, 'src/data/featured.js');
 const featureCards = path.join(root, 'src/components/FeatureCards.jsx');
-const robot = path.join(root, 'src/components/centiSeedRobot.js');
+const robot = path.join(root, 'src/components/seedGait.js');
 const timeline = path.join(root, 'src/components/Timeline.jsx');
 const spectrum = path.join(root, 'src/data/spectrum.js');
 const agents = path.join(root, 'AGENTS.md');
@@ -18,10 +18,10 @@ const agents = path.join(root, 'AGENTS.md');
 const MOMENTS = new Set(['light', 'robot', 'audio', 'alarm']);
 
 describe('Selected work docs (AGENTS.md)', () => {
-  it('keeps featured.js, FeatureCards.jsx, and centiSeedRobot.js at the documented paths', () => {
+  it('keeps featured.js, FeatureCards.jsx, and seedGait.js at the documented paths', () => {
     assert.equal(fs.existsSync(featured), true, 'src/data/featured.js missing');
     assert.equal(fs.existsSync(featureCards), true, 'src/components/FeatureCards.jsx missing');
-    assert.equal(fs.existsSync(robot), true, 'src/components/centiSeedRobot.js missing');
+    assert.equal(fs.existsSync(robot), true, 'src/components/seedGait.js missing');
     assert.equal(fs.existsSync(timeline), true, 'src/components/Timeline.jsx missing');
     assert.equal(fs.existsSync(spectrum), true, 'src/data/spectrum.js missing');
   });
@@ -33,7 +33,7 @@ describe('Selected work docs (AGENTS.md)', () => {
     assert.match(text, /FEATURED/);
     assert.match(text, /featuredName/);
     assert.match(text, /src\/components\/FeatureCards\.jsx/);
-    assert.match(text, /src\/components\/centiSeedRobot\.js/);
+    assert.match(text, /src\/components\/seedGait\.js/);
     assert.match(text, /selectedBand/);
   });
 

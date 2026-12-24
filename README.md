@@ -70,10 +70,9 @@ sends the strip's colours flying into the chevron as light.
 
 It opens with Selected work: Find My Zoox, Centi-seed, the audio prioritization patent and CALarm, each
 marked on the strip by a small diamond. The first leads as one wide card and the other three share the row
-under it; each has its own accent colour and rises into view the first time it shows. Inside each, one small
-thing happens:
-a robotaxi whose lights and the rider's phone take the colour you pick, a 3D robot that walks after the sun
-you move, a cabin whose music steps back for an alert, and a phone in Silent whose alarm rings anyway. A "Full portfolio" link skips past them. Scrolling hands the strip over to a sticky band bar that tracks
+under it; each rises into view the first time it shows. Inside each, one small scene
+plays: robotaxis roll through and light up in their riders' colours, a robot carries its plant after the sun,
+the patent's record plays as a sound clip from filed to published, and a day's meetings ring through Silent. A "Full portfolio" link skips past them. Scrolling hands the strip over to a sticky band bar that tracks
 which band and card you are on. Cards with a picture or video show as glass tiles, the rest as wide
 cards, newest first.
 
@@ -199,8 +198,8 @@ src/
     SwarmLight.jsx          The strip's swarm, drawn as light in the scene
     Spectrograph.jsx        The tick strip and its eight lanes
     FeatureCards.jsx        Selected work's large cards and the lanes after them
-    FeatureArt.jsx          The drawings inside those cards (Zoox vehicle, cabin and mixer)
-    centiSeedRobot.js       The 3D Centi-seed, on its own small canvas
+    FeatureArt.jsx          The drawings inside those cards (robotaxis, robot, sound clip, alarms)
+    seedGait.js             How Centi-seed walks inside its card
     SelectedMark.jsx        The small diamond that marks selected work
     BandBar.jsx             Sticky band bar in the portfolio
     Timeline.jsx, TimelineCard.jsx, CardTile.jsx, LabShowcase.jsx

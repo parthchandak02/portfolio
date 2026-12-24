@@ -13,7 +13,7 @@ export const FEATURED = [
     title: 'Centi-seed, a Sunlight-Seeking Robot',
     name: 'Centi-seed',
     kind: '1st place, Crimson Code · 2018',
-    line: 'A robot that walks its plants to the sun. Tap below to lead it.',
+    line: 'A robot that walks its plants to the sun.',
     moment: 'robot',
   },
   {

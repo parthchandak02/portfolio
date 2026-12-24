@@ -247,7 +247,7 @@ still: compare it by eye next to the neighbouring Lab tiles.
 
 Selected work (`/#selected`) opens the portfolio ahead of the eight bands: four large glass cards
 (`FEATURED` in `src/data/featured.js`), each marked with a small diamond on the spectrograph and
-carrying one interactive moment inside (`src/components/FeatureCards.jsx`).
+with one small animated scene inside (`src/components/FeatureArt.jsx`).
 
 ### Purpose
 
@@ -261,9 +261,9 @@ strip (`src/data/spectrum.js`), and the short label shown in the sticky band bar
 | Path | Role |
 | --- | --- |
 | `src/data/featured.js` | `FEATURED` array and `featuredName(title)` helper |
-| `src/components/FeatureCards.jsx` | Renders each large card and its `moment` (`light`, `robot`, `audio`, `alarm`), plus `PortfolioDoor` |
-| `src/components/FeatureArt.jsx` | The SVG drawings inside the cards: the Zoox vehicle and phone, the cabin and mixer (styles in `FeatureArt.css`) |
-| `src/components/centiSeedRobot.js` | Lazy-loaded 3D robot canvas for the `robot` moment |
+| `src/components/FeatureCards.jsx` | Renders each large card and the scene its `moment` names (`light`, `robot`, `audio`, `alarm`), plus `PortfolioDoor` |
+| `src/components/FeatureArt.jsx` | The scenes: robotaxis rolling through, Centi-seed walking to the sun, the patent's record as a sound clip, a day's alarms (styles in `FeatureArt.css`). They run only on screen and stand still with reduced motion |
+| `src/components/seedGait.js` | How Centi-seed walks, so planted feet never slide |
 | `src/components/Timeline.jsx` | Matches `FEATURED` titles to cards and renders the `#selected` section |
 | `src/data/spectrum.js` | Marks one spectrum line per featured pick with `featured: true` and builds `selectedBand` |
 
@@ -284,7 +284,7 @@ and has a matching dated line in `src/data/spectrum.js`.
 ```
 
 `title` must match the card's `title` exactly. `name` is the large card heading and what `BandBar` shows
-while reading `#selected`. `moment` selects the interactive widget in `src/components/FeatureCards.jsx`.
+while reading `#selected`. `moment` selects the scene in `src/components/FeatureCards.jsx`.
 
 3. Check without freeing port 3000:
 
