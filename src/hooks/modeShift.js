@@ -150,3 +150,36 @@ export const endShift = () => {
   modeShift.kind = null;
   modeShift.t0 = null;
 };
+
+// Resting scale of the three floating boxes around the prism (shared with Box.jsx)
+export const BOX_SCALE = 0.34;
+
+// Per-frame dark-scene visibility, scales and light intensity during and after a mode shift
+export const sceneShiftFrame = (shift, t) => {
+  if (shift === 'shatter') {
+    return {
+      visible: t < SHATTER.BREAK,
+      overload: smooth(t / SHATTER.BREAK),
+      prismScale: 1,
+      boxScale: BOX_SCALE,
+      lit: 1,
+    };
+  }
+  if (shift === 'vortex') {
+    const k = t - VORTEX.FORM;
+    return {
+      visible: k >= 0,
+      overload: 0,
+      prismScale: Math.max(0.001, easeOutBack(k / 0.42)),
+      boxScale: BOX_SCALE * Math.max(0.001, easeOutBack((k - 0.08) / 0.42)),
+      lit: smooth((k - 0.2) / 0.4),
+    };
+  }
+  return {
+    visible: true,
+    overload: 0,
+    prismScale: 1,
+    boxScale: BOX_SCALE,
+    lit: 1,
+  };
+};
