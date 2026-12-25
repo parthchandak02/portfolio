@@ -16,7 +16,7 @@ export const STATIONS = [
     line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
     color: '#62d2b8',
     sections: ['experience', 'education'],
-    tip: 'Drag to drive, tap the robotaxi for its doors',
+    tip: 'Drag to drive, tap a ride to open it',
     view: {
       turn: 6,
       rise: 17,
@@ -115,10 +115,14 @@ export const STATIONS = [
       turn: -4,
       rise: 13,
       box: [
-        [3.15, 1.95, -3.6],
-        [4.2, 3.9, 1.4],
+        [3.15, 2.4, -3.6],
+        [3.5, 4.8, 1.4],
       ],
     },
+    tall: [
+      [3.15, 2.8, -3.6],
+      [4.5, 5.3, 1.4],
+    ],
   },
   {
     id: 'build',

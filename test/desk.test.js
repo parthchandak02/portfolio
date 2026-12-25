@@ -17,6 +17,7 @@ import {
   CAPTIONS,
   FOCUS,
   PRINTS,
+  MEDALS,
   RIDES,
   SIGNALS,
 } from '../src/desk/captions.js';
@@ -122,6 +123,19 @@ test('every caption, print and key icon belongs to a card that exists', () => {
   assert.ok(tools.filter((t) => !SIGNALS.includes(t)).length <= 24);
 });
 
+test('every medal has its name written under it', () => {
+  const titles = ['awards', 'memberships'].flatMap((section) => {
+    const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
+    return fs.readdirSync(dir).map((f) =>
+      fs
+        .readFileSync(new URL(f, dir), 'utf8')
+        .match(/^title: (.*)$/m)[1]
+        .replace(/^'(.*)'$/, '$1')
+    );
+  });
+  assert.deepEqual(titles.sort(), Object.keys(MEDALS).sort());
+});
+
 test('every employer and school has its own ride on the road', () => {
   const companies = ['experience', 'education'].flatMap((section) => {
     const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
@@ -133,12 +147,16 @@ test('every employer and school has its own ride on the road', () => {
       );
   });
   assert.deepEqual([...new Set(companies)].sort(), Object.keys(RIDES).sort());
+  // Each has a vehicle, or a colour for its floating logo
+  for (const r of Object.values(RIDES)) assert.ok(r.model || r.color);
+  // The licence of the lorry's model asks for a visible credit
+  assert.match(RIDES.Tesla.credit.words, /Rozumnyi, CC BY 4\.0/);
 });
 
 test('the baked pictures and the model are in public/desk, in both sizes', () => {
   const dir = new URL('../public/desk/', import.meta.url);
   for (const look of ['night', 'day'])
-    for (const atlas of ['desk', 'mat', 'left', 'right'])
+    for (const atlas of ['desk', 'mat', 'car', 'rides', 'left', 'right'])
       for (const size of ['', '-1k'])
         assert.ok(fs.existsSync(new URL(`${look}-${atlas}${size}.webp`, dir)));
   const glb = fs.readFileSync(new URL('desk.glb', dir));
@@ -153,6 +171,8 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     'display',
     'pen',
     'shelteraxle1',
+    'sideL',
+    'lidR',
     'lid',
     'wheel0',
     'wheel3',
@@ -165,7 +185,7 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     ...STATIONS.map((s) => s.object),
     ...parts,
     ...Object.values(PRINTS),
-    ...Object.values(RIDES).map((r) => r.model),
+    ...Object.values(RIDES).flatMap((r) => r.model || []),
   ])
     assert.ok(names.includes(n), n);
 });

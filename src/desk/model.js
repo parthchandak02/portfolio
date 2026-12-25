@@ -5,7 +5,7 @@ import { STATIONS } from './stations';
 import { bakedMaterial, glassMaterial } from './baked';
 import { RIDE_MODELS } from './captions';
 
-const ATLASES = ['desk', 'mat', 'car', 'left', 'right'];
+const ATLASES = ['desk', 'mat', 'car', 'rides', 'left', 'right'];
 export const picturesOf = (look, small) =>
   ATLASES.map((a) => `/desk/${look}-${a}${small ? '-1k' : ''}.webp`);
 
@@ -28,7 +28,7 @@ export function prepare(gltf, nights, days, anisotropy) {
       n,
       {
         clip: new THREE.Plane(new THREE.Vector3(1, 0, 0), 100),
-        edge: { value: new THREE.Color(0, 0, 0) },
+        soft: { value: new THREE.Vector2(0, 0) },
       },
     ])
   );
@@ -61,7 +61,7 @@ export function prepare(gltf, nights, days, anisotropy) {
       nights[i],
       days[i],
       glow[key],
-      ride?.edge
+      ride?.soft
     );
     if (ride) {
       o.material.clippingPlanes = [ride.clip];
@@ -74,14 +74,16 @@ export function prepare(gltf, nights, days, anisotropy) {
   });
   const node = (n) => root.getObjectByName(n);
   const pivots = {};
-  /** Hang node `n` on a new group at `at` (its middle, if not given), turned by `turn` around y. */
+  /** Hang node `n` on a new group at `at` (its middle, if not given, or a point found from its box), turned by
+   *  `turn` around y. */
   const pivot = (n, { at, turn = 0, parent = root, low = false } = {}) => {
     if (pivots[n]) return pivots[n];
     const box = new THREE.Box3().setFromObject(node(n));
     const middle = box.getCenter(new THREE.Vector3());
     if (low) middle.y = box.min.y;
     const g = new THREE.Group();
-    g.position.copy(at ? new THREE.Vector3(...at) : middle);
+    const spot = typeof at === 'function' ? at(box) : at;
+    g.position.copy(spot ? new THREE.Vector3(...spot) : middle);
     g.rotation.y = turn;
     root.add(g);
     g.updateMatrixWorld(true);

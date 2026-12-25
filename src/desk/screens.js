@@ -2,7 +2,7 @@
 // key caps, photo prints, notebook pages, passes, medals, road signs, slides and the printer's display.
 // Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
-import { FOCUS } from './captions';
+import { FOCUS, MEDALS } from './captions';
 import { iconOf } from './icons';
 import { yearsOf } from './items';
 
@@ -404,8 +404,9 @@ export const roadSign = ({ card }) =>
     fitted(g, yearsOf(card.date), w / 2, 284, w - 80, 100, 84, 700);
   });
 
-/** A logo cut out of the air: only the mark itself, trimmed to its edges. `t.shape` is its width over height. */
-export function logoCut(src, upTo = 1) {
+/** A logo cut out of the air: only the mark itself, trimmed to its edges, or on a round plate if it is a `seal`.
+ *  `t.shape` is its width over height. */
+export function logoCut(src, { upTo = 1, seal, color } = {}) {
   const S = 512;
   const c = canvas(S, S);
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -431,6 +432,13 @@ export function logoCut(src, upTo = 1) {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = '#fff';
     g.fillRect(0, 0, S, S);
+    if (seal) {
+      g.globalCompositeOperation = 'destination-over';
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - 1, 0, 7);
+      g.fill();
+    }
     t.repeat.set((x1 - x0) / S, (y1 - y0) / S);
     t.offset.set(x0 / S, 1 - y1 / S);
     t.shape = (x1 - x0) / (y1 - y0);
@@ -439,6 +447,32 @@ export function logoCut(src, upTo = 1) {
   });
   return t;
 }
+
+/** The words under a medal, white: the stage gives them the ink that shows on the wall behind. */
+export const medalName = ({ card }) =>
+  painted(384, 128, null, (g, _, w, h) => {
+    g.textAlign = 'center';
+    g.fillStyle = '#fff';
+    fitted(g, MEDALS[card.title], w / 2, 4, w - 8, h - 8, 48);
+  });
+
+/** The plate on the trophy, engraved with the award that stands before it. */
+export const trophyPlate = ({ card }) =>
+  painted(512, 144, null, (g, _, w, h) => {
+    round(g, 0, 0, w, h, 14, '#c9a24f');
+    g.textAlign = 'center';
+    g.fillStyle = '#2a1d06';
+    const words = MEDALS[card.title];
+    const size = 50;
+    g.font = `600 ${size}px ${FONT}`;
+    // As narrow as keeps the number of lines, so that no word stands alone on the last
+    const { length } = linesOf(g, words, w - 40);
+    let wide = w - 40;
+    while (linesOf(g, words, wide - 8).length === length && wide > 60)
+      wide -= 8;
+    const top = (h - length * size * 1.16) / 2 + 2;
+    fitted(g, words, w / 2, top, wide, h, size);
+  });
 
 /** The two faces of a medal: the logo of who gave it, and the year. */
 export const medalFront = ({ card }) =>

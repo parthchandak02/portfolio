@@ -19,10 +19,11 @@ const FINISH = {
 };
 const SHINE = { matte: 0.35, gloss: 1, metal: 0.55, brass: 0.8 };
 
-const DARK = { value: new THREE.Color(0, 0, 0) };
+const NONE = { value: new THREE.Vector2(0, 0) };
 
-/** `edge` is the light along the cut where a clipping plane slices the thing, if it has one. */
-export function bakedMaterial(finish, night, day, glow, edge = DARK) {
+/** `soft` lets a thing with a clipping plane fade out in fine grain before the cut: x is how wide the fade is, and
+ *  y is 1 on the side that must fill exactly the grains the other side leaves open. */
+export function bakedMaterial(finish, night, day, glow, soft = NONE) {
   const m = new THREE.MeshStandardMaterial({
     ...FINISH[finish],
     emissive: '#fff',
@@ -36,7 +37,7 @@ export function bakedMaterial(finish, night, day, glow, edge = DARK) {
     shader.uniforms.uReach = reach;
     shader.uniforms.uLamp = { value: LAMP };
     shader.uniforms.uGlow = glow;
-    shader.uniforms.uEdge = edge;
+    shader.uniforms.uSoft = soft;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vStands;')
       .replace(
@@ -46,7 +47,7 @@ export function bakedMaterial(finish, night, day, glow, edge = DARK) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uReach;\nuniform vec3 uLamp;\nvarying vec3 vStands;\nuniform float uGlow;\nuniform vec3 uEdge;'
+        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uReach;\nuniform vec3 uLamp;\nvarying vec3 vStands;\nuniform float uGlow;\nuniform vec2 uSoft;'
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -58,7 +59,8 @@ export function bakedMaterial(finish, night, day, glow, edge = DARK) {
         totalEmissiveRadiance *= mix(atNight, atDay, dayHere) * lit * (1.0 + uGlow * 0.45);
         #if NUM_CLIPPING_PLANES > 0
           float past = max(clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz), 0.0);
-          totalEmissiveRadiance += uEdge * (exp(-past * 26.0) + 0.3 * exp(-past * 4.0));
+          float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          if (past < uSoft.x * mix(grain, 1.0 - grain, uSoft.y)) discard;
         #endif`
       );
   };

@@ -311,7 +311,7 @@ export default function DeskApp() {
         <Reader
           {...{ station, items, index, dir, onSize }}
           onIndex={pick}
-          onGo={go}
+          onStep={step}
           onClose={() => go(null)}
         />
       ) : null}

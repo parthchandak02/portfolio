@@ -23,16 +23,25 @@ search (`noindex`) and the regular site doesn't link to it.
   scene, the arrow keys and a press on the object all do the same.
 - **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
   the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
-- **Glass.** The panel is tinted by the station's colour, follows the pointer and wobbles when its item changes
-  (`wobble` in `Reader.jsx`). Parth chose it over a paper and a gadget look in December 2026.
+- **Glass.** The panel is clear, with a breath of the station's colour. Parth chose glass over a paper and a gadget
+  look in December 2026, and later turned down the bright mark and moving colour it first had.
+- **Left and right.** One line of controls: a fine line with a mark over the part you are on, between two arrows. At
+  either end the arrow names the next section and goes there, so one button walks through the whole desk. The panel
+  is always as tall as the section's longest item (`reader__room`), so the arrows stay under the pointer.
 - **Which project goes where.** Software is on the laptop, physical builds on the 3D printer, desk devices and pieces
   driven by live readings (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the drawing
   tablet. A new tool goes to the laptop and a new Lab piece to the tablet unless its title is in that list.
 - **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December
   2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
-- **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): our own models of a robotaxi
-  for Zoox, a Tesla Semi for Tesla and a shelter on wheels for BERG; schools float by as their logo over a cloud.
-  One turns into the next through a line of light: each has its own clipping plane, moved in `stages/Road.jsx`.
+- **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): a robotaxi for Zoox, a Tesla
+  Semi for Tesla and an expandable shelter on a trailer for BERG. A school has none: its logo floats there by itself,
+  with no cloud (Parth's choice). One ride gives way to the next in fine grain: each has its own clipping plane, moved
+  in `stages/Road.jsx`, and the grains of the two fit together (`soft` in `baked.js`).
+- **The Semi's tractor** is a model by Oleksii Rozumnyi under CC BY 4.0, reduced (`scripts/desk/source/README.md`).
+  The credit in the Tesla item must stay. Its trailer is ours.
+- **The shelter** (`scripts/desk/hauliers.py`) follows the maker's photos and measurements. When it stops, or at a tap,
+  the lids lift and the sides come out under them.
+- **Medals.** Each has its name under it, and the one at the front is named on the trophy (`MEDALS` in `captions.js`).
 - **The robotaxi** (`scripts/desk/robotaxi.py`) is measured from photographs: each panel is an outline in the pixels of
   a side view, wrapped round one body curve. Its windows are holes, so the bake lights the cabin, and the site hangs
   real see-through glass (`glass_*`) in them. The doors are their own objects: they open when it stops, or at a tap.
@@ -44,7 +53,7 @@ search (`noindex`) and the regular site doesn't link to it.
   the same way.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
   by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
-  impact card a caption, and a new employer a ride, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
+  impact card a caption, a new employer a ride and a new award a short name, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
 - `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight. The lamp
   switches between night and day.
 - Everything but the fonts loads from this site. No 3D service, key or outside script is involved.
