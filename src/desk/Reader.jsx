@@ -1,6 +1,5 @@
 // The words that go with the object: one item at a time, a scrubber to run through them, and the whole list on
-// request. It comes in three looks (glass, paper, gadget) that share this markup; desk.css dresses it, and the
-// differences that CSS can't make (how a page leaves, the gadget's knob and lettering) are here.
+// request.
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -16,46 +15,7 @@ import { openLabel } from '../components/labLink';
 import { neighbour } from './stations';
 import { isPrivate } from './items';
 
-const GLYPHS = '#%&/<>+=*01';
-
-/** The gadget's display settles letter by letter from noise. */
-const useSettle = (text, on) => {
-  const [shown, setShown] = useState(text);
-  useEffect(() => {
-    if (!on) {
-      setShown(text);
-      return undefined;
-    }
-    let frame;
-    const start = performance.now();
-    const tick = (now) => {
-      const done = Math.floor(((now - start) / 480) * text.length);
-      setShown(
-        text.slice(0, done) +
-          text
-            .slice(done, done + 5)
-            .replace(/\S/g, () => GLYPHS[(Math.random() * GLYPHS.length) | 0])
-      );
-      if (done < text.length) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [text, on]);
-  return shown;
-};
-
-function Title({ text, look, calm }) {
-  const settled = useSettle(text, look === 'gadget' && !calm);
-  if (look === 'gadget')
-    return (
-      <h3 aria-label={text}>
-        {/* The whole title holds the space, so that nothing jumps while it settles */}
-        <span className="reader__ghost">{text}</span>
-        <span className="reader__settling" aria-hidden="true">
-          {settled}
-        </span>
-      </h3>
-    );
+function Title({ text }) {
   let n = 0;
   return (
     <h3 aria-label={text}>
@@ -73,35 +33,13 @@ function Title({ text, look, calm }) {
 }
 
 // How one item gives way to the next. `dir` is 1 going forward.
-const SWAPS = {
-  glass: {
-    enter: (dir) => ({ opacity: 0, x: dir * 36, filter: 'blur(10px)' }),
-    rest: { opacity: 1, x: 0, filter: 'blur(0px)' },
-    leave: (dir) => ({ opacity: 0, x: dir * -36, filter: 'blur(10px)' }),
-  },
-  paper: {
-    enter: (dir) => ({
-      opacity: 1,
-      x: dir > 0 ? 0 : -420,
-      y: dir > 0 ? 6 : -40,
-      rotate: dir > 0 ? 1.5 : -14,
-    }),
-    rest: { opacity: 1, x: 0, y: 0, rotate: 0 },
-    leave: (dir) => ({
-      opacity: dir > 0 ? 1 : 0,
-      x: dir > 0 ? -460 : 0,
-      y: dir > 0 ? -50 : 6,
-      rotate: dir > 0 ? -16 : 1.5,
-    }),
-  },
-  gadget: {
-    enter: { opacity: 0 },
-    rest: { opacity: 1 },
-    leave: { opacity: 0, transition: { duration: 0 } },
-  },
+const SWAP = {
+  enter: (dir) => ({ opacity: 0, x: dir * 36, filter: 'blur(10px)' }),
+  rest: { opacity: 1, x: 0, filter: 'blur(0px)' },
+  leave: (dir) => ({ opacity: 0, x: dir * -36, filter: 'blur(10px)' }),
 };
 
-function Item({ item, look, calm }) {
+function Item({ item }) {
   const { card } = item;
   const where = card.location || card.company;
   const facts = [item.group, card.note, card.volume].filter(Boolean);
@@ -111,7 +49,7 @@ function Item({ item, look, calm }) {
       <p className="reader__meta">
         {[where, card.date].filter(Boolean).join(', ')}
       </p>
-      <Title text={card.title} look={look} calm={calm} />
+      <Title text={card.title} />
       <p className="reader__words">{card.description}</p>
       {facts.length ? (
         <ul className="reader__facts">
@@ -158,7 +96,7 @@ function Whole({ items, index, onPick }) {
 }
 
 /** One tick per item, to press or run a finger along. Ticks near the finger, or the current item, stand up. */
-function Scrubber({ items, index, onIndex, look }) {
+function Scrubber({ items, index, onIndex }) {
   const track = useRef();
   const [at, setAt] = useState(null);
   const n = items.length;
@@ -204,7 +142,7 @@ function Scrubber({ items, index, onIndex, look }) {
             ).toFixed(3),
           }}
         >
-          {i === index && look !== 'gadget' ? (
+          {i === index ? (
             <motion.b
               layoutId="reader-mark"
               transition={{ type: 'spring', stiffness: 520, damping: 26 }}
@@ -216,58 +154,43 @@ function Scrubber({ items, index, onIndex, look }) {
   );
 }
 
-/** The gadget's knob: turn it to run through the items. */
-function Knob({ index, n, onIndex }) {
-  const el = useRef();
-  const hold = useRef(null);
-  const step = Math.max(14, Math.min(40, 300 / n));
-  const angle = (e) => {
-    const r = el.current.getBoundingClientRect();
-    return (
-      (Math.atan2(
-        e.clientY - r.top - r.height / 2,
-        e.clientX - r.left - r.width / 2 + 0.001
-      ) *
-        180) /
-      Math.PI
-    );
+/** The panel gives like a drop when its item changes: it leans the way the reader is going, then settles. */
+const wobble = (el, dir) => {
+  const phone = window.innerWidth < 820;
+  const base = phone ? 30 : 34;
+  const corners = (a, b, c, d) =>
+    phone ? `${a}px ${b}px 0 0` : `${a}px ${b}px ${c}px ${d}px`;
+  const lean = (k) => {
+    const [near, far] = [base + 26 * k * dir, base - 26 * k * dir];
+    return corners(near, far, near, far);
   };
-  return (
-    <div
-      ref={el}
-      className="reader__knob"
-      aria-hidden="true"
-      style={{ transform: `rotate(${index * step - 140}deg)` }}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        hold.current = { a: angle(e), sum: 0, from: index };
-      }}
-      onPointerMove={(e) => {
-        const h = hold.current;
-        if (!h) return;
-        const a = angle(e);
-        h.sum += ((a - h.a + 540) % 360) - 180;
-        h.a = a;
-        onIndex(
-          Math.max(0, Math.min(n - 1, h.from + Math.round(h.sum / step)))
-        );
-      }}
-      onPointerUp={() => {
-        hold.current = null;
-      }}
-      onPointerCancel={() => {
-        hold.current = null;
-      }}
-    />
+  el.animate(
+    [
+      { borderRadius: lean(0), translate: '0 0', scale: '1 1' },
+      {
+        borderRadius: lean(1),
+        translate: phone ? '0 0' : `${dir * -9}px 0`,
+        scale: phone ? '1 1' : '1.018 0.985',
+        offset: 0.22,
+      },
+      {
+        borderRadius: lean(-0.45),
+        translate: phone ? '0 0' : `${dir * 4}px 0`,
+        scale: phone ? '1 1' : '0.992 1.008',
+        offset: 0.55,
+      },
+      { borderRadius: lean(0.15), offset: 0.8 },
+      { borderRadius: lean(0), translate: '0 0', scale: '1 1' },
+    ],
+    { duration: 720, easing: 'ease-out' }
   );
-}
+};
 
 export default function Reader({
   station,
   items,
   index,
   dir,
-  look,
   onIndex,
   onGo,
   onClose,
@@ -297,7 +220,12 @@ export default function Reader({
     return () => watch.disconnect();
   }, [onSize]);
 
-  const swap = SWAPS[look];
+  const last = useRef(item);
+  useEffect(() => {
+    if (last.current !== item && many && !calm) wobble(box.current, dir);
+    last.current = item;
+  }, [item, dir, many, calm]);
+
   return (
     <aside
       ref={box}
@@ -353,9 +281,9 @@ export default function Reader({
           ) : (
             <AnimatePresence mode="popLayout" initial={false} custom={dir}>
               <motion.article
-                key={`${look}-${station.id}-${item.slug}`}
+                key={`${station.id}-${item.slug}`}
                 custom={dir}
-                variants={swap}
+                variants={SWAP}
                 initial={calm ? false : 'enter'}
                 animate="rest"
                 exit={
@@ -363,7 +291,7 @@ export default function Reader({
                 }
                 transition={{ type: 'spring', stiffness: 260, damping: 28 }}
               >
-                <Item item={item} look={look} calm={calm} />
+                <Item item={item} />
               </motion.article>
             </AnimatePresence>
           )}
@@ -372,9 +300,6 @@ export default function Reader({
       <div className="reader__controls">
         {many ? (
           <div className="reader__scrub">
-            {look === 'gadget' ? (
-              <Knob index={index} n={items.length} onIndex={onIndex} />
-            ) : null}
             <button
               type="button"
               className="reader__step"
@@ -384,7 +309,7 @@ export default function Reader({
             >
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
-            <Scrubber {...{ items, index, onIndex, look }} />
+            <Scrubber {...{ items, index, onIndex }} />
             <button
               type="button"
               className="reader__step"

@@ -15,13 +15,13 @@ export const STATIONS = [
     line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
     color: '#ff5a52',
     sections: ['experience', 'education'],
-    tip: 'Drag to drive along the road',
+    tip: 'Drag to drive: each job has its own ride',
     view: {
       turn: 6,
       rise: 17,
       box: [
         [-5.4, 1.75, 4.85],
-        [4.3, 3.5, 2.2],
+        [4.9, 3.5, 2.2],
       ],
     },
   },

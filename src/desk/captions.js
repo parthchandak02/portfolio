@@ -8,6 +8,22 @@ export const CAPTIONS = {
   'Rebuilding Together: Yard Rebuild': '200+ lbs',
 };
 
+// What drives down the road for each employer: a node of the desk model. Schools travel by cloud, under their
+// logo, in their own colour. `upTo` keeps only the top of a logo's picture, where its words are too fine to float.
+export const RIDE_MODELS = ['car', 'semi', 'shelter', 'cloud'];
+export const RIDES = {
+  Zoox: { model: 'car' },
+  Tesla: { model: 'semi' },
+  'BERG Manufacturing': { model: 'shelter' },
+  'Washington State University': {
+    model: 'cloud',
+    color: '#a60f2d',
+    upTo: 0.63,
+  },
+  WSU: { model: 'cloud', color: '#a60f2d', upTo: 0.63 },
+  'UC Berkeley Extension': { model: 'cloud', color: '#1f5fa8' },
+};
+
 // Which model the printer makes for each project
 export const PRINTS = {
   'Centi-seed, a Sunlight-Seeking Robot': 'robot',

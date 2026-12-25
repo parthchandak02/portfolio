@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { STATIONS } from './stations';
 import { bakedMaterial } from './baked';
+import { RIDE_MODELS } from './captions';
 
 const ATLASES = ['desk', 'mat', 'left', 'right'];
 export const picturesOf = (look, small) =>
@@ -21,6 +22,16 @@ export function prepare(gltf, nights, days, anisotropy) {
   const glow = {};
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
   const live = {};
+  // Each ride has its own cut, so that one can turn into the next along the road
+  const rides = Object.fromEntries(
+    RIDE_MODELS.map((n) => [
+      n,
+      {
+        clip: new THREE.Plane(new THREE.Vector3(1, 0, 0), 100),
+        edge: { value: new THREE.Color(0, 0, 0) },
+      },
+    ])
+  );
   root.traverse((o) => {
     if (!o.isMesh) return;
     const names = [o.name];
@@ -32,12 +43,23 @@ export function prepare(gltf, nights, days, anisotropy) {
       return;
     }
     const station = STATIONS.find((s) => names.includes(s.object));
-    const key = station?.id || 'rest';
+    const ride = rides[RIDE_MODELS.find((n) => names.includes(n))];
+    const key = station?.id || (ride ? 'work' : 'rest');
     glow[key] ||= { value: 0 };
     // The export names each material "<atlas>_<finish>"
     const [atlas, finish] = o.material.name.split('_');
     const i = ATLASES.indexOf(atlas);
-    o.material = bakedMaterial(finish, nights[i], days[i], glow[key]);
+    o.material = bakedMaterial(
+      finish,
+      nights[i],
+      days[i],
+      glow[key],
+      ride?.edge
+    );
+    if (ride) {
+      o.material.clippingPlanes = [ride.clip];
+      o.material.side = THREE.DoubleSide;
+    }
     if (PRINT_MODELS.some((n) => names.includes(n))) {
       o.material.clippingPlanes = [clip];
       o.material.side = THREE.DoubleSide;
@@ -65,5 +87,5 @@ export function prepare(gltf, nights, days, anisotropy) {
     pivots[n] = g;
     return g;
   };
-  return { root, glow, clip, live, node, pivot };
+  return { root, glow, clip, rides, live, node, pivot };
 }

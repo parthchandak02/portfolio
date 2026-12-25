@@ -14,7 +14,10 @@ const FINISH = {
 };
 const SHINE = { matte: 0.35, gloss: 1, metal: 0.55, brass: 0.8 };
 
-export function bakedMaterial(finish, night, day, glow) {
+const DARK = { value: new THREE.Color(0, 0, 0) };
+
+/** `edge` is the light along the cut where a clipping plane slices the thing, if it has one. */
+export function bakedMaterial(finish, night, day, glow, edge = DARK) {
   const m = new THREE.MeshStandardMaterial({
     ...FINISH[finish],
     emissive: '#fff',
@@ -26,16 +29,21 @@ export function bakedMaterial(finish, night, day, glow) {
     shader.uniforms.dayMap = { value: day };
     shader.uniforms.uDay = daylight;
     shader.uniforms.uGlow = glow;
+    shader.uniforms.uEdge = edge;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uGlow;'
+        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uGlow;\nuniform vec3 uEdge;'
       )
       .replace(
         '#include <emissivemap_fragment>',
         `vec3 atNight = texture2D(emissiveMap, vEmissiveMapUv).rgb;
         vec3 atDay = texture2D(dayMap, vEmissiveMapUv).rgb;
-        totalEmissiveRadiance *= mix(atNight, atDay, uDay) * (1.0 + uGlow * 0.45);`
+        totalEmissiveRadiance *= mix(atNight, atDay, uDay) * (1.0 + uGlow * 0.45);
+        #if NUM_CLIPPING_PLANES > 0
+          float past = max(clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz), 0.0);
+          totalEmissiveRadiance += uEdge * (exp(-past * 26.0) + 0.3 * exp(-past * 4.0));
+        #endif`
       );
   };
   // One program for them all: they differ only in uniforms

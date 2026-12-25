@@ -3,6 +3,8 @@
   --desk-ink: #f3f4fa;
   --desk-dim: #a9aec4;
   --desk-panel: rgb(17 19 36 / 0.86);
+  --desk-glass: rgb(17 19 36 / 0.6);
+  --desk-depth: rgb(0 0 0 / 0.35);
   --desk-line: rgb(255 255 255 / 0.12);
   --desk-lift: rgb(255 255 255 / 0.07);
 }
@@ -12,6 +14,8 @@
   --desk-ink: #14161f;
   --desk-dim: #474c5e;
   --desk-panel: rgb(250 250 252 / 0.9);
+  --desk-glass: rgb(250 250 253 / 0.72);
+  --desk-depth: rgb(255 255 255 / 0.5);
   --desk-line: rgb(20 22 31 / 0.14);
   --desk-lift: rgb(20 22 31 / 0.06);
 }
@@ -136,6 +140,10 @@ body {
   opacity: 0;
 }
 
+.desk-tools .desk-round {
+  background: var(--desk-panel);
+}
+
 /* Names over the objects */
 
 .desk-labels {
@@ -191,9 +199,13 @@ body {
   transform: translateX(-50%);
   display: flex;
   max-width: calc(100vw - 24px);
-  padding: 4px;
-  border-radius: 16px;
-  background: var(--desk-panel);
+  padding: 5px;
+  border-radius: 24px;
+  background: var(--desk-glass);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 18px 40px -14px rgb(0 0 0 / 0.6),
+    inset 0 0 18px var(--desk-depth);
   transition: left 0.6s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
@@ -228,7 +240,28 @@ body {
   opacity: 1;
 }
 
-/* The reader: a station's words. This part is the layout that all three looks share. */
+/* The drop that runs along the menu to the open station */
+.desk-spectrum b {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 19px;
+  background: var(--hue);
+}
+
+.desk .desk-spectrum button {
+  z-index: 0;
+}
+
+.desk .desk-spectrum [aria-current] {
+  color: #0b0c14;
+}
+
+.desk-spectrum [aria-current]::before {
+  visibility: hidden;
+}
+
+/* The reader: a station's words, first its layout and then its glass */
 
 .reader {
   position: fixed;
@@ -239,7 +272,7 @@ body {
   max-height: calc(100vh - 170px);
   display: flex;
   flex-direction: column;
-  color: var(--ink, var(--desk-ink));
+  color: var(--desk-ink);
 }
 
 .reader__screen {
@@ -270,12 +303,12 @@ body {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 99px;
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
   font-variant-numeric: tabular-nums;
 }
 
 .reader .desk-round {
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
 }
 
 .reader__stage {
@@ -293,7 +326,7 @@ body {
 }
 
 .reader__meta {
-  color: var(--dim, var(--desk-dim));
+  color: var(--desk-dim);
 }
 
 .reader article h3 {
@@ -333,7 +366,7 @@ body {
 .reader__facts li {
   padding: 4px 11px 5px;
   border-radius: 99px;
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
   font-size: 15px;
 }
 
@@ -365,7 +398,7 @@ body {
   margin: 14px 12px 4px;
   font-size: 15px;
   font-weight: 500;
-  color: var(--dim, var(--desk-dim));
+  color: var(--desk-dim);
 }
 
 .desk .reader__list button {
@@ -383,12 +416,12 @@ body {
   display: block;
   font-size: 14px;
   font-weight: 400;
-  color: var(--dim, var(--desk-dim));
+  color: var(--desk-dim);
 }
 
 .desk .reader__list button:hover,
 .desk .reader__list [aria-current] {
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
 }
 
 .reader__controls {
@@ -413,7 +446,7 @@ body {
 }
 
 .desk .reader__step:hover {
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
 }
 
 .desk .reader__step:disabled {
@@ -465,7 +498,7 @@ body {
   gap: 8px;
   min-height: 48px;
   border-radius: 16px;
-  background: var(--lift, var(--desk-lift));
+  background: var(--desk-lift);
   font-weight: 600;
   transition: background 0.2s;
 }
@@ -473,28 +506,6 @@ body {
 .desk .reader nav button:hover {
   background: var(--to);
   color: #0b0c14;
-}
-
-/* The three looks, in the corner */
-
-.desk-looks {
-  display: flex;
-  margin-right: 4px;
-  padding: 3px;
-  border-radius: 99px;
-  background: var(--desk-panel);
-}
-
-.desk .desk-looks button {
-  min-height: 38px;
-  padding: 0 13px;
-  border-radius: 99px;
-  font-size: 15px;
-}
-
-.desk .desk-looks [aria-pressed='true'] {
-  background: var(--desk-ink);
-  color: var(--desk-bg);
 }
 
 /* What to try, said once */
@@ -509,7 +520,7 @@ body {
   border-radius: 99px;
   background: var(--desk-panel);
   font-size: 15px;
-  color: var(--ink, var(--desk-ink));
+  color: var(--desk-ink);
   pointer-events: none;
   animation: desk-hint 8s 1.2s both;
 }
@@ -527,7 +538,7 @@ body {
 
 /* ---------- Glass: a drop of the station's colour that follows the pointer and wobbles as items change */
 
-[data-look='glass'] .reader {
+.reader {
   border-radius: 34px;
   background: color-mix(in srgb, var(--hue) 9%, rgb(12 14 28 / 0.62));
   backdrop-filter: blur(26px) saturate(1.7);
@@ -537,7 +548,7 @@ body {
   animation: glass-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }
 
-.desk-day [data-look='glass'] .reader {
+.desk-day .reader {
   background: color-mix(in srgb, var(--hue) 16%, rgb(250 250 253 / 0.72));
   box-shadow:
     0 30px 70px -24px rgb(20 24 40 / 0.5),
@@ -565,7 +576,7 @@ body {
   pointer-events: none;
 }
 
-[data-look='glass'] .reader__back i {
+.reader__back i {
   position: absolute;
   width: 320px;
   height: 320px;
@@ -577,7 +588,7 @@ body {
   );
 }
 
-[data-look='glass'] .reader__back i:first-child {
+.reader__back i:first-child {
   left: -160px;
   top: -160px;
   opacity: 0.75;
@@ -585,7 +596,7 @@ body {
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-[data-look='glass'] .reader__back i:last-child {
+.reader__back i:last-child {
   right: -90px;
   bottom: -150px;
   opacity: 0.5;
@@ -598,7 +609,7 @@ body {
   }
 }
 
-[data-look='glass'] .reader__word i {
+.reader__word i {
   animation: glass-letter 0.7s calc(var(--n) * 14ms)
     cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
@@ -611,7 +622,7 @@ body {
   }
 }
 
-[data-look='glass'] .reader__track b {
+.reader__track b {
   position: absolute;
   left: 50%;
   bottom: 6px;
@@ -620,451 +631,14 @@ body {
   margin-left: -8px;
   border-radius: 8px;
   background: var(--hue);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--hue) 60%, transparent);
+  animation: glass-drop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
-/* ---------- Paper: a loose sheet under tape, a label-maker name and a tape measure */
-
-[data-look='paper'] {
-  --sheet: #f3eddf;
-  --desk-panel: #f3eddf;
-}
-
-[data-look='paper'] .reader {
-  --ink: #20222e;
-  --dim: #5d5a52;
-  --lift: rgb(32 34 46 / 0.08);
-  width: 410px;
-  animation: paper-in 0.7s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
-}
-
-@keyframes paper-in {
+@keyframes glass-drop {
   from {
-    opacity: 0;
-    rotate: 9deg;
-    translate: 120px -60px;
+    scale: 1.7 0.6;
   }
-}
-
-[data-look='paper'] .reader__back {
-  overflow: visible;
-}
-
-[data-look='paper'] .reader__back i {
-  position: absolute;
-  inset: 26px 6px 72px;
-  border-radius: 3px;
-  background: #e6dfce;
-  box-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.5);
-  rotate: 2.2deg;
-}
-
-[data-look='paper'] .reader__back i:last-child {
-  background: #ece5d5;
-  rotate: -1.3deg;
-}
-
-[data-look='paper'] .reader header {
-  position: relative;
-  z-index: 3;
-  margin-bottom: -18px;
-  padding: 0 10px 0 0;
-}
-
-[data-look='paper'] .reader h2 {
-  flex: none;
-  margin: 0 auto 0 -12px;
-  padding: 7px 20px 9px;
-  background: color-mix(in srgb, var(--hue) 78%, #1a1410);
-  color: #fff;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-shadow:
-    0 0 1px #fff,
-    0 1px 2px rgb(0 0 0 / 0.35);
-  rotate: -3deg;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    98.5% 25%,
-    100% 50%,
-    98.5% 75%,
-    100% 100%,
-    0 100%
-  );
-}
-
-[data-look='paper'] .reader__count,
-[data-look='paper'] .reader .desk-round {
-  background: #fffaf0;
-  box-shadow: 0 2px 7px rgb(0 0 0 / 0.3);
-}
-
-[data-look='paper'] .reader article,
-[data-look='paper'] .reader__list {
-  padding-top: 40px;
-  border-radius: 3px;
-  background:
-    linear-gradient(rgb(63 100 180 / 0.11) 1px, transparent 1px) 0 12px / 100%
-      26px,
-    var(--sheet);
-  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.4);
-}
-
-[data-look='paper'] .reader article h3,
-[data-look='paper'] .reader__facts,
-[data-look='paper'] .reader__meta {
-  font-family: 'Shantell Sans', 'Instrument Sans', sans-serif;
-}
-
-[data-look='paper'] .reader article h3 {
-  font-weight: 700;
-  font-size: 29px;
-}
-
-[data-look='paper'] .reader__word {
-  background: linear-gradient(var(--hue), var(--hue)) no-repeat 0 82% / 100% 34%;
-  animation: paper-mark 0.5s 0.25s ease-out backwards;
-}
-
-@keyframes paper-mark {
-  from {
-    background-size: 0% 34%;
-  }
-}
-
-[data-look='paper'] .reader__facts li {
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--hue) 45%, #fff6c9);
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.18);
-}
-
-[data-look='paper'] .reader__facts li:nth-child(odd) {
-  rotate: -1.6deg;
-}
-
-[data-look='paper'] .reader__facts li:nth-child(even) {
-  rotate: 1.2deg;
-}
-
-[data-look='paper'] .reader article a {
-  border-radius: 6px;
-  background: #20222e;
-  color: #fffaf0;
-}
-
-[data-look='paper'] .reader__controls {
-  padding: 14px 8px 0;
-}
-
-[data-look='paper'] .reader__scrub {
-  border-radius: 5px;
-  background: linear-gradient(#ffd83f, #f5c11d);
-  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.5);
-}
-
-[data-look='paper'] .reader__track span::before {
-  top: 0;
-  bottom: auto;
-  transform-origin: top;
-}
-
-[data-look='paper'] .reader__track b {
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  width: 0;
-  margin-left: -8px;
-  border: 8px solid transparent;
-  border-top: 0;
-  border-bottom: 14px solid #d5231d;
-}
-
-[data-look='paper'] .reader nav {
-  gap: 14px;
-  margin-top: 12px;
-}
-
-[data-look='paper'] .reader nav button {
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--to) 72%, #fff8e0);
-  box-shadow: 0 5px 12px -3px rgb(0 0 0 / 0.45);
-  transition: rotate 0.2s;
-}
-
-[data-look='paper'] .reader nav button:first-child {
-  rotate: -1.2deg;
-}
-
-[data-look='paper'] .reader nav button:hover {
-  rotate: 2deg;
-}
-
-[data-look='paper'] .desk-labels i,
-[data-look='paper'] .desk-spectrum,
-[data-look='paper'] .desk-hint,
-[data-look='paper'] .desk-looks {
-  color: #20222e;
-}
-
-[data-look='paper'] .desk-labels i {
-  border-radius: 2px;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
-  border-bottom: 4px solid var(--hue);
-}
-
-[data-look='paper'] .desk-looks,
-[data-look='paper'] .desk-looks button {
-  border-radius: 4px;
-}
-
-[data-look='paper'] .desk-looks [aria-pressed='true'] {
-  background: #20222e;
-  color: #fffaf0;
-}
-
-[data-look='paper'] .desk-spectrum {
-  gap: 4px;
-  padding: 0;
-  background: none;
-}
-
-[data-look='paper'] .desk-spectrum button {
-  padding-bottom: 6px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--hue) 72%, #fff8e0);
-  box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.45);
-  transition:
-    translate 0.2s,
-    rotate 0.2s;
-}
-
-[data-look='paper'] .desk-spectrum button::before {
-  content: none;
-}
-
-[data-look='paper'] .desk-spectrum button:hover,
-[data-look='paper'] .desk-spectrum .is-on,
-[data-look='paper'] .desk-spectrum [aria-current] {
-  translate: 0 -10px;
-  rotate: -2deg;
-}
-
-/* ---------- Gadget: a small machine with a lit display, a knob and keys that go down */
-
-[data-look='gadget'] .reader {
-  --ink: #1b1d22;
-  padding: 14px;
-  border-radius: 34px;
-  background: linear-gradient(165deg, #f4f1ea, #d9d5cb);
-  box-shadow:
-    0 34px 70px -22px rgb(0 0 0 / 0.75),
-    inset 0 2px 0 #fff,
-    inset 0 -7px 0 #bcb7ab;
-  animation: gadget-in 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) backwards;
-}
-
-@keyframes gadget-in {
-  from {
-    opacity: 0;
-    translate: 0 90px;
-  }
-}
-
-[data-look='gadget'] .reader__screen {
-  --ink: color-mix(in srgb, var(--hue) 62%, #fff);
-  --dim: color-mix(in srgb, var(--hue) 45%, #8d97a5);
-  --lift: color-mix(in srgb, var(--hue) 18%, transparent);
-  overflow: hidden;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--hue) 9%, #07090d);
-  color: var(--ink);
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  box-shadow:
-    inset 0 5px 16px #000,
-    0 1px 0 #fff;
-}
-
-/* The display's dots */
-[data-look='gadget'] .reader__screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(transparent 2px, rgb(0 0 0 / 0.3) 2px) 0 0 / 3px 3px,
-    linear-gradient(90deg, transparent 2px, rgb(0 0 0 / 0.22) 2px) 0 0 / 3px 3px;
-}
-
-[data-look='gadget'] .reader header {
-  padding: 10px 10px 0 18px;
-}
-
-[data-look='gadget'] .reader article {
-  padding: 8px 18px 16px;
-}
-
-[data-look='gadget'] .reader h2,
-[data-look='gadget'] .reader article h3 {
-  font-family: 'Doto', 'Geist Mono', monospace;
-  font-weight: 900;
-}
-
-[data-look='gadget'] .reader h2 {
-  font-size: 23px;
-}
-
-[data-look='gadget'] .reader article h3 {
-  font-size: 31px;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  text-wrap: wrap;
-  text-shadow: 0 0 16px color-mix(in srgb, var(--hue) 70%, transparent);
-}
-
-.reader__ghost {
-  visibility: hidden;
-}
-
-.reader__settling {
-  position: absolute;
-  inset: 0;
-}
-
-[data-look='gadget'] .reader article > .reader__words {
-  font-size: 15.5px;
-}
-
-[data-look='gadget'] .reader__meta,
-[data-look='gadget'] .reader__facts li {
-  font-size: 14px;
-}
-
-[data-look='gadget'] .reader__facts li,
-[data-look='gadget'] .reader article a {
-  border-radius: 6px;
-}
-
-[data-look='gadget'] .reader__controls {
-  padding: 14px 4px 6px;
-}
-
-[data-look='gadget'] .reader__scrub {
-  gap: 8px;
-}
-
-.reader__knob {
-  flex: none;
-  position: relative;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #34373f 0 52%, transparent 53%),
-    repeating-conic-gradient(#15171c 0 6deg, #3d414b 6deg 12deg);
-  box-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
-  cursor: grab;
-  touch-action: none;
-  transition: transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
-}
-
-.reader__knob::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  width: 5px;
-  height: 18px;
-  margin-left: -2.5px;
-  border-radius: 3px;
-  background: var(--hue);
-}
-
-[data-look='gadget'] .reader__track {
-  padding: 0 4px;
-}
-
-[data-look='gadget'] .reader__track span::before {
-  bottom: 14px;
-  width: auto;
-  left: 14%;
-  right: 14%;
-  height: 24px;
-  margin: 0;
-  max-width: 14px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--hue) calc(var(--near) * 100%), #a8a396);
-  opacity: 1;
-}
-
-[data-look='gadget'] .reader__step,
-[data-look='gadget'] .reader nav button,
-[data-look='gadget'] .desk-spectrum button,
-[data-look='gadget'] .desk-looks button {
-  background: linear-gradient(#fffdf8, #e6e2d8);
-  color: #1b1d22;
-  box-shadow:
-    0 4px 0 #a9a498,
-    0 7px 10px rgb(0 0 0 / 0.28);
-  transition:
-    translate 0.08s,
-    box-shadow 0.08s;
-}
-
-[data-look='gadget'] .reader nav button {
-  border-radius: 12px;
-  border-bottom: 5px solid var(--to);
-}
-
-[data-look='gadget'] .reader nav button:hover,
-[data-look='gadget'] .reader__step:hover {
-  background: #fff;
-}
-
-[data-look='gadget'] .reader__step:active:not(:disabled),
-[data-look='gadget'] .reader nav button:active,
-[data-look='gadget'] .desk-spectrum button:active,
-[data-look='gadget'] .desk-spectrum [aria-current],
-[data-look='gadget'] .desk-looks [aria-pressed='true'] {
-  translate: 0 3px;
-  box-shadow:
-    0 1px 0 #a9a498,
-    0 2px 4px rgb(0 0 0 / 0.3);
-}
-
-[data-look='gadget'] .desk-looks,
-[data-look='gadget'] .desk-spectrum {
-  gap: 5px;
-  padding: 7px 8px 11px;
-  border-radius: 18px;
-  background: linear-gradient(#d6d2c7, #c4bfb2);
-}
-
-[data-look='gadget'] .desk-looks button,
-[data-look='gadget'] .desk-spectrum button {
-  border-radius: 10px;
-}
-
-[data-look='gadget'] .desk-looks [aria-pressed='true'] {
-  background: #ff6a3d;
-  color: #1b1d22;
-}
-
-[data-look='gadget'] .desk-spectrum button::before {
-  left: 50%;
-  right: auto;
-  bottom: 6px;
-  width: 22px;
-  margin-left: -11px;
-}
-
-[data-look='gadget'] .desk-labels i,
-[data-look='gadget'] .desk-hint {
-  border-radius: 6px;
-  background: #07090d;
-  color: color-mix(in srgb, var(--hue, #fff) 70%, #fff);
-  font-family: 'Geist Mono', ui-monospace, monospace;
 }
 
 /* ---------- Sizes */
@@ -1106,22 +680,13 @@ body {
   }
 
   .desk-tools {
-    left: 12px;
     right: 12px;
     top: max(10px, env(safe-area-inset-top));
     justify-content: flex-end;
   }
 
-  .desk:not(.is-reading) .desk-tools {
-    top: max(86px, calc(env(safe-area-inset-top) + 76px));
-  }
-
   .desk-tools a {
     display: none;
-  }
-
-  .desk-looks {
-    margin-right: auto;
   }
 
   .desk-labels i {
@@ -1129,8 +694,7 @@ body {
     font-size: 13px;
   }
 
-  .desk-spectrum,
-  [data-look] .desk-spectrum {
+  .desk-spectrum {
     left: 0;
     right: 0;
     bottom: 0;
@@ -1156,19 +720,8 @@ body {
     transform: none;
   }
 
-  [data-look='paper'] .reader {
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-
-  [data-look='glass'] .reader {
+  .reader {
     border-radius: 30px 30px 0 0;
-  }
-
-  [data-look='gadget'] .reader {
-    padding: 10px 10px 4px;
-    border-radius: 28px 28px 0 0;
   }
 
   .reader header {
@@ -1183,9 +736,7 @@ body {
     padding: 4px 20px 10px;
   }
 
-  .reader article h3,
-  [data-look='paper'] .reader article h3,
-  [data-look='gadget'] .reader article h3 {
+  .reader article h3 {
     margin: 4px 0 8px;
     font-size: 25px;
   }
@@ -1208,14 +759,8 @@ body {
     max-height: 42vh;
   }
 
-  .reader__controls,
-  [data-look='gadget'] .reader__controls {
+  .reader__controls {
     padding-bottom: max(10px, env(safe-area-inset-bottom));
-  }
-
-  .reader__knob {
-    width: 56px;
-    height: 56px;
   }
 }
 

@@ -14,7 +14,7 @@ search (`noindex`) and the regular site doesn't link to it.
 | Loading the model, and `pivot` for parts that move | `src/desk/model.js`, `baked.js` |
 | Rainbow, road, rings and pools of light | `src/desk/light.js` |
 | Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
-| Names, menu and the three looks | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
+| Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
 
 - **The split.** The object shows the thing (a picture, a year, a printed model); the reader beside it, or under
@@ -22,13 +22,16 @@ search (`noindex`) and the regular site doesn't link to it.
   scene, the arrow keys and a press on the object all do the same.
 - **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
   the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
-- **Looks.** Glass, Paper and Gadget share the markup and differ in `desk.css` under `[data-look]`. They are up for
-  a choice; once made, delete the other two and the switch.
+- **Glass.** The panel is tinted by the station's colour, follows the pointer and wobbles when its item changes
+  (`wobble` in `Reader.jsx`). Parth chose it over a paper and a gadget look in December 2026.
+- **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): our own models of a robotaxi
+  for Zoox, a Tesla Semi for Tesla and a shelter on wheels for BERG; schools float by as their logo over a cloud.
+  One turns into the next through a line of light: each has its own clipping plane, moved in `stages/Road.jsx`.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
   by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
-  impact card a caption, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
-- `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight, `?skin=paper` in
-  a look. The lamp switches between night and day.
+  impact card a caption, and a new employer a ride, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
+- `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight. The lamp
+  switches between night and day.
 - Everything but the fonts loads from this site. No 3D service, key or outside script is involved.
 - With no WebGL the menu and the reader still work, and with reduced motion things change without moving.
 

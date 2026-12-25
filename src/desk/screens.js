@@ -353,6 +353,42 @@ export const roadSign = ({ card }) =>
     fitted(g, yearsOf(card.date), w / 2, 284, w - 80, 100, 84, 700);
   });
 
+/** A logo cut out of the air: only the mark itself, trimmed to its edges. `t.shape` is its width over height. */
+export function logoCut(src, upTo = 1) {
+  const S = 512;
+  const c = canvas(S, S);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const t = texture(c);
+  t.shape = 1;
+  t.ready = false;
+  picture(src).then((img) => {
+    if (!img) return;
+    contain(g, img, 0, 0, S, S);
+    g.clearRect(0, S * upTo, S, S);
+    const { data } = g.getImageData(0, 0, S, S);
+    let [x0, y0, x1, y1] = [S, S, 0, 0];
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++)
+        if (data[(y * S + x) * 4 + 3] > 40) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x + 1);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y + 1);
+        }
+    if (x1 <= x0) return;
+    // White all over: the layers bring the colour
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, S, S);
+    t.repeat.set((x1 - x0) / S, (y1 - y0) / S);
+    t.offset.set(x0 / S, 1 - y1 / S);
+    t.shape = (x1 - x0) / (y1 - y0);
+    t.ready = true;
+    t.needsUpdate = true;
+  });
+  return t;
+}
+
 /** The two faces of a medal: the logo of who gave it, and the year. */
 export const medalFront = ({ card }) =>
   painted(360, 360, card.companyLogo, (g, img, w) => {

@@ -12,7 +12,7 @@ import {
   stationOf,
   towards,
 } from '../src/desk/stations.js';
-import { CAPTIONS, PRINTS } from '../src/desk/captions.js';
+import { CAPTIONS, PRINTS, RIDES } from '../src/desk/captions.js';
 import { categoryOrder } from '../src/data/sections.js';
 
 const titles = (section) => {
@@ -104,6 +104,19 @@ test('every caption, print and key icon belongs to a card that exists', () => {
   assert.ok(tools.length <= 24);
 });
 
+test('every employer and school has its own ride on the road', () => {
+  const companies = ['experience', 'education'].flatMap((section) => {
+    const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
+    return fs
+      .readdirSync(dir)
+      .map(
+        (f) =>
+          fs.readFileSync(new URL(f, dir), 'utf8').match(/^company: (.*)$/m)[1]
+      );
+  });
+  assert.deepEqual([...new Set(companies)].sort(), Object.keys(RIDES).sort());
+});
+
 test('the baked pictures and the model are in public/desk, in both sizes', () => {
   const dir = new URL('../public/desk/', import.meta.url);
   for (const look of ['night', 'day'])
@@ -117,11 +130,22 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()
   );
   const names = json.nodes.map((n) => n.name);
-  const parts = ['lid', 'wheel0', 'wheel3', 'band', 'shellL', 'gantry', 'head'];
+  const parts = [
+    'semiaxle4',
+    'shelteraxle1',
+    'lid',
+    'wheel0',
+    'wheel3',
+    'band',
+    'shellL',
+    'gantry',
+    'head',
+  ];
   for (const n of [
     ...STATIONS.map((s) => s.object).filter((o) => o !== 'prism'),
     ...parts,
     ...Object.values(PRINTS),
+    ...Object.values(RIDES).map((r) => r.model),
   ])
     assert.ok(names.includes(n), n);
 });

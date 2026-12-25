@@ -33,6 +33,9 @@ COLORS = {
     'violet': ((0.27, 0.13, 0.55), 'matte'),
     'pink': ((0.75, 0.22, 0.36), 'gloss'),
     'soil': ((0.06, 0.035, 0.02), 'matte'),
+    'sand': ((0.46, 0.38, 0.25), 'matte'),
+    'sandline': ((0.36, 0.29, 0.19), 'matte'),
+    'cloud': ((0.86, 0.87, 0.90), 'matte'),
     'clay': ((0.60, 0.24, 0.13), 'matte'),
 }
 
@@ -484,6 +487,115 @@ def robotaxi(at, turn):
     return out
 
 
+def axle(name, x, half, r, wide, parent, scale):
+    """Both wheels of one axle, as one object that can roll."""
+    q, up = [], (math.radians(90), 0, 0)
+    for s in (-1, 1):
+        y = s * half
+        q += [cyl('black', r, wide, (0, y + wide / 2, 0), up, 0.05), cyl('alu', r * 0.6, 0.02, (0, y + s * wide / 2 + 0.01, 0), up, 0.005)]
+        q.append(cyl('graphite', r * 0.2, 0.03, (0, y + s * (wide / 2 + 0.012) + 0.015, 0), up, 0.005))
+        for k in range(6):
+            a = math.radians(60 * k)
+            q.append(cyl('graphite', r * 0.09, 0.02, (r * 0.4 * math.cos(a), y + s * (wide / 2 + 0.014) + 0.01, r * 0.4 * math.sin(a)), up, 0.002, 10))
+    from mathutils import Matrix
+    o = join(name, q)
+    o.data.transform(Matrix.Scale(scale, 4))
+    o.location = (x * scale, 0, r * scale)
+    return child(o, parent)
+
+
+def taper(o, x0, x1, k):
+    """Draw the sides in towards the nose, from x0 to x1, by up to k."""
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    me.transform(o.matrix_world)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for i in range(12):
+        x = x0 + (x1 - x0) * i / 12
+        bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    for v in bm.verts:
+        t = max(0, (v.co.x - x0) / (x1 - x0))
+        v.co.y *= 1 - k * t * t
+    bm.to_mesh(me)
+    bm.free()
+    m = o.data.materials[0]
+    bpy.data.objects.remove(o)
+    return finish(link('taper', me), m)
+
+
+def semi(at):
+    """The electric lorry of the Tesla charging trip: a bullet-nosed tractor and a short trailer, nose to +x."""
+    from mathutils import Matrix
+    k, W, up = 0.8, 1.5, (math.radians(90), 0, 0)
+    # The nose is one curve from the bumper to the roof: (x, z), bottom to top
+    nose = [(1.72, 0.44), (1.86, 0.62), (1.90, 0.82), (1.86, 1.02), (1.76, 1.24), (1.62, 1.46), (1.45, 1.68), (1.25, 1.88), (1.02, 2.05), (0.76, 2.17), (0.46, 2.24)]
+    p = [taper(extrude('white', [(-0.42, 0.42), *nose, (0.1, 2.27), (-0.42, 2.27)], W, (0.8, W / 2, 0), 0.05, up), 1.5, 2.75, 0.5)]
+    # One dark band of glass from door to door, round the nose
+    glass = [(x + 0.018, z + 0.01) for x, z in nose[3:9]]
+    p.append(taper(extrude('glass', [(0.78, 1.2), (glass[0][0], 1.2), *glass[1:], (0.78, 2.0)], W + 0.03, (0.8, W / 2 + 0.015, 0), 0.02, up), 1.5, 2.75, 0.5))
+    p.append(taper(box('graphite', (2.2, W - 0.04, 0.24), (1.43, 0, 0.24), 0.05), 1.5, 2.75, 0.5))
+    for s in (-1, 1):
+        y = s * (W / 2 + 0.008)
+        for x in (1.28, 0.62):
+            p.append(box('graphite', (0.014, 0.02, 1.5), (x, y, 0.5), 0))
+        p.append(box('graphite', (0.2, 0.03, 0.035), (0.8, y, 1.1), 0.008))
+        p.append(taper(box(glow('strip', (1, 0.93, 0.8), 2), (0.42, 0.05, 0.05), (2.42, s * (W / 2 + 0.002), 0.98), 0.012), 1.5, 2.75, 0.5))
+        p.append(box('graphite', (3.0, 0.03, 0.3), (-1.35, s * (W / 2 - 0.05), 0.3), 0.01))
+    # Trailer
+    p.append(box('soft', (3.45, W + 0.04, 1.72), (-1.42, 0, 0.56), 0.05))
+    for x in (-3.0, -2.35, -1.7, -1.05, -0.4):
+        p.append(box('white', (0.03, W + 0.06, 1.6), (x, 0, 0.62), 0.004))
+    p.append(box('red', (3.3, W + 0.062, 0.04), (-1.42, 0, 0.62), 0.004))
+    p.append(box('graphite', (3.4, W - 0.2, 0.14), (-1.42, 0, 0.44), 0.02))
+    o = join('semi', p, at)
+    o.data.transform(Matrix.Scale(k, 4))
+    return [o] + [axle(f'semiaxle{i}', x, W / 2 - 0.13, 0.33, 0.24, o, k) for i, x in enumerate((2.0, 0.55, -0.12, -2.05, -2.75))]
+
+
+def shelter(at):
+    """A hard-wall shelter on its road wheels, with its door, steps, window and cooling unit."""
+    from mathutils import Matrix
+    k, W = 0.86, 1.6
+    p = [box('sand', (3.1, W, 1.55), (0, 0, 0.62), 0.05), slab('soft', 3.2, W + 0.1, 0.07, 0.06, (0, 0, 2.16), 0.02), box('graphite', (3.3, W - 0.2, 0.16), (0, 0, 0.46), 0.03)]
+    for s in (-1, 1):
+        y = s * (W / 2 + 0.012)
+        for x in (-1.5, 1.5):
+            p.append(box('alu', (0.1, 0.05, 1.5), (x, y, 0.64), 0.01))
+        for x in (-1.12, -0.5, 0.1, 0.25):
+            p.append(box('sandline', (0.05, 0.035, 1.35), (x, y, 0.72), 0.008))
+        p.append(box('alu', (0.72, 0.03, 1.26), (0.78, y, 0.68), 0.015))
+        p.append(box('sand', (0.64, 0.045, 1.18), (0.78, y, 0.72), 0.02))
+        p.append(box('glass', (0.3, 0.06, 0.3), (0.78, y, 1.4), 0.02))
+        p.append(box('steel', (0.04, 0.09, 0.16), (1.02, y, 1.2), 0.01))
+        for i in range(3):
+            p.append(box('steel', (0.6, 0.12, 0.03), (0.78, y + s * (0.06 + 0.08 * (2 - i)), 0.2 + i * 0.17), 0.008))
+        p.append(box('glass', (0.42, 0.05, 0.32), (-0.81, y, 1.42), 0.02))
+        p.append(box(glow('strip', (1, 0.93, 0.8), 2), (0.3, 0.05, 0.05), (0.78, y, 2.02), 0.01))
+    # Cooling unit at one end, tow bar at the other, both ends' jacks
+    p.append(box('soft', (0.26, 0.9, 0.62), (-1.67, 0, 1.2), 0.03))
+    p.append(cyl('graphite', 0.24, 0.02, (-1.81, 0, 1.51), (0, math.radians(-90), 0)))
+    for y in (-0.4, 0.4):
+        p.append(tube('graphite', [(1.6, y, 0.54), (2.3, 0, 0.5)], 0.045, poly=True))
+    p.append(torus('steel', 0.08, 0.025, (2.38, 0, 0.5), (0, 0, 0), 24))
+    o = join('shelter', p, at)
+    o.data.transform(Matrix.Scale(k, 4))
+    return [o] + [axle(f'shelteraxle{i}', x, W / 2 - 0.08, 0.36, 0.26, o, k) for i, x in enumerate((-0.95, -0.17))]
+
+
+def cloud(at):
+    """One soft cloud, which carries a university's logo."""
+    p = [ball('white', r, c) for r, c in ((0.55, (-0.1, 0, 0.5)), (0.44, (-0.72, 0.03, 0.4)), (0.47, (0.55, 0.05, 0.44)), (0.32, (-1.22, 0, 0.3)), (0.33, (1.08, 0, 0.32)), (0.36, (0.2, -0.3, 0.33)), (0.34, (-0.5, -0.28, 0.3)), (0.3, (0.75, -0.24, 0.28)))]
+    o = join('cloud', p)
+    for kind, set_ in (('REMESH', {'mode': 'VOXEL', 'voxel_size': 0.045}), ('SMOOTH', {'iterations': 14, 'factor': 0.6}), ('DECIMATE', {'ratio': 0.3})):
+        m = o.modifiers.new(kind, kind)
+        for a, b in set_.items():
+            setattr(m, a, b)
+    o = join('cloud', [o], at)
+    finish(o, 'cloud')
+    return [o]
+
+
 def notebook(at, turn):
     """A pad bound along its top edge. The site draws the page on top and turns it over the binding."""
     p = [slab('blue', 2.0, 2.8, 0.05, 0.12, (0, 0, 0), 0.015), slab('paper', 1.88, 2.55, 0.2, 0.06, (0, -0.07, 0.05), 0.01)]
@@ -618,5 +730,7 @@ def world():
     out += plant((8.3, 4.25, 0), 0)
     # Prints for the other projects: baked at the side, then stood on the printer's bed by the site
     out += aeroplane((8.0, -0.6, 0)) + furnace((8.0, -2.9, 0))
+    # Rides for the other employers: baked along the road, then driven by the site
+    out += semi((0.4, -5.0, 0)) + shelter((5.4, -5.0, 0)) + cloud((7.6, -5.0, 2.9))
     out += torch((-5.75, 0.85, MAT_TOP), -28)
     return out

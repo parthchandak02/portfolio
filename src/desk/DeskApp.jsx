@@ -1,6 +1,5 @@
 // The page around the 3D desk: names over the objects, the spectrum menu, and the reader with a station's
-// words. All of it is ordinary HTML, so it works with a keyboard and a screen reader. It wears one of three
-// looks, chosen in the corner or with ?skin=glass, paper or gadget.
+// words. All of it is ordinary HTML, so it works with a keyboard and a screen reader.
 import {
   Component,
   Suspense,
@@ -11,6 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { STATIONS, neighbour, stationOf } from './stations';
 import { hashOf, itemsOf, readHash } from './items';
@@ -18,20 +18,6 @@ import Reader from './Reader';
 import './desk.css';
 
 const World = lazy(() => import('./World'));
-
-const LOOKS = { glass: 'Glass', paper: 'Paper', gadget: 'Gadget' };
-const KEPT = 'pc-desk-look';
-const firstLook = () => {
-  const asked = new URLSearchParams(window.location.search).get('skin');
-  if (LOOKS[asked]) return asked;
-  try {
-    const kept = window.localStorage.getItem(KEPT);
-    if (LOOKS[kept]) return kept;
-  } catch {
-    // storage can be switched off; the first look will do
-  }
-  return 'glass';
-};
 
 const canDraw = () => {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -69,7 +55,6 @@ export default function DeskApp() {
     dir: 1,
   }));
   const [hovered, setHovered] = useState(null);
-  const [look, setLook] = useState(firstLook);
   const [tried, setTried] = useState({}); // stations where the visitor has found out how to move
   const [day, setDay] = useState(
     () => new URLSearchParams(window.location.search).get('look') === 'day'
@@ -158,7 +143,7 @@ export default function DeskApp() {
   const onSize = useCallback((pw, ph) => {
     setPanel([pw, Math.ceil(ph / 24) * 24]);
   }, []);
-  const spot = `${active}${w}${h}${look}`;
+  const spot = `${active}${w}${h}`;
   if (room.current.spot !== spot) room.current = { spot, h: 0 };
   room.current.h = Math.max(room.current.h, panel[1]);
   const covered = active
@@ -194,7 +179,6 @@ export default function DeskApp() {
   return (
     <main
       className={className}
-      data-look={look}
       style={{ '--right': `${inset.right}px`, '--bottom': `${inset.bottom}px` }}
     >
       <div
@@ -250,25 +234,6 @@ export default function DeskApp() {
         >
           GitHub
         </a>
-        <div className="desk-looks" role="group" aria-label="Look of the page">
-          {Object.entries(LOOKS).map(([id, name]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={look === id}
-              onClick={() => {
-                setLook(id);
-                try {
-                  window.localStorage.setItem(KEPT, id);
-                } catch {
-                  // not kept, still worn
-                }
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
         <button
           type="button"
           className="desk-round"
@@ -300,7 +265,7 @@ export default function DeskApp() {
 
       {station ? (
         <Reader
-          {...{ station, items, index, dir, look, onSize }}
+          {...{ station, items, index, dir, onSize }}
           onIndex={pick}
           onGo={go}
           onClose={() => go(null)}
@@ -313,24 +278,32 @@ export default function DeskApp() {
         </p>
       ) : null}
 
-      <nav className="desk-spectrum" aria-label="Sections">
-        {STATIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            style={{ '--hue': s.color }}
-            className={hovered === s.id ? 'is-on' : ''}
-            aria-current={active === s.id ? 'true' : undefined}
-            onClick={() => go(active === s.id ? null : s.id)}
-            onPointerEnter={(e) =>
-              e.pointerType === 'mouse' && setHovered(s.id)
-            }
-            onPointerLeave={() => setHovered(null)}
-          >
-            {s.name}
-          </button>
-        ))}
-      </nav>
+      <MotionConfig reducedMotion="user">
+        <nav className="desk-spectrum" aria-label="Sections">
+          {STATIONS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              style={{ '--hue': s.color }}
+              className={hovered === s.id ? 'is-on' : ''}
+              aria-current={active === s.id ? 'true' : undefined}
+              onClick={() => go(active === s.id ? null : s.id)}
+              onPointerEnter={(e) =>
+                e.pointerType === 'mouse' && setHovered(s.id)
+              }
+              onPointerLeave={() => setHovered(null)}
+            >
+              {active === s.id ? (
+                <motion.b
+                  layoutId="menu-drop"
+                  transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                />
+              ) : null}
+              {s.name}
+            </button>
+          ))}
+        </nav>
+      </MotionConfig>
     </main>
   );
 }
