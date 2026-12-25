@@ -2,10 +2,10 @@
 // turn around. Packing the model shifts and scales its nodes, so parts are never turned directly.
 import * as THREE from 'three';
 import { STATIONS } from './stations';
-import { bakedMaterial } from './baked';
+import { bakedMaterial, glassMaterial } from './baked';
 import { RIDE_MODELS } from './captions';
 
-const ATLASES = ['desk', 'mat', 'left', 'right'];
+const ATLASES = ['desk', 'mat', 'car', 'left', 'right'];
 export const picturesOf = (look, small) =>
   ATLASES.map((a) => `/desk/${look}-${a}${small ? '-1k' : ''}.webp`);
 
@@ -46,6 +46,13 @@ export function prepare(gltf, nights, days, anisotropy) {
     const ride = rides[RIDE_MODELS.find((n) => names.includes(n))];
     const key = station?.id || (ride ? 'work' : 'rest');
     glow[key] ||= { value: 0 };
+    // Windows you can see through: the picture holds the cabin behind them, and this adds only the shine
+    if (names.some((n) => n.startsWith('glass_'))) {
+      o.material = glassMaterial();
+      o.renderOrder = 3;
+      if (ride) o.material.clippingPlanes = [ride.clip];
+      return;
+    }
     // The export names each material "<atlas>_<finish>"
     const [atlas, finish] = o.material.name.split('_');
     const i = ATLASES.indexOf(atlas);

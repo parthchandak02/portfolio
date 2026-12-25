@@ -33,6 +33,15 @@ search (`noindex`) and the regular site doesn't link to it.
 - **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): our own models of a robotaxi
   for Zoox, a Tesla Semi for Tesla and a shelter on wheels for BERG; schools float by as their logo over a cloud.
   One turns into the next through a line of light: each has its own clipping plane, moved in `stages/Road.jsx`.
+- **The robotaxi** (`scripts/desk/robotaxi.py`) is measured from photographs: each panel is an outline in the pixels of
+  a side view, wrapped round one body curve. Its windows are holes, so the bake lights the cabin, and the site hangs
+  real see-through glass (`glass_*`) in them. The doors are their own objects: they open when it stops, or at a tap.
+- **On a phone** the front view is the whole desk over a list of the sections, and the menu becomes tabs along the
+  bottom of the reader. The reader answers a sideways swipe (next, last) and a pull down on its top (close). `tall` in
+  `stations.js` gives a station a closer view there. Tilting looks round the object where the browser gives the tilt
+  without asking for permission, so not on an iPhone.
+- **Lights on.** The desk starts dark and light spreads out from the lamp (`reach` in `baked.js`). Night and day change
+  the same way.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
   by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
   impact card a caption, and a new employer a ride, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.

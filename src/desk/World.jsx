@@ -5,9 +5,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { FOV, STATIONS, fit, overview, stationOf, towards } from './stations';
+import {
+  FOV,
+  STATIONS,
+  fit,
+  overview,
+  stationOf,
+  towards,
+  viewOf,
+} from './stations';
 import { itemsOf } from './items';
-import { daylight } from './baked';
+import { FAR, daylight, reach } from './baked';
 import { picturesOf, prepare } from './model';
 import { damp, near, still } from './stages/shared';
 import { Laptop } from './stages/Laptop';
@@ -81,6 +89,14 @@ function Desk({
   useEffect(() => {
     gl.localClippingEnabled = true;
   }, [gl]);
+
+  // The lamp clicks on, once, when the desk is first seen
+  const since = useRef(0);
+  useFrame((_, delta) => {
+    since.current += Math.min(delta, 0.05);
+    const t = since.current - 0.45;
+    reach.value = still() ? 2 * FAR : t < 0 ? 0 : 6 + 22 * t * t + 6 * t;
+  });
 
   useFrame((_, dt) => {
     daylight.value = damp(daylight.value, day ? 1 : 0, 3.2, dt);
@@ -164,7 +180,7 @@ function Rig({ active, inset, labels, follow, onStep }) {
   const was = useRef();
   useEffect(() => {
     const view = active
-      ? stationOf(active).view
+      ? viewOf(stationOf(active), size.width / size.height)
       : overview(size.width / size.height);
     const target = new THREE.Vector3(...view.box[0]);
     const eye = new THREE.Vector3(...towards(view))
@@ -255,6 +271,25 @@ function Rig({ active, inset, labels, follow, onStep }) {
     };
   }, [gl]);
 
+  // Tilting a phone looks round the object, where the browser gives the tilt without asking (Android)
+  useEffect(() => {
+    const ask = window.DeviceOrientationEvent?.requestPermission;
+    if (!isPhone || !window.DeviceOrientationEvent || ask) return undefined;
+    let rest = null;
+    const tilt = ({ beta, gamma }) => {
+      if (beta === null || gamma === null) return;
+      rest ||= { beta, gamma };
+      // Whatever way it is held becomes level again after a while
+      rest.beta += (beta - rest.beta) * 0.01;
+      rest.gamma += (gamma - rest.gamma) * 0.01;
+      const l = look.current;
+      l.x = THREE.MathUtils.clamp((gamma - rest.gamma) / 14, -1.6, 1.6);
+      l.y = THREE.MathUtils.clamp((beta - rest.beta) / 14, -1.6, 1.6);
+    };
+    window.addEventListener('deviceorientation', tilt);
+    return () => window.removeEventListener('deviceorientation', tilt);
+  }, []);
+
   const v = useMemo(() => new THREE.Vector3(), []);
   const at = useMemo(() => new THREE.Vector3(), []);
   const sway = useRef({ a: 0, b: 0, ride: 0 });
@@ -280,12 +315,10 @@ function Rig({ active, inset, labels, follow, onStep }) {
       ? follow.current
       : damp(w.ride, active === 'work' ? follow.current : 0, 5, dt);
     v.copy(n.eye).sub(n.target);
-    // On a tall window the whole desk doesn't fit, so a drag slides along it; elsewhere it turns the view
-    const slides = !active && size.width / size.height < 0.8;
-    if (!slides) v.applyAxisAngle(THREE.Object3D.DEFAULT_UP, w.a);
+    v.applyAxisAngle(THREE.Object3D.DEFAULT_UP, w.a);
     v.y += v.length() * w.b;
     at.copy(n.target);
-    at.x += w.ride + (slides ? w.a * 9 : 0);
+    at.x += w.ride;
     camera.position.copy(at).add(v);
     camera.lookAt(at);
 
@@ -302,7 +335,9 @@ function Rig({ active, inset, labels, follow, onStep }) {
       size.height
     );
 
-    scene.environmentIntensity = 0.16 + 0.3 * daylight.value;
+    scene.environmentIntensity =
+      (0.16 + 0.3 * daylight.value) *
+      THREE.MathUtils.clamp(reach.value / FAR, 0.1, 1);
     scene.background?.copy(NIGHT).lerp(DAY, daylight.value);
 
     camera.updateMatrixWorld();

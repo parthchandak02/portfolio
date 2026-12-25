@@ -16,7 +16,7 @@ export const STATIONS = [
     line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
     color: '#62d2b8',
     sections: ['experience', 'education'],
-    tip: 'Drag to drive: each job has its own ride',
+    tip: 'Drag to drive, tap the robotaxi for its doors',
     view: {
       turn: 6,
       rise: 17,
@@ -61,6 +61,10 @@ export const STATIONS = [
         [5, 3.9, 1.6],
       ],
     },
+    tall: [
+      [-7.35, 1.95, -2.35],
+      [3.8, 3.8, 1.6],
+    ],
   },
   {
     id: 'impact',
@@ -133,6 +137,10 @@ export const STATIONS = [
         [4.2, 4.2, 3],
       ],
     },
+    tall: [
+      [6.05, 1.5, -2.2],
+      [3.2, 2.9, 2.6],
+    ],
   },
   {
     id: 'signals',
@@ -242,22 +250,18 @@ export const fit = (view, width, height, inset, air = 14) => {
   return distance;
 };
 
-/** The whole desk. A tall window can't hold it at a useful size, so there it shows the middle and a drag slides along. */
-export const overview = (aspect) =>
-  aspect < 0.8
-    ? {
-        turn: 0,
-        rise: 56,
-        box: [
-          [-0.6, 0.6, 0.6],
-          [8.8, 2.4, 11],
-        ],
-      }
-    : {
-        turn: 0,
-        rise: 38,
-        box: [
-          [0, 1.6, 0.6],
-          [17.6, 3.4, 10.6],
-        ],
-      };
+/** The whole desk. On a phone it stands over the list of sections, seen from higher up so that it looks fuller. */
+export const overview = (aspect) => ({
+  turn: 0,
+  rise: aspect < 0.8 ? 50 : 38,
+  box: [
+    [0, aspect < 0.8 ? 1.2 : 1.6, 0.6],
+    aspect < 0.8 ? [16.4, 2.4, 10] : [17.6, 3.4, 10.6],
+  ],
+});
+
+/** A station's view. In a tall window some look closer (`tall`), so that the object stays large. */
+export const viewOf = (station, aspect) =>
+  aspect < 0.8 && station.tall
+    ? { ...station.view, box: station.tall }
+    : station.view;

@@ -7,6 +7,7 @@
   --desk-depth: rgb(0 0 0 / 0.35);
   --desk-line: rgb(255 255 255 / 0.12);
   --desk-lift: rgb(255 255 255 / 0.07);
+  --desk-tile: rgb(38 41 64 / 0.82);
 }
 
 :root.desk-day {
@@ -18,6 +19,7 @@
   --desk-depth: rgb(255 255 255 / 0.5);
   --desk-line: rgb(20 22 31 / 0.14);
   --desk-lift: rgb(20 22 31 / 0.06);
+  --desk-tile: rgb(250 250 253 / 0.8);
 }
 
 html,
@@ -221,7 +223,8 @@ body {
   font-weight: 500;
 }
 
-.desk-menu svg {
+.desk-menu svg,
+.desk-menu small {
   display: none;
 }
 
@@ -695,9 +698,9 @@ body {
     display: none;
   }
 
-  .desk-labels i {
-    padding: 2px 8px 3px;
-    font-size: 13px;
+  /* The list of sections names the objects, so the small desk above it stays clean */
+  .desk-labels {
+    display: none;
   }
 
   .desk-menu {
@@ -706,13 +709,91 @@ body {
     bottom: 0;
     transform: none;
     max-width: none;
-    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
     border-radius: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
+  .desk:not(.is-reading) .desk-menu {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    gap: 8px;
+    padding: 0 14px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .desk:not(.is-reading) .desk-menu button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: var(--row);
+    padding: 0 14px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--hue) 10%, var(--desk-tile));
+    font-size: 16px;
+  }
+
+  .desk:not(.is-reading) .desk-menu button:active {
+    background: var(--hue);
+    color: #0b0c14;
+  }
+
+  .desk-menu svg {
+    display: block;
+    flex: none;
+  }
+
+  .desk:not(.is-reading) .desk-menu svg {
+    color: var(--hue);
+  }
+
+  .desk-day .desk:not(.is-reading) .desk-menu svg,
+  .desk:not(.is-reading) .desk-menu button:active svg {
+    color: inherit;
+  }
+
+  .desk:not(.is-reading) .desk-menu small {
+    display: block;
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--desk-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* While reading, the sections are tabs along the bottom of the panel */
   .is-reading .desk-menu {
+    gap: 2px;
+    padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 22px calc(100% - 22px),
+      transparent
+    );
+  }
+
+  .desk.is-reading .desk-menu button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+
+  .is-reading .desk-menu button:not([aria-current]) span {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .is-reading .reader nav {
     display: none;
   }
 
@@ -731,7 +812,21 @@ body {
   }
 
   .reader header {
-    padding: 8px 10px 0 20px;
+    padding: 14px 10px 0 20px;
+  }
+
+  /* A handle: pull it down to put the panel away */
+  .reader header::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.28;
   }
 
   .reader__stage {
@@ -765,8 +860,17 @@ body {
     max-height: 42vh;
   }
 
+  .reader header {
+    touch-action: none;
+  }
+
+  .reader__stage {
+    touch-action: pan-y;
+  }
+
+  /* Room for the tabs */
   .reader__controls {
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom)));
   }
 }
 
@@ -782,7 +886,11 @@ body {
 
 @media (max-width: 819px) and (max-height: 700px) {
   .desk .reader {
-    max-height: 74vh;
+    max-height: 67vh;
+  }
+
+  .desk .reader__scrub {
+    margin-top: -4px;
   }
 
   .desk .reader article h3 {
@@ -806,6 +914,16 @@ body {
 
   .reader__scrub {
     height: 46px;
+  }
+}
+
+@media (max-width: 819px) and (max-height: 620px) {
+  .desk .reader {
+    max-height: 62vh;
+  }
+
+  .desk-hint {
+    display: none;
   }
 }
 

@@ -108,6 +108,7 @@ export default function DeskApp() {
     setPlace((p) => {
       const to = Math.max(0, Math.min(itemsOf(p.id).length - 1, i));
       if (!p.id || to === p.index) return p;
+      navigator.vibrate?.(6); // a small tick under the finger, where the phone has one
       return { id: p.id, index: to, dir: to > p.index ? 1 : -1 };
     });
     setTried((t) => ({ ...t, [readHash(window.location.hash).id]: true }));
@@ -165,6 +166,19 @@ export default function DeskApp() {
   }, [day]);
 
   const narrow = w < 820;
+  // On a phone the menu is a list of sections under the desk; these are its columns and the height of a row
+  const [columns, row] =
+    h < 500 ? [5, 44] : [2, h < 640 ? 44 : h < 740 ? 50 : 58];
+  const menu = useRef();
+  useEffect(() => {
+    // The open section's tab slides to the middle
+    const at = menu.current?.querySelector('[aria-current]');
+    if (at)
+      menu.current.scrollTo({
+        left: at.offsetLeft + at.offsetWidth / 2 - menu.current.clientWidth / 2,
+        behavior: 'smooth',
+      });
+  }, [active, w]);
   // Room is kept for the tallest item seen here, in coarse steps, so the camera doesn't bob from item to item
   const room = useRef({});
   const onSize = useCallback((pw, ph) => {
@@ -182,13 +196,13 @@ export default function DeskApp() {
       return {
         left: 0,
         right: 0,
-        top: 62,
-        bottom: covered ? covered + 34 : 112,
+        top: active ? 62 : 84,
+        bottom: active ? covered + 34 : (10 / columns) * (row + 8) + 26,
       };
     if (active && h < 500)
       return { left: 0, right: beside, top: 10, bottom: 46 };
     return { left: 0, right: beside, top: 70, bottom: active ? 118 : 84 };
-  }, [narrow, covered, beside, active, h]);
+  }, [narrow, covered, beside, active, h, columns, row]);
 
   const className = [
     'desk',
@@ -199,14 +213,17 @@ export default function DeskApp() {
     .filter(Boolean)
     .join(' ');
 
-  const tip = station
-    ? !tried[active] && station.tip
-    : narrow && 'Drag to look along the desk';
+  const tip = station && !tried[active] && station.tip;
 
   return (
     <main
       className={className}
-      style={{ '--right': `${inset.right}px`, '--bottom': `${inset.bottom}px` }}
+      style={{
+        '--right': `${inset.right}px`,
+        '--bottom': `${inset.bottom}px`,
+        '--columns': columns,
+        '--row': `${row}px`,
+      }}
     >
       <div
         className="desk-world"
@@ -306,7 +323,7 @@ export default function DeskApp() {
       ) : null}
 
       <MotionConfig reducedMotion="user">
-        <nav className="desk-menu" aria-label="Sections">
+        <nav ref={menu} className="desk-menu" aria-label="Sections">
           {STATIONS.map((s) => {
             const Icon = ICONS[s.id];
             return (
@@ -330,6 +347,7 @@ export default function DeskApp() {
                 ) : null}
                 <Icon size={19} aria-hidden="true" />
                 <span>{s.name}</span>
+                <small aria-hidden="true">{itemsOf(s.id).length}</small>
               </button>
             );
           })}

@@ -2,7 +2,7 @@
 
     python bake.py <night|day|model> <out dir> [size] [samples]
 
-`night` and `day` write one picture per atlas (desk, mat, left, right); `model` writes desk.glb. Run all three
+`night` and `day` write one picture per atlas (desk, mat, car, left, right); `model` writes desk.glb. Run all three
 after any change to models.py: they unwrap the same way each time, so the pictures always fit the model.
 """
 import os
@@ -20,12 +20,14 @@ size = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 64
 RIDES = ['semi', *(f'semiaxle{i}' for i in range(5)), 'shelter', 'shelteraxle0', 'shelteraxle1', 'cloud']
 # These move about on the site, so the desk must not carry their shadow
-MOVES = ['car', *(f'wheel{i}' for i in range(4)), 'aeroplane', 'furnace', 'pen', 'display', *RIDES]
+CAR = ['car', 'doorL', 'doorR', *(f'wheel{i}' for i in range(4))]
+MOVES = [*CAR, 'aeroplane', 'furnace', 'pen', 'display', *RIDES]
 only = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 ATLAS = {
     'desk': ['desk'],
     'mat': ['mat'],
-    'left': ['car', *(f'wheel{i}' for i in range(4)), *RIDES, 'headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'notebook', 'tablet', 'pen'],
+    'car': CAR,
+    'left': [*RIDES, 'headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'notebook', 'tablet', 'pen'],
     'right': ['laptop', 'lid', 'aeroplane', 'furnace', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'display', 'trophy', 'mug', 'plant'],
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)

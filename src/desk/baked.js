@@ -5,6 +5,11 @@ import * as THREE from 'three';
 
 // Shared by every baked material, so one write per frame turns the whole desk from night to day
 export const daylight = { value: 0 };
+// Light spreads out from the lamp: how far it has got, in scene units, when the desk is first switched on. A
+// change between night and day runs the same way.
+export const reach = { value: 0 };
+export const LAMP = new THREE.Vector3(-3.4, 3.8, -3);
+export const FAR = 24;
 
 const FINISH = {
   matte: { color: '#000', roughness: 0.85, metalness: 0 },
@@ -28,18 +33,29 @@ export function bakedMaterial(finish, night, day, glow, edge = DARK) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.dayMap = { value: day };
     shader.uniforms.uDay = daylight;
+    shader.uniforms.uReach = reach;
+    shader.uniforms.uLamp = { value: LAMP };
     shader.uniforms.uGlow = glow;
     shader.uniforms.uEdge = edge;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vStands;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvStands = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uGlow;\nuniform vec3 uEdge;'
+        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uReach;\nuniform vec3 uLamp;\nvarying vec3 vStands;\nuniform float uGlow;\nuniform vec3 uEdge;'
       )
       .replace(
         '#include <emissivemap_fragment>',
         `vec3 atNight = texture2D(emissiveMap, vEmissiveMapUv).rgb;
         vec3 atDay = texture2D(dayMap, vEmissiveMapUv).rgb;
-        totalEmissiveRadiance *= mix(atNight, atDay, uDay) * (1.0 + uGlow * 0.45);
+        float away = distance(vStands, uLamp);
+        float dayHere = smoothstep(0.0, 1.0, uDay * 1.8 - 0.8 * min(away / ${FAR.toFixed(1)}, 1.0));
+        float lit = mix(0.07, 1.0, smoothstep(0.0, 5.0, uReach - away));
+        totalEmissiveRadiance *= mix(atNight, atDay, dayHere) * lit * (1.0 + uGlow * 0.45);
         #if NUM_CLIPPING_PLANES > 0
           float past = max(clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz), 0.0);
           totalEmissiveRadiance += uEdge * (exp(-past * 26.0) + 0.3 * exp(-past * 4.0));
@@ -50,3 +66,16 @@ export function bakedMaterial(finish, night, day, glow, edge = DARK) {
   m.customProgramCacheKey = () => 'baked';
   return m;
 }
+
+/** Dark see-through glass, for windows. */
+export const glassMaterial = () =>
+  new THREE.MeshPhysicalMaterial({
+    color: '#06090b',
+    roughness: 0.04,
+    metalness: 0,
+    envMapIntensity: 2.2,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+    toneMapped: false,
+  });

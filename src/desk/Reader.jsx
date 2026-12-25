@@ -186,6 +186,26 @@ const wobble = (el, dir) => {
   );
 };
 
+/** On a phone the panel answers a finger: sideways for the next or the last item, down from its top to put it away. */
+const useSwipe = (onMove, onDown) => {
+  const from = useRef(null);
+  return {
+    onTouchStart: (e) => {
+      const { clientX: x, clientY: y } = e.touches[0];
+      from.current = e.touches.length === 1 ? { x, y } : null;
+    },
+    onTouchEnd: (e) => {
+      if (!from.current) return;
+      const x = e.changedTouches[0].clientX - from.current.x;
+      const y = e.changedTouches[0].clientY - from.current.y;
+      from.current = null;
+      if (Math.abs(x) > 44 && Math.abs(x) > 1.6 * Math.abs(y))
+        onMove?.(x < 0 ? 1 : -1);
+      else if (y > 56 && y > 1.6 * Math.abs(x)) onDown?.();
+    },
+  };
+};
+
 export default function Reader({
   station,
   items,
@@ -220,6 +240,9 @@ export default function Reader({
     return () => watch.disconnect();
   }, [onSize]);
 
+  const swipe = useSwipe(all ? null : (by) => onIndex(index + by));
+  const pull = useSwipe((by) => onIndex(index + by), onClose);
+
   const last = useRef(item);
   useEffect(() => {
     if (last.current !== item && many && !calm) wobble(box.current, dir);
@@ -243,7 +266,7 @@ export default function Reader({
         <i />
       </div>
       <div className="reader__screen">
-        <header>
+        <header {...pull}>
           <h2 id="reader-name" ref={heading} tabIndex={-1}>
             {station.name}
           </h2>
@@ -268,7 +291,7 @@ export default function Reader({
             <X size={20} aria-hidden="true" />
           </button>
         </header>
-        <div className="reader__stage" aria-live="polite">
+        <div className="reader__stage" aria-live="polite" {...swipe}>
           {all ? (
             <Whole
               items={items}

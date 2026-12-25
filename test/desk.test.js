@@ -9,6 +9,7 @@ import {
   fit,
   neighbour,
   overview,
+  viewOf,
   stationOf,
   towards,
 } from '../src/desk/stations.js';
@@ -78,7 +79,10 @@ test('no part of an object is cut off, from a small phone to a wide screen', () 
   ];
   const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
   for (const [w, h, inset] of windows)
-    for (const view of [...STATIONS.map((s) => s.view), overview(w / h)]) {
+    for (const view of [
+      ...STATIONS.map((s) => viewOf(s, w / h)),
+      overview(w / h),
+    ]) {
       const distance = fit(view, w, h, inset);
       const out = towards(view);
       const side = cross([0, 1, 0], out);

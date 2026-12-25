@@ -1,6 +1,6 @@
 // The headphones come apart into their pieces, and go back together, at a tap. Apart, the speakers still beat.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { clamp, smooth, still, usePress } from './shared';
 
 const AT = [-7.35, 0, -2.35];
@@ -28,6 +28,10 @@ const PUSH = {
 
 export function Headphones({ on, model }) {
   const [apart, setApart] = useState(true);
+  // On a phone the parts stay closer together, so that they can be larger
+  const spread = useThree(({ size }) =>
+    size.width / size.height < 0.8 ? 0.72 : 1
+  );
   const t = useRef(0);
   const parts = useMemo(() => {
     const stand = model.pivot('headphones', { at: AT, turn: TURN });
@@ -61,7 +65,7 @@ export function Headphones({ on, model }) {
       const { position } = g.userData.rest;
       const float = still() ? 0 : Math.sin(time * 1.3 + i * 0.9) * 0.035 * k;
       g.position.set(
-        position.x + x * k + Math.sign(x) * PUSH[n] * beat * k,
+        position.x + x * spread * k + Math.sign(x) * PUSH[n] * beat * k,
         position.y + y * k + float,
         position.z
       );

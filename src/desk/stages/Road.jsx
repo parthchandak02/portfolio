@@ -25,7 +25,13 @@ export const ROAD_Z = 5;
 // high it floats
 const axles = (name, n) => Array.from({ length: n }, (_, i) => `${name}${i}`);
 const LOOK = {
-  car: { half: 1.5, wheels: axles('wheel', 4), wheel: 0.396, beam: 1 },
+  car: {
+    half: 1.6,
+    wheels: axles('wheel', 4),
+    wheel: 0.325,
+    beam: 1,
+    doors: ['doorL', 'doorR'],
+  },
   semi: { half: 2.3, wheels: axles('semiaxle', 5), wheel: 0.264, beam: 1 },
   shelter: { half: 1.8, wheels: axles('shelteraxle', 2), wheel: 0.31, beam: 0 },
   cloud: { half: 1.6, wheels: [], beam: 0, floats: 0.5 },
@@ -34,6 +40,10 @@ const LOOK = {
 // The floating logo is a stack of cut-outs, this many and this deep
 const LAYERS = 12;
 const DEEP = 0.16;
+
+// How the doors open: first out from the body, then apart along it
+const DOOR_OUT = 0.075;
+const DOOR_ALONG = 0.42;
 
 const stopAt = (i, n) => START + (i * 11.4) / Math.max(1, n - 1);
 
@@ -179,8 +189,11 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
           name === 'car' ? { at: [START, 0, ROAD_Z] } : { low: true }
         );
         const wheels = look.wheels.map((w) => model.pivot(w, { parent: body }));
+        const doors = (look.doors || []).map((d) =>
+          model.pivot(d, { parent: body })
+        );
         body.visible = name === 'car';
-        return [name, { ...look, ...model.rides[name], body, wheels }];
+        return [name, { ...look, ...model.rides[name], body, wheels, doors }];
       })
     );
     return {
@@ -200,6 +213,16 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
   const change = useRef({ now: 'car', was: null, t: 1, way: 1 });
   const cloudy = on && rideOf(items[index]) === 'cloud';
   const school = useRef(items[index]);
+  // The doors open when the ride has stopped somewhere new, and a tap opens or shuts them
+  const door = useRef({ k: 0, shut: false });
+  useEffect(() => {
+    door.current.shut = false;
+  }, [index, on]);
+  const drives = on && rideOf(items[index]) === 'car';
+  const press = usePress(() => {
+    door.current.shut = !door.current.shut;
+  });
+  const box = useRef();
   if (cloudy) school.current = items[index];
 
   useFrame(({ clock }, dt) => {
@@ -251,6 +274,17 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
       });
     }
     at.current.y = rides.cloud.floats;
+    const d = door.current;
+    const parked = drives && c.t >= 1 && Math.abs(to - x) < 0.04;
+    d.k = near(d.k, parked && !d.shut ? 1 : 0, 3.6, dt);
+    rides.car.doors.forEach((g, i) => {
+      const { position } = g.userData.rest;
+      g.position.z = position.z + DOOR_OUT * smooth(clamp(d.k * 4, 0, 1));
+      g.position.x =
+        position.x +
+        (i ? 1 : -1) * DOOR_ALONG * smooth(clamp((d.k - 0.12) / 0.86, 0, 1));
+    });
+    if (box.current) box.current.position.x = x;
 
     follow.current = on ? x - START : 0;
     lit.current = near(lit.current, on ? 1 : 0, 4, dt);
@@ -302,6 +336,16 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
       >
         <planeGeometry args={[3.4, 2.2]} />
       </mesh>
+      {drives && (
+        <mesh
+          ref={box}
+          position={[START, 0.8, ROAD_Z]}
+          visible={false}
+          {...press}
+        >
+          <boxGeometry args={[3.2, 1.6, 1.8]} />
+        </mesh>
+      )}
       <FloatingLogo item={school.current} on={cloudy} at={at} />
       {items.map((item, i) => (
         <Sign

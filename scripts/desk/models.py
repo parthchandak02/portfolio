@@ -22,7 +22,6 @@ COLORS = {
     'alu': ((0.42, 0.43, 0.45), 'metal'),
     'steel': ((0.30, 0.31, 0.33), 'metal'),
     'brass': ((0.62, 0.40, 0.13), 'metal'),
-    'mint': ((0.36, 0.74, 0.60), 'gloss'),
     'red': ((0.72, 0.08, 0.06), 'gloss'),
     'orange': ((0.85, 0.26, 0.05), 'gloss'),
     'yellow': ((0.86, 0.56, 0.06), 'gloss'),
@@ -36,6 +35,10 @@ COLORS = {
     'sand': ((0.46, 0.38, 0.25), 'matte'),
     'sandline': ((0.36, 0.29, 0.19), 'matte'),
     'cloud': ((0.86, 0.87, 0.90), 'matte'),
+    'zoox': ((0.21, 0.51, 0.46), 'gloss'),
+    'seat': ((0.07, 0.125, 0.135), 'matte'),
+    'tyre': ((0.018, 0.018, 0.02), 'matte'),
+    'fascia': ((0.13, 0.13, 0.135), 'matte'),
     'clay': ((0.60, 0.24, 0.13), 'matte'),
 }
 
@@ -477,57 +480,6 @@ def tablet(at, turn):
     return [o, child(plane('screen_tablet', w - 0.42, 1.68, (0.08, 0, 0.114)), o), pen]
 
 
-def robotaxi(at, turn):
-    """A toy of the robotaxi: the same at both ends, big wheels at the corners, doors that meet in the middle."""
-    L, W = 3.5, 1.75
-    side = [(-1.66, 0.45), (-1.70, 0.95), (-1.52, 1.72), (-1.30, 1.95), (1.30, 1.95), (1.52, 1.72), (1.70, 0.95), (1.66, 0.45)]
-    r = math.radians(90)
-    up = (r, 0, 0)
-    p = [extrude('mint', side, W, (0, W / 2, 0), 0.13, up)]
-    # Dark glass: a band around the doors and one at each end, set just proud of the body
-    pane = [(-1.18, 0.62), (-1.22, 1.70), (-1.12, 1.80), (1.12, 1.80), (1.22, 1.70), (1.18, 0.62)]
-    p.append(extrude('glass', pane, W + 0.03, (0, W / 2 + 0.015, 0), 0.012, up))
-    for s in (-1, 1):
-        # Door panels in the body colour, the gap between the doors, the grab rails
-        y = s * (W / 2 + 0.018)
-        for x in (-0.6, 0.6):
-            p.append(box('mint', (1.0, 0.03, 0.34), (x, y, 0.64), 0.012))
-            p.append(box('mint', (0.1, 0.03, 0.95), (x + (0.48 if x > 0 else -0.48), y, 0.8), 0.012))
-        p.append(box('black', (0.025, 0.05, 1.16), (0, y, 0.62), 0.004))
-        end = [(-0.7, 0), (0.7, 0), (0.62, 0.66), (-0.62, 0.66)]
-        e = extrude('glass', end, 0.03, (0, 0, 0), 0.01)
-        e.location, e.rotation_euler = (s * 1.665, 0, 1.03), (r - 0.0, 0, s * r)
-        e.rotation_euler = (r - math.radians(13.4), 0, s * r)
-        p.append(e)
-        p.append(box(glow('strip', (1, 0.93, 0.8), 2), (0.05, 1.3, 0.07), (s * 1.70, 0, 0.83), 0.02))
-        p.append(box('graphite', (0.12, 1.45, 0.2), (s * 1.62, 0, 0.42), 0.04))
-    p.append(box('graphite', (2.3, W - 0.1, 0.2), (0, 0, 0.34), 0.05))
-    p.append(slab('white', 2.5, W - 0.35, 0.05, 0.2, (0, 0, 1.94), 0.02))
-    for x in (-1, 1):
-        for y in (-1, 1):
-            t = (x * 1.42, y * (W / 2 - 0.05), 1.78)
-            p.append(box('graphite', (0.24, 0.2, 0.1), t, 0.03))
-            p.append(cyl('black', 0.1, 0.15, (t[0], t[1], t[2] + 0.1)))
-            p.append(cyl('blue', 0.104, 0.03, (t[0], t[1], t[2] + 0.16)))
-            p.append(cyl('graphite', 0.105, 0.04, (t[0], t[1], t[2] + 0.24)))
-    from mathutils import Matrix
-    small = Matrix.Scale(0.86, 4)
-    o = join('car', p, at, turn)
-    o.data.transform(small)
-    out = [o]
-    for i, (x, y) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        # Wheels with four spokes, each its own object so that it can roll
-        q = [cyl('black', 0.46, 0.3, (0, 0.15, 0), up, 0.08), cyl('graphite', 0.33, 0.03, (0, y * 0.15 + 0.015, 0), up, 0.01)]
-        for k in range(4):
-            a = math.radians(45 + 90 * k)
-            q.append(slab('soft', 0.22, 0.17, 0.03, 0.07, (0.17 * math.cos(a), y * 0.168 + 0.015, 0.17 * math.sin(a)), 0.008, (r, -a, 0)))
-        wheel = join(f'wheel{i}', q)
-        wheel.data.transform(small)
-        wheel.location = (x * 1.28 * 0.86, y * (W / 2 - 0.08) * 0.86, 0.46 * 0.86)
-        out.append(child(wheel, o))
-    return out
-
-
 def axle(name, x, half, r, wide, parent, scale):
     """Both wheels of one axle, as one object that can roll."""
     q, up = [], (math.radians(90), 0, 0)
@@ -745,6 +697,7 @@ MAT_TOP = 0.07
 
 
 def world():
+    from robotaxi import robotaxi  # it builds on this file
     out = [desk(), cutting_mat()]
     out += laptop((0.0, 1.15, MAT_TOP), 0)
     pr = printer((6.15, 2.35, 0), -14)
