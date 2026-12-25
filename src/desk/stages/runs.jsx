@@ -1,10 +1,9 @@
-// Three stages made of the same thing, a run of cards that flows as the index moves (Slides): passes in a
-// ring round the microphone, slides coming out of the prism, and medals over the trophy.
+// Two stages with a run of things that flows as the index moves: event passes round the microphone, and medals
+// over the trophy.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { eventPass, labSlide, medalBack, medalFront } from '../screens';
-import { ringMaterial } from '../light';
+import { eventPass, medalBack, medalFront } from '../screens';
 import {
   Slides,
   near,
@@ -16,22 +15,12 @@ import {
   useTexture,
 } from './shared';
 
-const MIC = [-5.4, 0.07, 1.85];
+const MIC = [-5.3, 0.07, 1.6];
 
 export function Passes(props) {
   const { on, hue } = props;
-  const wave = useMemo(() => ringMaterial(hue), [hue]);
-  const k = useRef(0);
-  useFrame(({ clock }, dt) => {
-    k.current = near(k.current, on ? 1 : 0, 4, dt);
-    wave.uniforms.uOn.value = k.current;
-    wave.uniforms.uTime.value = still() ? 0.6 : clock.elapsedTime;
-  });
   return (
     <>
-      <mesh position={[MIC[0], 1.95, MIC[2] - 0.2]} material={wave}>
-        <planeGeometry args={[4.2, 4.2]} />
-      </mesh>
       <Slides
         {...props}
         size={[1.32, 1.76]}
@@ -50,31 +39,6 @@ export function Passes(props) {
         }}
       />
     </>
-  );
-}
-
-export const PRISM = [-2.31, 0.075, 0.98];
-
-export function LabSlides(props) {
-  return (
-    <Slides
-      {...props}
-      size={[2.34, 1.69]}
-      paint={labSlide}
-      layout={(d, g, t) => {
-        // Next ones grow out of the prism, past ones ride off along the rainbow
-        const along = d > 0 ? 2.55 - 0.95 * d : 2.55 - 2.05 * d;
-        const k = d > 0 ? Math.max(0, 1 - 0.42 * d) : 1 - 0.1 * Math.min(3, -d);
-        const bob = still() ? 0 : Math.sin(t * 0.9 + d * 2) * 0.035;
-        g.position.set(
-          PRISM[0] + along,
-          0.5 + 0.86 * k + bob,
-          PRISM[2] + 0.35 * k - 0.16 * Math.max(0, -d)
-        );
-        g.rotation.set(0, 0.1 + 0.34 * Math.max(-1, Math.min(1, d)), 0);
-        g.scale.setScalar(k);
-      }}
-    />
   );
 }
 

@@ -1,4 +1,4 @@
-// The page around the 3D desk: names over the objects, the spectrum menu, and the reader with a station's
+// The page around the 3D desk: names over the objects, the menu, and the reader with a station's
 // words. All of it is ordinary HTML, so it works with a keyboard and a screen reader.
 import {
   Component,
@@ -11,13 +11,40 @@ import {
   useState,
 } from 'react';
 import { MotionConfig, motion } from 'motion/react';
-import { Moon, Sun } from 'lucide-react';
+import {
+  Car,
+  Cpu,
+  Headphones,
+  Image,
+  Laptop,
+  Mic,
+  Moon,
+  NotebookText,
+  PenLine,
+  Printer,
+  Sun,
+  Trophy,
+} from 'lucide-react';
 import { STATIONS, neighbour, stationOf } from './stations';
 import { hashOf, itemsOf, readHash } from './items';
 import Reader from './Reader';
 import './desk.css';
 
 const World = lazy(() => import('./World'));
+
+// Shown in place of the names where the menu has little room
+const ICONS = {
+  work: Car,
+  talks: Mic,
+  invention: Headphones,
+  impact: Image,
+  code: Laptop,
+  honors: Trophy,
+  build: Printer,
+  signals: Cpu,
+  research: NotebookText,
+  lab: PenLine,
+};
 
 const canDraw = () => {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -279,29 +306,33 @@ export default function DeskApp() {
       ) : null}
 
       <MotionConfig reducedMotion="user">
-        <nav className="desk-spectrum" aria-label="Sections">
-          {STATIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              style={{ '--hue': s.color }}
-              className={hovered === s.id ? 'is-on' : ''}
-              aria-current={active === s.id ? 'true' : undefined}
-              onClick={() => go(active === s.id ? null : s.id)}
-              onPointerEnter={(e) =>
-                e.pointerType === 'mouse' && setHovered(s.id)
-              }
-              onPointerLeave={() => setHovered(null)}
-            >
-              {active === s.id ? (
-                <motion.b
-                  layoutId="menu-drop"
-                  transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                />
-              ) : null}
-              {s.name}
-            </button>
-          ))}
+        <nav className="desk-menu" aria-label="Sections">
+          {STATIONS.map((s) => {
+            const Icon = ICONS[s.id];
+            return (
+              <button
+                key={s.id}
+                type="button"
+                style={{ '--hue': s.color }}
+                className={hovered === s.id ? 'is-on' : ''}
+                aria-current={active === s.id ? 'true' : undefined}
+                onClick={() => go(active === s.id ? null : s.id)}
+                onPointerEnter={(e) =>
+                  e.pointerType === 'mouse' && setHovered(s.id)
+                }
+                onPointerLeave={() => setHovered(null)}
+              >
+                {active === s.id ? (
+                  <motion.b
+                    layoutId="menu-drop"
+                    transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                  />
+                ) : null}
+                <Icon size={19} aria-hidden="true" />
+                <span>{s.name}</span>
+              </button>
+            );
+          })}
         </nav>
       </MotionConfig>
     </main>

@@ -9,10 +9,11 @@ search (`noindex`) and the regular site doesn't link to it.
 | --- | --- |
 | Stations: which object shows which sections, colours, what the camera must keep in sight | `src/desk/stations.js` |
 | The items of each station, their order and their addresses | `src/desk/items.js` |
-| What each object does while you are with it | `src/desk/stages/` (one file per object; `runs.jsx` holds three) |
+| What each object does while you are with it | `src/desk/stages/` (one file per object; `runs.jsx` holds two) |
 | The scene, camera travel, dragging | `src/desk/World.jsx` |
 | Loading the model, and `pivot` for parts that move | `src/desk/model.js`, `baked.js` |
-| Rainbow, road, rings and pools of light | `src/desk/light.js` |
+| The road, a ride's shadow and its headlights | `src/desk/light.js` |
+| Screens that change picture in strokes or blocks | `src/desk/swap.js` |
 | Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
 | Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
@@ -24,6 +25,11 @@ search (`noindex`) and the regular site doesn't link to it.
   the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
 - **Glass.** The panel is tinted by the station's colour, follows the pointer and wobbles when its item changes
   (`wobble` in `Reader.jsx`). Parth chose it over a paper and a gadget look in December 2026.
+- **Which project goes where.** Software is on the laptop, physical builds on the 3D printer, desk devices and pieces
+  driven by live readings (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the drawing
+  tablet. A new tool goes to the laptop and a new Lab piece to the tablet unless its title is in that list.
+- **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December
+  2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
 - **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): our own models of a robotaxi
   for Zoox, a Tesla Semi for Tesla and a shelter on wheels for BERG; schools float by as their logo over a cloud.
   One turns into the next through a line of light: each has its own clipping plane, moved in `stages/Road.jsx`.

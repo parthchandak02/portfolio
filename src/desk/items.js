@@ -4,7 +4,7 @@ import { timelineDataByCategory } from '../data/timelineData';
 import { newestFirst } from '../data/spectrum';
 import { sectionOf } from '../data/sections';
 import { STATIONS, stationOf } from './stations';
-import { CAPTIONS } from './captions';
+import { CAPTIONS, SIGNALS } from './captions';
 
 const GROUPS = {
   experience: 'Career',
@@ -38,7 +38,13 @@ const inOrder = (id) => {
 
 const itemsBy = Object.fromEntries(
   STATIONS.map((s) => {
-    const items = s.sections.flatMap(inOrder);
+    const items = s.sections
+      .flatMap(inOrder)
+      .filter((x) => SIGNALS.includes(x.card.title) === (s.id === 'signals'));
+    if (s.id === 'signals')
+      items.sort(
+        (a, b) => SIGNALS.indexOf(a.card.title) - SIGNALS.indexOf(b.card.title)
+      );
     // The road runs back in time, jobs and school together
     if (s.id === 'work')
       items.sort((a, b) => newestFirst(a.card.date, b.card.date));

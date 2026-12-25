@@ -1,5 +1,4 @@
-// The 3D side of the desk: the baked model, what each object does (stages/), the prism's light, and the
-// camera's travel.
+// The 3D side of the desk: the baked model, what each object does (stages/), and the camera's travel.
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -10,13 +9,6 @@ import { FOV, STATIONS, fit, overview, stationOf, towards } from './stations';
 import { itemsOf } from './items';
 import { daylight } from './baked';
 import { picturesOf, prepare } from './model';
-import {
-  beamMaterial,
-  fanMaterial,
-  glassMaterial,
-  padMaterial,
-  trailMaterial,
-} from './light';
 import { damp, near, still } from './stages/shared';
 import { Laptop } from './stages/Laptop';
 import { Road } from './stages/Road';
@@ -24,17 +16,17 @@ import { Headphones } from './stages/Headphones';
 import { Frame } from './stages/Frame';
 import { Notebook } from './stages/Notebook';
 import { Printer } from './stages/Printer';
-import { LabSlides, Medals, PRISM as PRISM_AT, Passes } from './stages/runs';
+import { Signals } from './stages/Signals';
+import { Tablet } from './stages/Tablet';
+import { Medals, Passes } from './stages/runs';
 import { isPhone } from '../hooks/quality';
 
-const PRISM = new THREE.Vector3(...PRISM_AT);
-const TORCH = new THREE.Vector3(-4.5, 0.075, -0.18);
 const NIGHT = new THREE.Color('#0e1020');
 const DAY = new THREE.Color('#c9ced6');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const withMeshopt = (loader) => loader.setMeshoptDecoder(MeshoptDecoder);
-const WALL = [...itemsOf('code'), ...itemsOf('lab')].map((x) => x.card);
+const WALL = itemsOf('code');
 
 const STAGES = {
   work: Road,
@@ -44,23 +36,24 @@ const STAGES = {
   code: Laptop,
   honors: Medals,
   build: Printer,
+  signals: Signals,
   research: Notebook,
-  lab: LabSlides,
+  lab: Tablet,
 };
 
 // Boxes to point at, so a pointer move tests a dozen boxes and not a hundred thousand triangles:
 // [station, middle, size]. The lamp's arm hangs over the photo frame, so only its head and foot count.
 const BOXES = [
   ['work', [-5.4, 0.95, 5], [3.4, 1.9, 1.9]],
-  ['talks', [-5.4, 1.25, 1.85], [1.5, 2.5, 1.5]],
+  ['talks', [-5.3, 1.25, 1.6], [1.5, 2.5, 1.5]],
   ['invention', [-7.35, 1.5, -2.35], [2.4, 3, 1.6]],
   ['impact', [-3.2, 0.8, -3.85], [2.1, 1.7, 1]],
   ['code', [0, 1.2, -1.5], [3.9, 2.4, 2.9]],
   ['honors', [3.15, 0.95, -4], [1.7, 1.9, 1.1]],
   ['build', [6.15, 2.4, -2.35], [3.7, 4.8, 3.6]],
-  ['build', [5.2, 0.35, 2.8], [2.9, 0.7, 2.1]],
-  ['research', [1.5, 0.25, 2.45], [2.5, 0.5, 3.2]],
-  ['lab', [PRISM.x, 0.6, PRISM.z], [1.45, 1.35, 1.45]],
+  ['signals', [4.9, 0.35, 2.25], [3.2, 0.7, 2.5]],
+  ['research', [1.6, 0.25, 2.4], [2.5, 0.5, 3.1]],
+  ['lab', [-1.75, 0.2, 2.45], [3.5, 0.4, 2.3]],
   ['lamp', [-3.4, 4.1, -3], [1.5, 1.3, 1.5]],
   ['lamp', [-5.2, 1, -3.8], [1.4, 2, 1.4]],
 ];
@@ -117,7 +110,7 @@ function Desk({
             hue={s.color}
             wall={WALL}
             follow={follow}
-            away={active === 'talks'}
+            away={active === 'talks' || active === 'invention'}
           />
         );
       })}
@@ -145,213 +138,6 @@ function Desk({
       )}
     </>
   );
-}
-
-/** The torch's beam, the prism, and the rainbow whose bands are the stations' colours. */
-function PrismLight({ active, hovered }) {
-  const { fan, beam, glass, tri, edges } = useMemo(() => {
-    const tri = new THREE.CylinderGeometry(0.72, 0.72, 1.05, 3).toNonIndexed();
-    tri.computeVertexNormals(); // flat faces
-    tri.rotateY(Math.PI); // a flat side to the visitor
-    return {
-      fan: fanMaterial(STATIONS.map((s) => s.color)),
-      beam: beamMaterial(),
-      glass: glassMaterial(),
-      tri,
-      edges: new THREE.EdgesGeometry(tri, 20),
-    };
-  }, []);
-  const band = useRef(0);
-  const group = useRef();
-
-  useFrame(({ clock }, dt) => {
-    const id = hovered && hovered !== 'lamp' ? hovered : active;
-    const i = STATIONS.findIndex((s) => s.id === id);
-    if (i >= 0) fan.uniforms.uBand.value = i;
-    band.current = damp(band.current, i >= 0 ? 1 : 0, 6, dt);
-    fan.uniforms.uFocus.value = band.current;
-    fan.uniforms.uTime.value = clock.elapsedTime;
-    fan.uniforms.uDay.value = daylight.value;
-    beam.uniforms.uDay.value = daylight.value;
-    glass.uniforms.uDay.value = daylight.value;
-    glass.uniforms.uTime.value = still() ? 0 : clock.elapsedTime;
-    if (group.current && active === 'lab' && !still())
-      group.current.rotation.y = damp(
-        group.current.rotation.y,
-        Math.sin(clock.elapsedTime * 0.5) * 0.22,
-        3,
-        dt
-      );
-  });
-
-  const length = PRISM.distanceTo(TORCH);
-  const mid = PRISM.clone().add(TORCH).multiplyScalar(0.5);
-  const turn = -Math.atan2(PRISM.z - TORCH.z, PRISM.x - TORCH.x);
-  return (
-    <>
-      <mesh
-        position={[mid.x, 0.086, mid.z]}
-        rotation={[-Math.PI / 2, 0, turn]}
-        material={beam}
-      >
-        <planeGeometry args={[length, 0.3]} />
-      </mesh>
-      <mesh
-        position={[PRISM.x + 5, 0.084, PRISM.z]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={fan}
-      >
-        <planeGeometry args={[10, 7]} />
-      </mesh>
-      <group ref={group} position={[PRISM.x, 0.6, PRISM.z]}>
-        <mesh geometry={tri} material={glass} renderOrder={2} />
-        <lineSegments geometry={edges} renderOrder={4}>
-          <lineBasicMaterial
-            color="#e8efff"
-            transparent
-            opacity={0.8}
-            toneMapped={false}
-          />
-        </lineSegments>
-      </group>
-    </>
-  );
-}
-
-// Where each object stands on the desk
-const baseOf = (id) => {
-  const box = id !== 'lab' && BOXES.find((b) => b[0] === id);
-  return box ? new THREE.Vector3(box[1][0], 0.09, box[1][2]) : PRISM;
-};
-
-/** A line of light along the desk: from the prism to what you point at, and from one station to the next. */
-function Trail({ active, hovered }) {
-  const N = 48;
-  const mesh = useRef();
-  const run = useRef({ t: 1, fade: 0, from: null, to: null, last: null });
-  const material = useMemo(trailMaterial, []);
-  const geometry = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      'position',
-      new THREE.BufferAttribute(new Float32Array((N + 1) * 6), 3)
-    );
-    const uv = [];
-    const index = [];
-    for (let i = 0; i <= N; i++) {
-      uv.push(i / N, 0, i / N, 1);
-      if (i < N)
-        index.push(
-          i * 2,
-          i * 2 + 1,
-          i * 2 + 2,
-          i * 2 + 1,
-          i * 2 + 3,
-          i * 2 + 2
-        );
-    }
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    g.setIndex(index);
-    return g;
-  }, []);
-
-  const lay = (from, to, a, b) => {
-    const p = geometry.attributes.position;
-    const bend = new THREE.Vector3(
-      (from.x + to.x) / 2,
-      0,
-      Math.max(from.z, to.z) + 0.6
-    );
-    const at = new THREE.Vector3();
-    const side = new THREE.Vector3();
-    const curve = new THREE.QuadraticBezierCurve3(from, bend, to);
-    for (let i = 0; i <= N; i++) {
-      curve.getPoint(i / N, at);
-      curve.getTangent(i / N, side);
-      side.set(-side.z, 0, side.x).normalize().multiplyScalar(0.16);
-      p.setXYZ(i * 2, at.x + side.x, 0.092, at.z + side.z);
-      p.setXYZ(i * 2 + 1, at.x - side.x, 0.092, at.z - side.z);
-    }
-    p.needsUpdate = true;
-    material.uniforms.uFrom.value.set(a);
-    material.uniforms.uTo.value.set(b);
-  };
-
-  useFrame((_, dt) => {
-    const r = run.current;
-    const target = active || (hovered !== 'lamp' && hovered) || null;
-    if (target !== r.to) {
-      const from = active && r.last ? r.last : 'prism';
-      if (target && from !== target && target !== 'lab') {
-        const s = stationOf(target);
-        lay(
-          baseOf(from),
-          baseOf(target),
-          from === 'prism' ? '#ffffff' : stationOf(from).color,
-          s.color
-        );
-        r.t = 0;
-        r.fade = 1;
-      }
-      r.to = target;
-    }
-    r.last = active;
-    r.t = Math.min(1.35, r.t + dt * (active ? 0.9 : 2.2));
-    // It stays while you point at something, and fades once you have arrived
-    if (!target || (active && r.t >= 1.3)) r.fade = damp(r.fade, 0, 4, dt);
-    material.uniforms.uHead.value = still() ? 1.35 : r.t;
-    material.uniforms.uFade.value = r.fade * (1 - daylight.value * 0.35);
-    mesh.current.visible = r.fade > 0.01;
-  });
-  return (
-    <mesh
-      ref={mesh}
-      geometry={geometry}
-      material={material}
-      frustumCulled={false}
-    />
-  );
-}
-
-/** A pool of the station's colour under what you point at, with rings spreading from where you are. */
-function Pads({ active, hovered }) {
-  const pads = useMemo(
-    () =>
-      STATIONS.map((s) => ({
-        s,
-        m: padMaterial(s.color),
-        at: baseOf(s.id),
-        size:
-          { printer: 7, laptop: 7, car: 6, notebook: 5.4, prism: 3 }[
-            s.object
-          ] || 4.2,
-      })),
-    []
-  );
-  useFrame(({ clock }, dt) => {
-    pads.forEach(({ s, m }) => {
-      const on = active === s.id ? 1 : hovered === s.id ? 0.85 : 0;
-      m.uniforms.uOn.value = damp(m.uniforms.uOn.value, on, 6, dt);
-      m.uniforms.uRings.value = damp(
-        m.uniforms.uRings.value,
-        active === s.id && !still() ? 1 : 0,
-        4,
-        dt
-      );
-      m.uniforms.uTime.value = clock.elapsedTime;
-      m.uniforms.uDay.value = daylight.value;
-    });
-  });
-  return pads.map(({ s, m, at, size }) => (
-    <mesh
-      key={s.id}
-      position={[at.x, 0.089, at.z]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      material={m}
-    >
-      <planeGeometry args={[size, size]} />
-    </mesh>
-  ));
 }
 
 /**
@@ -532,14 +318,15 @@ function Rig({ active, inset, labels, follow, onStep }) {
 // Where each name floats, just over its object
 const LABEL_AT = {
   work: [-5.4, 1.95, 5],
-  talks: [-5.4, 2.6, 1.85],
+  talks: [-5.3, 2.6, 1.6],
   invention: [-7.35, 3.25, -2.35],
   impact: [-3.2, 1.8, -3.85],
   code: [0, 2.85, -2.9],
   honors: [3.15, 2.15, -4.0],
   build: [6.3, 5.55, -2.6],
-  research: [1.45, 0.5, 2.45],
-  lab: [-2.31, 1.5, 0.98],
+  signals: [4.9, 0.8, 1.7],
+  research: [1.45, 0.45, 0.95],
+  lab: [-1.85, 0.3, 1.25],
 };
 
 function Ready({ onReady }) {
@@ -565,9 +352,6 @@ export default function World(props) {
       }}
     >
       <Desk {...props} follow={follow} />
-      <PrismLight active={active} hovered={hovered} />
-      <Pads active={active} hovered={hovered} />
-      <Trail active={active} hovered={hovered} />
       <Rig {...{ active, inset, labels, follow, onStep }} />
       <Ready onReady={onReady} />
     </Canvas>

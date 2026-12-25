@@ -20,13 +20,13 @@ size = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 64
 RIDES = ['semi', *(f'semiaxle{i}' for i in range(5)), 'shelter', 'shelteraxle0', 'shelteraxle1', 'cloud']
 # These move about on the site, so the desk must not carry their shadow
-MOVES = ['car', *(f'wheel{i}' for i in range(4)), 'aeroplane', 'furnace', *RIDES]
+MOVES = ['car', *(f'wheel{i}' for i in range(4)), 'aeroplane', 'furnace', 'pen', 'display', *RIDES]
 only = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 ATLAS = {
     'desk': ['desk'],
     'mat': ['mat'],
-    'left': ['car', *(f'wheel{i}' for i in range(4)), *RIDES, 'headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'torch', 'notebook'],
-    'right': ['laptop', 'lid', 'aeroplane', 'furnace', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'trophy', 'mug', 'plant'],
+    'left': ['car', *(f'wheel{i}' for i in range(4)), *RIDES, 'headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'notebook', 'tablet', 'pen'],
+    'right': ['laptop', 'lid', 'aeroplane', 'furnace', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'display', 'trophy', 'mug', 'plant'],
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)
 models.world()

@@ -1,8 +1,7 @@
-// The headphones come apart into their pieces, and go back together, at a tap.
+// The headphones come apart into their pieces, and go back together, at a tap. Apart, the speakers still beat.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { clamp, smooth, still, usePress } from './shared';
-import { ringMaterial } from '../light';
 
 const AT = [-7.35, 0, -2.35];
 const TURN = (24 * Math.PI) / 180;
@@ -16,21 +15,30 @@ const PARTS = {
   driverR: [0.82, 0],
   shellR: [1.32, 0],
 };
+// How far the sound pushes each: the cone most, the cushion with it, the shell barely
+const PUSH = {
+  band: 0,
+  shellL: 0.02,
+  driverL: -0.13,
+  cushionL: -0.07,
+  cushionR: -0.07,
+  driverR: -0.13,
+  shellR: 0.02,
+};
 
-export function Headphones({ on, model, hue }) {
+export function Headphones({ on, model }) {
   const [apart, setApart] = useState(true);
   const t = useRef(0);
   const parts = useMemo(() => {
     const stand = model.pivot('headphones', { at: AT, turn: TURN });
     return Object.entries(PARTS).map(([n, [x, y]], i) => ({
+      n,
       g: model.pivot(n, { parent: stand, turn: TURN }),
       x,
       y,
       i,
     }));
   }, [model]);
-  const rings = useMemo(() => [ringMaterial(hue), ringMaterial(hue)], [hue]);
-  const waves = useRef();
   useEffect(() => {
     if (on) setApart(true);
   }, [on]);
@@ -44,40 +52,26 @@ export function Headphones({ on, model, hue }) {
         : 0
       : clamp(t.current + (go ? dt / 1.5 : -dt / 0.8), 0, 1);
     const time = clock.elapsedTime;
-    parts.forEach(({ g, x, y, i }) => {
+    // Two beats and a rest, as a speaker moves
+    const bar = (time * 0.9) % 1;
+    const hit = (at) => Math.exp(-((bar - at) ** 2) * 420);
+    const beat = still() ? 0 : hit(0.15) + 0.6 * hit(0.42);
+    parts.forEach(({ n, g, x, y, i }) => {
       const k = smooth(clamp(t.current * 1.5 - Math.abs(3 - i) * 0.12, 0, 1));
       const { position } = g.userData.rest;
       const float = still() ? 0 : Math.sin(time * 1.3 + i * 0.9) * 0.035 * k;
       g.position.set(
-        position.x + x * k,
+        position.x + x * k + Math.sign(x) * PUSH[n] * beat * k,
         position.y + y * k + float,
         position.z
       );
       g.rotation.x = still() ? 0 : Math.sin(time * 0.6 + i) * 0.12 * k;
     });
-    rings.forEach((m) => {
-      m.uniforms.uTime.value = still() ? 0.6 : time;
-      m.uniforms.uOn.value = smooth(clamp(t.current * 1.6 - 0.6, 0, 1));
-    });
-    waves.current.visible = t.current > 0.3;
   });
 
   return (
     <>
       <group position={AT} rotation={[0, TURN, 0]}>
-        <group ref={waves}>
-          {[-1, 1].map((s, i) => (
-            <mesh
-              key={s}
-              position={[s * 1.18, 1.4, 0]}
-              rotation={[0, s * 1.05, 0]}
-              material={rings[i]}
-              renderOrder={3}
-            >
-              <planeGeometry args={[2.1, 2.1]} />
-            </mesh>
-          ))}
-        </group>
         {on ? (
           <mesh position={[0, 1.9, 0]} visible={false} {...press}>
             <boxGeometry args={[5, 3.6, 1.6]} />

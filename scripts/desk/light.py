@@ -30,7 +30,6 @@ def light(look):
     w.use_nodes = True
     bg = w.node_tree.nodes['Background']
     bulb = bpy.data.materials.get('bulb')
-    beam = bpy.data.materials.get('beam')
     strip = bpy.data.materials.get('strip')
     if strip:
         strip.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2.5 if look == 'night' else 0.4
@@ -48,6 +47,5 @@ def light(look):
         add('AREA', (-13, 7, 12), (0, 0, 0), 4600, (1, 0.93, 0.83), 6, size_y=9)
         add('AREA', (10, -10, 12), (0, 0, 0), 700, (0.85, 0.92, 1), 9)
         strength = 0.6
-    for m in (bulb, beam):
-        if m:
-            m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = strength
+    if bulb:
+        bulb.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = strength

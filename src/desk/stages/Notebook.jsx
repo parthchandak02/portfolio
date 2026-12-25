@@ -8,7 +8,7 @@ import { still } from './shared';
 
 const W = 1.84;
 const H = 2.4;
-const TURN = (9 * Math.PI) / 180;
+const TURN = (6 * Math.PI) / 180;
 const ROWS = 24;
 
 export function Notebook({ on, items, index, model }) {
@@ -116,7 +116,7 @@ export function Notebook({ on, items, index, model }) {
 
   // Where the page's top edge sits on the pad (scripts/desk/models.py)
   return (
-    <group position={[1.45, 0.07 + 0.262, 2.45]} rotation={[0, TURN, 0]}>
+    <group position={[1.45, 0.07 + 0.262, 2.4]} rotation={[0, TURN, 0]}>
       <group position={[0, 0, 0.1 - H / 2]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh
           ref={flap}

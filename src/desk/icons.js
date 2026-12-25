@@ -20,6 +20,7 @@ import { __iconNode as key } from 'lucide-react/dist/esm/icons/key-round.js';
 import { __iconNode as sticky } from 'lucide-react/dist/esm/icons/sticky-note.js';
 import { __iconNode as line } from 'lucide-react/dist/esm/icons/trending-up.js';
 import { __iconNode as map } from 'lucide-react/dist/esm/icons/map.js';
+import { __iconNode as sun } from 'lucide-react/dist/esm/icons/sun.js';
 import { __iconNode as video } from 'lucide-react/dist/esm/icons/video.js';
 
 const ICONS = {
@@ -42,6 +43,7 @@ const ICONS = {
   'readme-forge': hammer,
   'rotate-key': key,
   'Sticky Dashboard': sticky,
+  sol: sun,
   'Stock Council': line,
   Tandem: map,
   'Video Reader': video,

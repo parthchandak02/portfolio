@@ -12,7 +12,14 @@ import {
   stationOf,
   towards,
 } from '../src/desk/stations.js';
-import { CAPTIONS, PRINTS, RIDES } from '../src/desk/captions.js';
+import {
+  CAPTIONS,
+  FOCUS,
+  PRINTS,
+  RIDES,
+  SIGNALS,
+} from '../src/desk/captions.js';
+import { labProjects } from '../src/data/lab.js';
 import { categoryOrder } from '../src/data/sections.js';
 
 const titles = (section) => {
@@ -26,8 +33,14 @@ const titles = (section) => {
 };
 
 test('every section of the site is at exactly one station', () => {
-  const shown = STATIONS.flatMap((s) => s.sections);
+  // The microcontroller shares two sections with the laptop and the tablet, card by card
+  const shown = STATIONS.filter((s) => s.id !== 'signals').flatMap(
+    (s) => s.sections
+  );
   assert.deepEqual([...shown].sort(), [...categoryOrder].sort());
+  const known = [...titles('tools'), ...labProjects.map((p) => p.title)];
+  for (const title of [...SIGNALS, ...Object.keys(FOCUS)])
+    assert.ok(known.includes(title), title);
 });
 
 test('going forward visits every station once and comes back', () => {
@@ -99,9 +112,10 @@ test('every caption, print and key icon belongs to a card that exists', () => {
   ].map((m) => m[1] || m[2]);
   assert.ok(named.length > 0);
   const tools = titles('tools');
-  for (const n of named) assert.ok(tools.includes(n), n);
+  const known = [...tools, ...labProjects.map((p) => p.title)];
+  for (const n of named) assert.ok(known.includes(n), n);
   // The laptop's keys lie in a 6 x 4 grid
-  assert.ok(tools.length <= 24);
+  assert.ok(tools.filter((t) => !SIGNALS.includes(t)).length <= 24);
 });
 
 test('every employer and school has its own ride on the road', () => {
@@ -125,13 +139,15 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
         assert.ok(fs.existsSync(new URL(`${look}-${atlas}${size}.webp`, dir)));
   const glb = fs.readFileSync(new URL('desk.glb', dir));
   assert.equal(glb.subarray(0, 4).toString(), 'glTF');
-  // Every object a station points at is in the model (the prism is drawn in code), and so is every moving part
+  // Every object a station points at is in the model, and so is every moving part
   const json = JSON.parse(
     glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()
   );
   const names = json.nodes.map((n) => n.name);
   const parts = [
     'semiaxle4',
+    'display',
+    'pen',
     'shelteraxle1',
     'lid',
     'wheel0',
@@ -142,7 +158,7 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     'head',
   ];
   for (const n of [
-    ...STATIONS.map((s) => s.object).filter((o) => o !== 'prism'),
+    ...STATIONS.map((s) => s.object),
     ...parts,
     ...Object.values(PRINTS),
     ...Object.values(RIDES).map((r) => r.model),

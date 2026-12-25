@@ -2,12 +2,18 @@
 // key caps, photo prints, notebook pages, passes, medals, road signs, slides and the printer's display.
 // Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
+import { FOCUS } from './captions';
 import { iconOf } from './icons';
 import { yearsOf } from './items';
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
 const INK = '#14161f';
 const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark plate
+
+// Keys and tiles share a few paper tones, neighbours never the same
+const TONES = ['#e9d9b8', '#b9cfc0', '#e8b99a', '#b7c6d8', '#d9d5cb'];
+export const keyColor = (i) =>
+  TONES[(i * 2 + Math.floor(i / 6)) % TONES.length];
 
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -119,39 +125,84 @@ const painted = (w, h, src, paint, options) => {
   return t;
 };
 
-/** A tall wall of project pictures that the laptop scrolls through, looping. */
-export function projectWall(cards) {
+/** A tall wall of the tools, which the laptop scrolls through, looping: a picture each, or an icon and a name. */
+export function projectWall(items) {
   const W = 1024;
   const cols = 3;
   const gap = 20;
   const tw = (W - gap * (cols + 1)) / cols;
   const th = tw * 0.62;
-  const rows = 6;
+  const rows = Math.ceil(items.length / cols);
   const c = canvas(W, Math.round(rows * (th + gap)));
   const g = c.getContext('2d');
-  g.fillStyle = '#0b0c12';
-  g.fillRect(0, 0, c.width, c.height);
   const t = texture(c, { model: true });
   t.wrapT = THREE.RepeatWrapping;
-  const shown = cards.filter((d) => d.projectImage).slice(0, rows * cols);
-  for (let i = 0; i < rows * cols; i++) {
-    const d = shown[i % shown.length];
-    const x = gap + (i % cols) * (tw + gap);
-    const y = gap / 2 + Math.floor(i / cols) * (th + gap);
-    round(g, x, y, tw, th, 12, '#171923');
-    picture(d.projectImage).then((img) => {
-      if (!img) return;
+  const draw = (pictures = []) => {
+    g.fillStyle = '#0b0c12';
+    g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < rows * cols; i++) {
+      const n = i % items.length;
+      const { card } = items[n];
+      const x = gap + (i % cols) * (tw + gap);
+      const y = gap / 2 + Math.floor(i / cols) * (th + gap);
+      const [img, mark] = pictures[n] || [];
+      round(g, x, y, tw, th, 12, img ? '#171923' : keyColor(n));
       g.save();
       g.beginPath();
       g.roundRect(x, y, tw, th, 12);
       g.clip();
-      cover(g, img, x, y, tw, th);
+      if (img) cover(g, img, x, y, tw, th);
+      else {
+        if (mark) g.drawImage(mark, x + 22, y + 22, 62, 62);
+        g.fillStyle = INK;
+        fitted(g, card.title, x + 22, y + 100, tw - 44, th - 112, 34);
+      }
       g.restore();
-      t.needsUpdate = true;
-    });
-  }
+    }
+    t.needsUpdate = true;
+  };
+  draw();
+  Promise.all([
+    document.fonts?.ready,
+    ...items.map(({ card }) =>
+      Promise.all([
+        picture(card.projectImage),
+        picture(iconOf(card.title, INK)),
+      ])
+    ),
+  ]).then(([, ...pictures]) => draw(pictures));
   return t;
 }
+
+/** One project filling a screen: its picture, or its icon and name in ink on e-paper where it has none. */
+export const screenPicture = ({ card }) => {
+  const W = 1040;
+  const H = 660;
+  const focus = card.title in FOCUS ? FOCUS[card.title] : 0.5;
+  const src = focus === null ? null : card.projectImage;
+  return painted(
+    W,
+    H,
+    src || iconOf(card.title, INK, 512),
+    (g, img) => {
+      if (src) {
+        g.fillStyle = PLATE;
+        g.fillRect(0, 0, W, H);
+        if (!img) return;
+        const k = Math.max(W / img.width, H / img.height);
+        const [w, h] = [img.width * k, img.height * k];
+        g.drawImage(img, (W - w) / 2, (H - h) * focus, w, h);
+        return;
+      }
+      g.fillStyle = '#dcdbd3';
+      g.fillRect(0, 0, W, H);
+      if (img) g.drawImage(img, 80, 90, 230, 230);
+      g.fillStyle = INK;
+      fitted(g, card.title, 80, 370, W - 160, 220, 110);
+    },
+    { model: true }
+  );
+};
 
 /** The laptop's screen with one tool open: its picture, or its key's icon grown large where it has none. */
 export function toolScreen() {

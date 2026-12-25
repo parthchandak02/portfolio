@@ -1,7 +1,8 @@
 // The desk's stations, in order around the desk: Next always moves to a neighbour, and the last leads back to
-// the first. Their colours run through the spectrum in the same order, so the prism's rainbow is the menu.
-//   object    the node in public/desk/desk.glb (the prism is drawn in code)
-//   sections  the card folders it shows (src/content/cards/<section>/, or the Lab)
+// the first. Each takes its colour from its object, and only the open one shows it.
+//   object    the node in public/desk/desk.glb
+//   sections  the card folders it shows (src/content/cards/<section>/, or the Lab). The microcontroller takes its
+//             share of the tools and the Lab from SIGNALS in captions.js
 //   tip       what to try on the object, said once under the reader
 //   view      where the camera looks from, in degrees (turn: 0 is from the front, positive from the right;
 //             rise: 90 is from straight above), and the box, [centre, size] in scene units, that has to stay
@@ -13,7 +14,7 @@ export const STATIONS = [
     object: 'car',
     thing: 'Robotaxi',
     line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
-    color: '#ff5a52',
+    color: '#62d2b8',
     sections: ['experience', 'education'],
     tip: 'Drag to drive: each job has its own ride',
     view: {
@@ -31,14 +32,14 @@ export const STATIONS = [
     object: 'microphone',
     thing: 'Microphone',
     line: 'A keynote, hackathon judging, peer review and press.',
-    color: '#ff8a3c',
+    color: '#7cc98b',
     sections: ['speaking', 'judging', 'media'],
     tip: 'Drag to turn the ring of passes',
     view: {
       turn: 8,
       rise: 16,
       box: [
-        [-5.2, 1.3, 2.8],
+        [-5.1, 1.3, 2.55],
         [3.3, 2.7, 1.8],
       ],
     },
@@ -49,12 +50,12 @@ export const STATIONS = [
     object: 'headphones',
     thing: 'Headphones',
     line: 'Named inventor on a published patent application for autonomous vehicle cabins.',
-    color: '#ffc02e',
+    color: '#a98cf0',
     sections: ['patent'],
-    tip: 'Tap the headphones to take them apart',
+    tip: 'Tap the headphones to put them together',
     view: {
-      turn: 24,
-      rise: 14,
+      turn: -7,
+      rise: 15,
       box: [
         [-7.35, 1.95, -2.35],
         [5, 3.9, 1.6],
@@ -67,7 +68,7 @@ export const STATIONS = [
     object: 'photo',
     thing: 'Photo frame',
     line: 'Schools, sheds and fences built with other people.',
-    color: '#d9e04a',
+    color: '#e8c08e',
     sections: ['impact'],
     tip: 'Pick a print and the frame turns to it',
     view: {
@@ -85,7 +86,7 @@ export const STATIONS = [
     object: 'laptop',
     thing: 'Laptop',
     line: 'Working tools I built and use.',
-    color: '#5fd66a',
+    color: '#a9bdd6',
     sections: ['tools'],
     tip: 'Press a key to open its project',
     view: {
@@ -103,7 +104,7 @@ export const STATIONS = [
     object: 'trophy',
     thing: 'Trophy',
     line: 'Awards, scholarships and memberships.',
-    color: '#35d3b4',
+    color: '#e3b04b',
     sections: ['awards', 'memberships'],
     tip: 'Tap a medal to bring it forward',
     view: {
@@ -121,7 +122,7 @@ export const STATIONS = [
     object: 'printer',
     thing: '3D printer',
     line: 'Robots, rigs and research builds, each printed while you watch.',
-    color: '#3fb4ff',
+    color: '#ff8f4a',
     sections: ['projects'],
     tip: 'Pick a project and it prints',
     view: {
@@ -134,12 +135,30 @@ export const STATIONS = [
     },
   },
   {
+    id: 'signals',
+    name: 'Signals',
+    object: 'electronics',
+    thing: 'Microcontroller',
+    line: 'Screens for the desk, and pictures drawn from live wind, waves, air and earthquakes.',
+    color: '#5cc9a0',
+    sections: ['tools', 'lab'],
+    tip: 'Tap the display for the next one',
+    view: {
+      turn: -5,
+      rise: 27,
+      box: [
+        [4.95, 1.25, 2.1],
+        [3.4, 2.5, 2.6],
+      ],
+    },
+  },
+  {
     id: 'research',
     name: 'Research',
     object: 'notebook',
     thing: 'Notebook',
     line: 'Papers on robots, haptics, prototyping and care.',
-    color: '#6d86ff',
+    color: '#7fa4f5',
     sections: ['research'],
     tip: 'Drag the page to turn it',
     view: {
@@ -154,18 +173,18 @@ export const STATIONS = [
   {
     id: 'lab',
     name: 'Lab',
-    object: 'prism',
-    thing: 'Prism',
+    object: 'tablet',
+    thing: 'Drawing tablet',
     line: 'Explorations of art, data and motion.',
-    color: '#b57bff',
+    color: '#f08a72',
     sections: ['lab'],
-    tip: 'Drag to pull the next one out of the prism',
+    tip: 'Drag and the pen paints the next one',
     view: {
-      turn: 6,
-      rise: 22,
+      turn: 2,
+      rise: 32,
       box: [
-        [-0.35, 1.2, 1.1],
-        [5.2, 2.5, 1.4],
+        [-1.75, 0.95, 2.95],
+        [3.4, 1.9, 2.5],
       ],
     },
   },

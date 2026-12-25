@@ -132,8 +132,10 @@ body {
   background: var(--desk-lift);
 }
 
-.desk .desk-round:hover {
-  background: var(--desk-line);
+@media (hover: hover) {
+  .desk .desk-round:hover {
+    background: var(--desk-line);
+  }
 }
 
 .is-reading .desk-name p {
@@ -190,9 +192,9 @@ body {
   transform: translateX(-50%) translateY(-4px);
 }
 
-/* The spectrum: every section, always in reach */
+/* The menu: every section, always in reach */
 
-.desk-spectrum {
+.desk-menu {
   position: fixed;
   left: 50%;
   bottom: max(22px, env(safe-area-inset-bottom));
@@ -209,39 +211,34 @@ body {
   transition: left 0.6s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-.desk .desk-spectrum button {
+.desk .desk-menu button {
   position: relative;
   min-width: 78px;
-  min-height: 48px;
-  padding: 6px 10px 12px;
+  min-height: 46px;
+  padding: 6px 12px 7px;
+  white-space: nowrap;
   font-size: 15px;
   font-weight: 500;
 }
 
-.desk-spectrum button::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 5px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--hue);
-  opacity: 0.75;
-  transition:
-    height 0.2s,
-    opacity 0.2s;
+.desk-menu svg {
+  display: none;
 }
 
-.desk-spectrum button:hover::before,
-.desk-spectrum .is-on::before,
-.desk-spectrum [aria-current]::before {
-  height: 8px;
-  opacity: 1;
+@media (hover: hover) {
+  .desk-menu button:hover {
+    background: var(--desk-lift);
+    border-radius: 19px;
+  }
+}
+
+.desk-menu .is-on {
+  background: var(--desk-lift);
+  border-radius: 19px;
 }
 
 /* The drop that runs along the menu to the open station */
-.desk-spectrum b {
+.desk-menu b {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -249,16 +246,12 @@ body {
   background: var(--hue);
 }
 
-.desk .desk-spectrum button {
+.desk .desk-menu button {
   z-index: 0;
 }
 
-.desk .desk-spectrum [aria-current] {
+.desk .desk-menu [aria-current] {
   color: #0b0c14;
-}
-
-.desk-spectrum [aria-current]::before {
-  visibility: hidden;
 }
 
 /* The reader: a station's words, first its layout and then its glass */
@@ -419,7 +412,6 @@ body {
   color: var(--desk-dim);
 }
 
-.desk .reader__list button:hover,
 .desk .reader__list [aria-current] {
   background: var(--desk-lift);
 }
@@ -445,8 +437,10 @@ body {
   border-radius: 14px;
 }
 
-.desk .reader__step:hover {
-  background: var(--desk-lift);
+@media (hover: hover) {
+  .desk .reader__step:hover {
+    background: var(--desk-lift);
+  }
 }
 
 .desk .reader__step:disabled {
@@ -503,9 +497,11 @@ body {
   transition: background 0.2s;
 }
 
-.desk .reader nav button:hover {
-  background: var(--to);
-  color: #0b0c14;
+@media (hover: hover) {
+  .desk .reader nav button:hover {
+    background: var(--to);
+    color: #0b0c14;
+  }
 }
 
 /* What to try, said once */
@@ -644,7 +640,7 @@ body {
 /* ---------- Sizes */
 
 @media (min-width: 820px) {
-  .is-reading .desk-spectrum {
+  .is-reading .desk-menu {
     left: calc((100vw - var(--right)) / 2);
   }
 
@@ -653,16 +649,26 @@ body {
   }
 }
 
-/* With the reader open there is less room: the names give way to their colours */
-@media (min-width: 820px) and (max-width: 1340px) {
-  .desk .desk-spectrum button {
+/* With the reader open there is less room: the names give way to icons */
+@media (min-width: 820px) and (max-width: 1420px) {
+  .desk .desk-menu button {
     min-width: 0;
     padding-inline: 9px;
   }
 
-  .is-reading:not(.is-flat) .desk-spectrum button:not([aria-current]) {
-    width: 34px;
-    font-size: 0;
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) {
+    width: 42px;
+  }
+
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) svg {
+    display: block;
+    margin: auto;
+  }
+
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) span {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -694,7 +700,7 @@ body {
     font-size: 13px;
   }
 
-  .desk-spectrum {
+  .desk-menu {
     left: 0;
     right: 0;
     bottom: 0;
@@ -706,7 +712,7 @@ body {
     scrollbar-width: none;
   }
 
-  .is-reading .desk-spectrum {
+  .is-reading .desk-menu {
     display: none;
   }
 
@@ -812,7 +818,7 @@ body {
     transform: none;
   }
 
-  .desk.is-reading .desk-spectrum,
+  .desk.is-reading .desk-menu,
   .desk.is-reading .desk-tools,
   .desk.is-reading .desk-name {
     display: none;
@@ -832,7 +838,7 @@ body {
 }
 
 /* No WebGL: the sections stand as a plain menu in the middle of the page */
-.is-flat .desk-spectrum {
+.is-flat .desk-menu {
   bottom: auto;
   top: 40%;
   flex-wrap: wrap;

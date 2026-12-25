@@ -405,35 +405,76 @@ def leaf(m, at, turn, length, lean, width=0.24):
 
 
 def electronics(at, turn):
-    p = [slab('white', 2.5, 0.95, 0.15, 0.05, (0, 0, 0), 0.02)]
-    for i in range(30):
+    """A microcontroller, a breadboard with a distance sensor and lamps, and a small display that the site lifts
+    off the desk. The wires to the display, and the light of the lamps, are drawn by the site (stages/Signals.jsx)."""
+    up = (math.radians(90), 0, 0)
+    p = []
+    # Breadboard along the back
+    bx, by = 0.1, 0.62
+    p.append(slab('white', 2.9, 0.98, 0.15, 0.05, (bx, by, 0), 0.02))
+    for i in range(35):
         for y in (-0.33, -0.25, -0.17, -0.09, 0.09, 0.17, 0.25, 0.33):
-            p.append(box('graphite', (0.032, 0.032, 0.004), (-1.16 + i * 0.08, y, 0.149), 0))
-    p.append(box('red', (2.3, 0.014, 0.004), (0, 0.41, 0.149), 0))
-    p.append(box('blue', (2.3, 0.014, 0.004), (0, -0.41, 0.149), 0))
-    # Microcontroller across the gap
-    p.append(slab('pcb', 1.0, 0.46, 0.05, 0.03, (-0.55, 0, 0.21), 0.008))
-    p.append(box('steel', (0.34, 0.3, 0.06), (-0.62, 0, 0.26), 0.01))
-    p.append(box('steel', (0.16, 0.17, 0.07), (-1.02, 0, 0.255), 0.02))
-    for i in range(11):
-        for y in (-0.2, 0.2):
-            p.append(box('brass', (0.03, 0.03, 0.1), (-0.99 + i * 0.088, y, 0.165), 0))
-    # LEDs, in the order of the spectrum
-    for i, c in enumerate(('red', 'yellow', 'leaf', 'blue', 'violet')):
-        x = 0.35 + i * 0.17
-        p.append(lathe(c, [(0, 0.15), (0.055, 0.15), (0.055, 0.3), (0.04, 0.345), (0, 0.36)], (x, 0.13, 0.03), n=16))
-    # A second board with a chip, and the wires between them
-    b = (0.55, -1.15, 0)
-    p.append(slab('pcb', 1.35, 0.85, 0.05, 0.05, (b[0], b[1], 0.07), 0.01))
-    p.append(box('black', (0.34, 0.34, 0.06), (b[0] - 0.1, b[1], 0.12), 0.01))
-    p.append(cyl('alu', 0.11, 0.24, (b[0] + 0.42, b[1] + 0.18, 0.12)))
-    p.append(cyl('alu', 0.08, 0.18, (b[0] + 0.45, b[1] - 0.16, 0.12)))
-    for x in (-0.6, 0.6):
-        for y in (-0.35, 0.35):
-            p.append(cyl('brass', 0.045, 0.13, (b[0] + x, b[1] + y, 0)))
-    for i, (c, x0, x1, h) in enumerate((('red', 0.3, 0.05, 0.62), ('yellow', 0.45, 0.3, 0.72), ('blue', 0.62, 0.62, 0.55), ('white', 0.8, 0.9, 0.66), ('leaf', -0.2, -0.05, 0.5))):
-        p.append(tube(c, [(x0, -0.25, 0.14), (x0, -0.42, h * 0.8), ((x0 + x1) / 2, -0.62, h), (x1, -0.78, h * 0.6), (x1, -0.83, 0.12)], 0.022, sides=2))
-    return [join('electronics', p, at, turn)]
+            p.append(box('graphite', (0.03, 0.03, 0.004), (bx - 1.36 + i * 0.08, by + y, 0.149), 0))
+    p.append(box('red', (2.7, 0.014, 0.004), (bx, by + 0.42, 0.149), 0))
+    p.append(box('graphite', (2.7, 0.014, 0.004), (bx, by - 0.42, 0.149), 0))
+    # Distance sensor: a board on edge with two round eyes
+    x = bx - 0.85
+    p.append(box('pcb', (0.92, 0.04, 0.42), (x, by + 0.1, 0.2), 0.01))
+    for e in (-0.24, 0.24):
+        p.append(cyl('steel', 0.17, 0.2, (x + e, by + 0.08, 0.41), up, 0.015))
+        p.append(cyl('black', 0.13, 0.012, (x + e, by - 0.118, 0.41), up, 0.003))
+    # Three lamps, a knob and two buttons
+    for i in range(3):
+        p.append(lathe('white', [(0, 0.15), (0.055, 0.15), (0.055, 0.3), (0.04, 0.345), (0, 0.36)], (bx + 0.1 + i * 0.22, by + 0.13, 0.03), n=16))
+    p.append(box('blue', (0.3, 0.3, 0.12), (bx + 0.95, by + 0.1, 0.15), 0.015))
+    p.append(cyl('white', 0.1, 0.1, (bx + 0.95, by + 0.1, 0.27), bevel=0.01))
+    p.append(box('graphite', (0.02, 0.09, 0.01), (bx + 0.95, by + 0.14, 0.365), 0))
+    for i in range(2):
+        p.append(box('steel', (0.15, 0.15, 0.06), (bx + 0.12 + i * 0.3, by - 0.24, 0.15), 0.01))
+        p.append(cyl('orange', 0.045, 0.05, (bx + 0.12 + i * 0.3, by - 0.24, 0.2), bevel=0.01, n=20))
+    # The microcontroller board, with its two rows of headers, chip and sockets
+    cx, cy = -0.78, -0.62
+    p.append(slab('pcb', 1.62, 1.12, 0.05, 0.06, (cx, cy, 0.08), 0.01))
+    for q, r in ((-0.68, -0.44), (-0.68, 0.44), (0.7, -0.44), (0.7, 0.44)):
+        p.append(cyl('brass', 0.05, 0.1, (cx + q, cy + r, 0)))
+    p.append(box('steel', (0.36, 0.34, 0.24), (cx - 0.72, cy + 0.2, 0.13), 0.015))
+    p.append(box('black', (0.34, 0.24, 0.2), (cx - 0.7, cy - 0.27, 0.13), 0.02))
+    p.append(box('black', (0.78, 0.2, 0.07), (cx + 0.2, cy - 0.16, 0.13), 0.01))
+    for i in range(14):
+        for y in (-0.105, 0.105):
+            p.append(box('steel', (0.02, 0.03, 0.05), (cx - 0.14 + i * 0.052, cy - 0.16 + y, 0.125), 0))
+    p.append(box('steel', (0.16, 0.08, 0.05), (cx - 0.15, cy + 0.08, 0.13), 0.02))
+    p.append(cyl('alu', 0.07, 0.15, (cx - 0.38, cy - 0.05, 0.13)))
+    p.append(cyl('red', 0.045, 0.05, (cx + 0.62, cy + 0.12, 0.13), bevel=0.01, n=20))
+    for y, n in ((0.48, 15), (-0.48, 12)):
+        p.append(box('black', (n * 0.08, 0.075, 0.17), (cx + 0.74 - n * 0.04, cy + y, 0.13), 0.004))
+        for i in range(n):
+            p.append(box('brass', (0.034, 0.034, 0.004), (cx + 0.7 - i * 0.08, cy + y, 0.299), 0))
+    # Wires from the board to the breadboard
+    for c, x0, x1, h in (('red', -0.95, -1.15, 0.62), ('graphite', -0.79, -0.95, 0.74), ('yellow', -0.55, -0.68, 0.6), ('white', -0.31, 0.2, 0.72), ('orange', -0.15, 0.42, 0.58)):
+        p.append(tube(c, [(x0, cy + 0.48, 0.28), (x0, cy + 0.5, h * 0.85), ((x0 + x1) / 2, cy + 0.68, h), (x1, by - 0.36, h * 0.7), (x1, by - 0.33, 0.15)], 0.022, sides=2))
+    o = join('electronics', p, at, turn)
+    # The display, face up, its pins towards the visitor
+    d = [slab('graphite', 1.36, 1.0, 0.06, 0.06, (0, 0, 0.02), 0.01), slab('black', 1.3, 0.8, 0.03, 0.03, (0, 0.05, 0.08), 0.006)]
+    for i in range(6):
+        d.append(box('brass', (0.05, 0.05, 0.05), (-0.25 + i * 0.1, -0.43, 0.07), 0.006))
+    t = join('display', d, (0.92, -0.62, 0))
+    return [o, child(t, o), child(plane('screen_display', 1.2, 0.72, (0, 0.05, 0.114)), t)]
+
+
+def tablet(at, turn):
+    """A drawing tablet and its pen. The site stands it up, and the pen paints each picture on."""
+    w, d = 3.0, 2.06
+    p = [slab('graphite', w, d, 0.09, 0.14, (0, 0, 0.01), 0.025), slab('black', w - 0.1, d - 0.1, 0.012, 0.1, (0, 0, 0.098), 0)]
+    for i in range(4):
+        p.append(slab('steel', 0.05, 0.16, 0.012, 0.02, (-w / 2 + 0.13, 0.36 - i * 0.24, 0.108), 0))
+    o = join('tablet', p, at, turn)
+    # The pen lies along y with its tip at its origin
+    r = math.radians(-90)
+    pen = join('pen', [lathe('white', [(0.026, 0.16), (0.062, 0.36), (0.066, 0.5), (0.062, 1.5), (0.05, 1.66), (0, 1.68)], (0, 0, 0), (r, 0, 0)),
+                       lathe('graphite', [(0, 0), (0.01, 0), (0.027, 0.16), (0, 0.16)], (0, 0, 0), (r, 0, 0)), box('orange', (0.05, 0.34, 0.03), (0, 0.66, 0.055), 0.01)],
+               (at[0] + 1.78, at[1] - 0.86, at[2] + 0.066), turn - 6)
+    return [o, child(plane('screen_tablet', w - 0.42, 1.68, (0.08, 0, 0.114)), o), pen]
 
 
 def robotaxi(at, turn):
@@ -699,16 +740,6 @@ def plant(at, turn):
     return [join('plant', p, at, turn)]
 
 
-def torch(at, turn):
-    """A pocket torch lying on the mat: it feeds the prism."""
-    r = math.radians(90)
-    p = [lathe('graphite', [(0, 0), (0.14, 0), (0.16, 0.03), (0.16, 0.95), (0.23, 1.12), (0.25, 1.18), (0.25, 1.42), (0.21, 1.42), (0.18, 1.36), (0, 1.36)], (0, 0, 0.25), (0, r, 0))]
-    for i in range(7):
-        p.append(torus('steel', 0.16, 0.012, (0.2 + i * 0.09, 0, 0.25), (0, r, 0), 32))
-    p.append(cyl(glow('beam', (1, 1, 1), 3), 0.18, 0.01, (1.365, 0, 0.25), (0, r, 0), 0.002))
-    return [join('torch', p, at, turn)]
-
-
 # Where everything stands. The site reads the same places from the exported file.
 MAT_TOP = 0.07
 
@@ -718,19 +749,19 @@ def world():
     out += laptop((0.0, 1.15, MAT_TOP), 0)
     pr = printer((6.15, 2.35, 0), -14)
     out += pr + centiseed(pr[0])
-    out += electronics((5.05, -2.35, MAT_TOP), -10)
+    out += electronics((4.85, -2.25, MAT_TOP), -7)
+    out += tablet((-1.85, -2.45, MAT_TOP), 5)
     out += robotaxi((-5.4, -5.0, 0), 0)
-    out += notebook((1.45, -2.45, MAT_TOP), 9)
+    out += notebook((1.45, -2.4, MAT_TOP), 6)
     out += headphones((-7.35, 2.35, 0), 24)
-    out += microphone((-5.4, -1.85, MAT_TOP), 24)
+    out += microphone((-5.3, -1.6, MAT_TOP), 24)
     out += trophy((3.15, 4.0, 0), -8)
     out += photo((-3.2, 3.85, 0), 8)
     out += lamp((-5.2, 3.8, 0), 0)
-    out += mug((-8.0, -0.9, 0), 215)
+    out += mug((-3.35, 0.1, MAT_TOP), 205)
     out += plant((8.3, 4.25, 0), 0)
     # Prints for the other projects: baked at the side, then stood on the printer's bed by the site
     out += aeroplane((8.0, -0.6, 0)) + furnace((8.0, -2.9, 0))
     # Rides for the other employers: baked along the road, then driven by the site
     out += semi((0.4, -5.0, 0)) + shelter((5.4, -5.0, 0)) + cloud((7.6, -5.0, 2.9))
-    out += torch((-5.75, 0.85, MAT_TOP), -28)
     return out

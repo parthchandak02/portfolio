@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
   iconCell,
+  keyColor,
   keySheet,
   letterCell,
   projectWall,
@@ -46,10 +47,6 @@ const HOME = [
     [1.33, 0.4],
   ].map(([x, w]) => ({ letter: '', x, z: 0.1, w })),
 ];
-
-// Neighbouring keys get colours far apart
-const colorOf = (i) =>
-  new THREE.Color().setHSL(((i * 0.618) % 1) * 0.98, 0.62, 0.7).getStyle();
 
 /** Lets each instance show its own cell of a picture sheet. */
 const sheetMaterial = (map, cols, rows) => {
@@ -126,7 +123,7 @@ export function Laptop({ on, items, index, onIndex, model, hue, wall }) {
         keySheet(
           items.map(({ card }, i) => ({
             title: card.title,
-            color: colorOf(i),
+            color: keyColor(i),
           })),
           COLS,
           ROWS,
@@ -157,7 +154,7 @@ export function Laptop({ on, items, index, onIndex, model, hue, wall }) {
   }, [items]);
 
   useEffect(() => {
-    if (on) screens.one.show(items[index], colorOf(index));
+    if (on) screens.one.show(items[index], keyColor(index));
   }, [on, index, items, screens]);
 
   useLayoutEffect(() => {
@@ -192,7 +189,7 @@ export function Laptop({ on, items, index, onIndex, model, hue, wall }) {
     model.live.screen_laptop.map = map;
     if (map === screens.wall) {
       if (!still()) map.offset.y = clock.elapsedTime * 0.012;
-      map.repeat.y = (1024 * 0.625) / (map.image.height || 1300);
+      map.repeat.y = (1024 * 0.625) / map.image.height;
     }
     under.current.material.opacity =
       (0.05 + 0.09 * o) * (1 - 0.7 * daylight.value);
