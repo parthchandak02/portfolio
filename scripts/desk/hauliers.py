@@ -137,7 +137,7 @@ def shelter(at):
         for x in (-1.02, 1.02):
             p.append(box('black', (0.36, 0.02, 0.1), (x, s * (y1 - 0.018), deck + 0.045), 0.004))
     # Floor, roof and the two end walls; the long sides are the parts that fold out
-    p += [box('sandline', (L - 0.3, W - 0.3, 0.1), (0, 0, deck + 0.05), 0.01), box('sand', (L - 0.2, W - 0.2, 0.06), (0, 0, top - 0.06), 0.012)]
+    p += [box('sandline', (L - 0.3, W - 0.3, 0.1), (0, 0, deck + 0.05), 0.01), box('sand', (L - 0.34, W - 0.02, 0.05), (0, 0, top - 0.035), 0.012)]
     p.append(box('soft', (L - 0.36, 0.04, H - 0.3), (0, 0, deck + 0.16), 0))
     for s in (-1, 1):
         p.append(box('sand', (0.08, W - 0.3, H - 0.12), (s * (x1 - 0.1), 0, deck + 0.06), 0.01))

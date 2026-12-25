@@ -54,8 +54,10 @@ const DOOR_OUT = 0.075;
 const DOOR_ALONG = 0.42;
 
 // The shelter's sides come this far out, under lids that hang down over them on the road (hauliers.py)
-const SIDE_OUT = 0.52;
-const LID_LONG = 1.76;
+const SIDE_OUT = 0.58;
+const LID_LONG = 1.88;
+// The feet of a lid's struts reach this far behind its hinge
+const STRUT = 0.036;
 
 // One ride fades into the next in fine grain, over this much of the road
 const FADE = 1.1;
@@ -218,7 +220,11 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
         const lids = (look.lids || []).map((d, i) =>
           model.pivot(d, {
             parent: body,
-            at: (box) => [0, box.max.y - 0.02, i ? box.max.z : box.min.z],
+            at: (box) => [
+              0,
+              box.max.y - 0.026,
+              i ? box.max.z - STRUT : box.min.z + STRUT,
+            ],
           })
         );
         body.visible = name === 'car';
