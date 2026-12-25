@@ -239,12 +239,17 @@ def child(o, parent):
     return o
 
 
+# How far the laptop's lid stands up from flat, in degrees
+LID = 72
+
+
 # ---------------------------------------------------------------- the desk
 
 def desk():
-    p = [slab('oak', 19, 10.6, 0.42, 0.55, (0, 0, -0.42), 0.07)]
+    # Deeper towards the visitor than the mat: the robotaxi's road runs along the front
+    p = [slab('oak', 19, 12, 0.42, 0.55, (0, -0.7, -0.42), 0.07)]
     for x in (-8.2, 8.2):
-        for y in (-4.2, 4.2):
+        for y in (-5.6, 4.2):
             p.append(lathe('leg', [(0, -7), (0.16, -7), (0.27, -0.42), (0, -0.42)], (x, y, 0)))
     return join('desk', p)
 
@@ -264,30 +269,19 @@ def cutting_mat():
 # ---------------------------------------------------------------- the things on it
 
 def laptop(at, turn):
+    """The base, and the lid as its own object hinged at the back edge: unturned, the lid lies flat behind the
+    base. The keys are drawn by the site, which turns them into the projects."""
     w, d = 3.7, 2.5
     p = [slab('alu', w, d, 0.13, 0.17, (0, 0, 0.03), 0.03)]
     p.append(slab('graphite', w - 0.5, 1.12, 0.012, 0.05, (0, 0.42, 0.155), 0))
-    for r, n in enumerate((14, 14, 13, 12)):
-        k = (w - 0.6) / n
-        for i in range(n):
-            p.append(box('black', (k * 0.84, 0.2, 0.03), (-(w - 0.6) / 2 + k * (i + 0.5), 0.84 - r * 0.235, 0.163), 0.012, seg=1))
-    for x, kw in ((-1.33, 0.4), (-0.88, 0.4), (0, 1.25), (0.88, 0.4), (1.33, 0.4)):
-        p.append(box('black', (kw, 0.2, 0.03), (x, -0.10, 0.163), 0.012, seg=1))
     p.append(slab('steel', 1.3, 0.78, 0.008, 0.07, (0, -0.74, 0.158), 0))
-    tilt = math.radians(108)
     y0, z0, h = d / 2 - 0.02, 0.14, 2.45
-    lid = slab('alu', w, h, 0.07, 0.17, (0, 0, 0), 0.02)
-    glass = slab('black', w - 0.08, h - 0.08, 0.012, 0.14, (0, 0, 0), 0)
-    # The lid lies on its back, then swings up around the hinge
-    from mathutils import Matrix
-    swing = Matrix.Translation((0, y0, z0)) @ Matrix.Rotation(math.radians(180) - tilt, 4, 'X') @ Matrix.Translation((0, h / 2, 0))
-    lid.matrix_world = swing @ Matrix.Translation((0, 0, -0.07))
-    glass.matrix_world = swing @ Matrix.Translation((0, 0, -0.001))
-    p += [lid, glass, cyl('graphite', 0.06, 2.6, (-1.3, y0, 0.13), (0, math.radians(90), 0))]
+    p.append(cyl('graphite', 0.06, 2.6, (-1.3, y0, 0.13), (0, math.radians(90), 0)))
     o = join('laptop', p, at, turn)
-    s = plane('screen_laptop', w - 0.26, h - 0.3, (0, 0, 0))
-    s.matrix_world = swing @ Matrix.Translation((0, 0.02, 0.016))
-    return [o, child(s, o)]
+    lid = join('lid', [slab('alu', w, h, 0.07, 0.17, (0, h / 2, -0.07), 0.02), slab('black', w - 0.08, h - 0.08, 0.012, 0.14, (0, h / 2, -0.001), 0)], (0, y0, z0))
+    lid.rotation_euler = (math.radians(LID), 0, 0)
+    s = plane('screen_laptop', w - 0.26, h - 0.3, (0, h / 2 + 0.02, 0.016))
+    return [o, child(lid, o), child(s, lid)]
 
 
 def printer(at, turn):
@@ -349,6 +343,39 @@ def centiseed(parent):
     child(body, parent)
     child(plant, body)
     return [body, plant]
+
+
+def aeroplane(at):
+    """A light aircraft, the print for the Boeing project."""
+    r = math.radians(90)
+    hull = [(0, -0.95), (0.05, -0.93), (0.09, -0.6), (0.15, -0.1), (0.17, 0.3), (0.14, 0.62), (0.08, 0.74), (0, 0.76)]
+    p = [lathe('orange', hull, (0, 0, 0.36), (0, r, 0), 24)]
+    wing = [(-0.2, -1.05), (0.04, -1.05), (0.2, -0.1), (0.2, 0.1), (0.04, 1.05), (-0.2, 1.05), (-0.12, 0)]
+    p.append(extrude('orange', wing, 0.05, (0.14, 0, 0.42), 0.015))
+    p.append(extrude('orange', [(-0.12, -0.38), (0.02, -0.38), (0.12, 0), (0.02, 0.38), (-0.12, 0.38)], 0.04, (-0.78, 0, 0.38), 0.012))
+    p.append(extrude('orange', [(0, 0), (0.3, 0), (0.08, 0.36), (-0.06, 0.36)], 0.04, (-0.92, 0.02, 0.4), 0.012, (r, 0, 0)))
+    p.append(ball('orange', 0.13, (0.22, 0, 0.5), (1.5, 0.8, 0.8)))
+    p.append(cyl('orange', 0.05, 0.06, (0.75, 0, 0.36), (0, r, 0)))
+    p.append(slab('orange', 0.07, 0.62, 0.025, 0.03, (0.8, 0, 0.36), 0.006, (0, 0, 0)))
+    for y in (-0.26, 0.26):
+        p.append(tube('orange', [(0.24, y * 0.4, 0.28), (0.28, y, 0.1)], 0.025, poly=True))
+        p.append(cyl('orange', 0.09, 0.06, (0.28, y + 0.03, 0.09), (r, 0, 0)))
+    p.append(cyl('orange', 0.05, 0.36, (-0.05, 0, 0)))
+    return [join('aeroplane', p, at, 20)]
+
+
+def furnace(at):
+    """A small crystal-growth furnace on its frame, the print for the materials lab project."""
+    p = [slab('orange', 1.25, 1.0, 0.07, 0.08, (0, 0, 0), 0.02)]
+    for x in (-0.5, 0.5):
+        p.append(cyl('orange', 0.05, 1.18, (x, 0.3, 0.05)))
+        p.append(box('orange', (0.14, 0.42, 0.07), (x * 0.9, 0.14, 0.62), 0.015))
+    p.append(box('orange', (1.14, 0.12, 0.09), (0, 0.3, 1.2), 0.02))
+    p.append(lathe('orange', [(0, 0.22), (0.2, 0.22), (0.32, 0.28), (0.34, 0.34), (0.34, 0.98), (0.3, 1.05), (0.16, 1.07), (0.16, 1.16), (0, 1.16)], (0, 0, 0), n=32))
+    for i in range(6):
+        p.append(torus('orange', 0.345, 0.028, (0, 0, 0.4 + i * 0.1), n=32))
+    p.append(cyl('orange', 0.1, 0.2, (0, 0, 0.05)))
+    return [join('furnace', p, at, 20)]
 
 
 def leaf(m, at, turn, length, lean, width=0.24):
@@ -434,55 +461,63 @@ def robotaxi(at, turn):
     p.append(slab('white', 2.5, W - 0.35, 0.05, 0.2, (0, 0, 1.94), 0.02))
     for x in (-1, 1):
         for y in (-1, 1):
-            # Wheels with four spokes, and a sensor pod over each corner
-            c = (x * 1.28, y * (W / 2 - 0.08), 0.46)
-            p.append(cyl('black', 0.46, 0.3, (c[0], c[1] + 0.15, c[2]), up, 0.08))
-            p.append(cyl('graphite', 0.33, 0.03, (c[0], c[1] + y * 0.15 + 0.015, c[2]), up, 0.01))
-            for k in range(4):
-                a = math.radians(45 + 90 * k)
-                q = slab('soft', 0.22, 0.17, 0.03, 0.07, (c[0] + 0.17 * math.cos(a), c[1] + y * 0.168 + 0.015, c[2] + 0.17 * math.sin(a)), 0.008, (r, -a, 0))
-                p.append(q)
             t = (x * 1.42, y * (W / 2 - 0.05), 1.78)
             p.append(box('graphite', (0.24, 0.2, 0.1), t, 0.03))
             p.append(cyl('black', 0.1, 0.15, (t[0], t[1], t[2] + 0.1)))
             p.append(cyl('blue', 0.104, 0.03, (t[0], t[1], t[2] + 0.16)))
             p.append(cyl('graphite', 0.105, 0.04, (t[0], t[1], t[2] + 0.24)))
-    o = join('car', p, at, turn)
     from mathutils import Matrix
-    o.data.transform(Matrix.Scale(0.86, 4))
-    return [o]
+    small = Matrix.Scale(0.86, 4)
+    o = join('car', p, at, turn)
+    o.data.transform(small)
+    out = [o]
+    for i, (x, y) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        # Wheels with four spokes, each its own object so that it can roll
+        q = [cyl('black', 0.46, 0.3, (0, 0.15, 0), up, 0.08), cyl('graphite', 0.33, 0.03, (0, y * 0.15 + 0.015, 0), up, 0.01)]
+        for k in range(4):
+            a = math.radians(45 + 90 * k)
+            q.append(slab('soft', 0.22, 0.17, 0.03, 0.07, (0.17 * math.cos(a), y * 0.168 + 0.015, 0.17 * math.sin(a)), 0.008, (r, -a, 0)))
+        wheel = join(f'wheel{i}', q)
+        wheel.data.transform(small)
+        wheel.location = (x * 1.28 * 0.86, y * (W / 2 - 0.08) * 0.86, 0.46 * 0.86)
+        out.append(child(wheel, o))
+    return out
 
 
 def notebook(at, turn):
-    p = [slab('blue', 2.0, 2.7, 0.05, 0.12, (0, 0, 0), 0.015), slab('paper', 1.88, 2.58, 0.2, 0.08, (0.03, 0, 0.05), 0.01)]
-    p.append(slab('paper', 1.9, 2.55, 0.012, 0.02, (0.1, 0.06, 0.25), 0, (0, 0, 0.05)))
-    p.append(slab('paper', 1.9, 2.55, 0.012, 0.02, (0.02, -0.02, 0.264), 0, (0, 0, -0.03)))
+    """A pad bound along its top edge. The site draws the page on top and turns it over the binding."""
+    p = [slab('blue', 2.0, 2.8, 0.05, 0.12, (0, 0, 0), 0.015), slab('paper', 1.88, 2.55, 0.2, 0.06, (0, -0.07, 0.05), 0.01)]
+    for i in range(15):
+        p.append(torus('steel', 0.13, 0.016, (-0.84 + i * 0.12, 1.27, 0.15), (0, math.radians(90), 0), 20))
     # Pen
     r = math.radians(90)
     pen = [lathe('graphite', [(0, 0), (0.012, 0), (0.05, 0.2), (0.06, 0.24), (0.06, 1.55), (0.045, 1.6), (0, 1.6)]), box('brass', (0.03, 0.02, 0.5), (0, 0.07, 1.05), 0.006)]
     for q in pen:
-        q.rotation_euler = (r, 0, math.radians(24))
-        q.location = (1.05, 0.95, 0.07)
+        q.rotation_euler = (r, 0, math.radians(8))
+        q.location = (1.2, 0.95, 0.07)
     o = join('notebook', p + pen, at, turn)
-    s = plane('screen_paper', 1.84, 2.48, (0.02, -0.02, 0.279), (0, 0, -0.03))
-    return [o, child(s, o)]
+    return [o, child(plane('screen_paper', 1.84, 2.4, (0, -0.1, 0.256)), o)]
 
 
 def headphones(at, turn):
-    p = [cyl('graphite', 0.75, 0.1, bevel=0.04), cyl('steel', 0.06, 2.55, (0, 0, 0.08)), slab('graphite', 0.36, 0.6, 0.12, 0.1, (0, 0, 2.6), 0.04)]
+    """The stand, and the headphones in parts that the site can pull apart."""
     r = math.radians(90)
+    o = join('headphones', [cyl('graphite', 0.75, 0.1, bevel=0.04), cyl('steel', 0.06, 2.55, (0, 0, 0.08)), slab('graphite', 0.36, 0.6, 0.12, 0.1, (0, 0, 2.6), 0.04)], at, turn)
     arc = [(0.92 * math.cos(a), 0, 1.98 + 0.86 * math.sin(a)) for a in [math.radians(180 * i / 8) for i in range(9)]]
     band = tube('white', arc, 0.075, res=8)
     band.scale = (1, 2.0, 1)
-    p.append(band)
-    p.append(tube('violet', [(x * 0.9, y, z - 0.09 if 0.2 < i < 7.8 else z) for i, (x, y, z) in enumerate(arc)][1:-1], 0.07, res=8))
-    for s in (-1, 1):
-        x = s * 0.92
-        p.append(cyl('steel', 0.035, 0.6, (x, 0, 1.5)))
-        cup = [cyl('white', 0.5, 0.2, (x + s * 0.02, 0, 1.4), (0, s * r, 0), 0.07), cyl('steel', 0.3, 0.012, (x + s * 0.215, 0, 1.4), (0, s * r, 0), 0.003)]
-        p += cup
-        p.append(torus('violet', 0.36, 0.13, (x - s * 0.07, 0, 1.4), (0, r, 0)))
-    return [join('headphones', p, at, turn)]
+    p = [band, tube('violet', [(x * 0.9, y, z - 0.09 if 0.2 < i < 7.8 else z) for i, (x, y, z) in enumerate(arc)][1:-1], 0.07, res=8)]
+    out = [o]
+    for s, side in ((-1, 'L'), (1, 'R')):
+        p.append(cyl('steel', 0.035, 0.5, (s * 0.92, 0, 1.6)))
+        turned = (0, s * r, 0)
+        shell = [cyl('white', 0.5, 0.2, (s * 0.02, 0, 0), turned, 0.07), cyl('steel', 0.3, 0.012, (s * 0.215, 0, 0), turned, 0.003)]
+        driver = [cyl('graphite', 0.36, 0.05, (0, 0, 0), turned, 0.01), lathe('brass', [(0, 0.075), (0.1, 0.075), (0.27, 0.052), (0.27, 0.045), (0, 0.045)], (0, 0, 0), (0, -s * r, 0)), torus('steel', 0.3, 0.02, (-s * 0.005, 0, 0), (0, r, 0), 32)]
+        cushion = [torus('violet', 0.36, 0.13, (0, 0, 0), (0, r, 0))]
+        for name, q, x in (('shell', shell, 0.92), ('driver', driver, 0.9), ('cushion', cushion, 0.85)):
+            out.append(child(join(name + side, q, (s * x, 0, 1.4)), o))
+    out.append(child(join('band', p), o))
+    return out
 
 
 def microphone(at, turn):
@@ -572,14 +607,16 @@ def world():
     pr = printer((6.15, 2.35, 0), -14)
     out += pr + centiseed(pr[0])
     out += electronics((5.05, -2.35, MAT_TOP), -10)
-    out += robotaxi((-5.0, -2.85, MAT_TOP), 24)
+    out += robotaxi((-5.4, -5.0, 0), 0)
     out += notebook((1.45, -2.45, MAT_TOP), 9)
     out += headphones((-7.35, 2.35, 0), 24)
-    out += microphone((-7.75, -0.9, 0), 30)
+    out += microphone((-5.4, -1.85, MAT_TOP), 24)
     out += trophy((3.15, 4.0, 0), -8)
-    out += photo((-2.75, 3.75, 0), 12)
-    out += lamp((-4.85, 3.7, 0), 0)
-    out += mug((8.0, -1.3, 0), -35)
+    out += photo((-3.2, 3.85, 0), 8)
+    out += lamp((-5.2, 3.8, 0), 0)
+    out += mug((-8.0, -0.9, 0), 215)
     out += plant((8.3, 4.25, 0), 0)
+    # Prints for the other projects: baked at the side, then stood on the printer's bed by the site
+    out += aeroplane((8.0, -0.6, 0)) + furnace((8.0, -2.9, 0))
     out += torch((-5.75, 0.85, MAT_TOP), -28)
     return out

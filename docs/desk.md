@@ -7,19 +7,30 @@ search (`noindex`) and the regular site doesn't link to it.
 
 | Part | Where |
 | --- | --- |
-| Stations: which object shows which sections, colours, camera views | `src/desk/stations.js` |
-| The 3D scene, camera travel, the 3D print | `src/desk/World.jsx` |
-| Baked material (night and day pictures, plus live shine) | `src/desk/baked.js` |
-| Rainbow, beam, trail and pools of light | `src/desk/light.js` |
-| The laptop's, notebook's, photo's and printer's pictures | `src/desk/screens.js` |
-| Names, menu and panel (ordinary HTML) | `src/desk/DeskApp.jsx`, `desk.css` |
+| Stations: which object shows which sections, colours, what the camera must keep in sight | `src/desk/stations.js` |
+| The items of each station, their order and their addresses | `src/desk/items.js` |
+| What each object does while you are with it | `src/desk/stages/` (one file per object; `runs.jsx` holds three) |
+| The scene, camera travel, dragging | `src/desk/World.jsx` |
+| Loading the model, and `pivot` for parts that move | `src/desk/model.js`, `baked.js` |
+| Rainbow, road, rings and pools of light | `src/desk/light.js` |
+| Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
+| Names, menu and the three looks | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
 
+- **The split.** The object shows the thing (a picture, a year, a printed model); the reader beside it, or under
+  it on a phone, has the words for that one item. Both follow one `index`, so the scrubber, a drag or wheel on the
+  scene, the arrow keys and a press on the object all do the same.
+- **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
+  the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
+- **Looks.** Glass, Paper and Gadget share the markup and differ in `desk.css` under `[data-look]`. They are up for
+  a choice; once made, delete the other two and the switch.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
-  with no change here. A new section must be added to a station; `test/desk.test.js` fails until it is.
-- `/desk/#build` opens on a station, and `?look=day` opens in daylight. The lamp switches between the two.
-- Everything loads from this site. No 3D service, key or outside script is involved.
-- With no WebGL the menu and panels still work.
+  by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
+  impact card a caption, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
+- `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight, `?skin=paper` in
+  a look. The lamp switches between night and day.
+- Everything but the fonts loads from this site. No 3D service, key or outside script is involved.
+- With no WebGL the menu and the reader still work, and with reduced motion things change without moving.
 
 ## Changing the model
 
@@ -36,6 +47,9 @@ mkdir -p /tmp/bake
 cd ../.. && node scripts/desk/pack.mjs /tmp/bake
 npx @gltf-transform/cli@4.5.1 meshopt /tmp/bake/desk.glb public/desk/desk.glb
 ```
+
+Anything that moves about must be its own object in `models.py`. If it leaves its place, list it in `MOVES` in
+`bake.py` too, so that the desk doesn't keep its shadow.
 
 Bake the model and both looks together: the pictures only fit the model they were unwrapped with.
 

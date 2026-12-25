@@ -1,12 +1,15 @@
-// The 3D side of the desk: the baked model, what moves on it, the prism's light and the camera's travel.
+// The 3D side of the desk: the baked model, what each object does (stages/), the prism's light, and the
+// camera's travel.
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { STATIONS, eyeOf, overview, stationOf } from './stations';
-import { bakedMaterial, daylight } from './baked';
+import { FOV, STATIONS, fit, overview, stationOf, towards } from './stations';
+import { itemsOf } from './items';
+import { daylight } from './baked';
+import { picturesOf, prepare } from './model';
 import {
   beamMaterial,
   fanMaterial,
@@ -14,222 +17,132 @@ import {
   padMaterial,
   trailMaterial,
 } from './light';
-import { onePicture, paperPage, printerDisplay, projectWall } from './screens';
+import { damp, near, still } from './stages/shared';
+import { Laptop } from './stages/Laptop';
+import { Road } from './stages/Road';
+import { Headphones } from './stages/Headphones';
+import { Frame } from './stages/Frame';
+import { Notebook } from './stages/Notebook';
+import { Printer } from './stages/Printer';
+import { LabSlides, Medals, PRISM as PRISM_AT, Passes } from './stages/runs';
 import { isPhone } from '../hooks/quality';
 
-const PRISM = new THREE.Vector3(-2.31, 0.075, 0.98);
+const PRISM = new THREE.Vector3(...PRISM_AT);
 const TORCH = new THREE.Vector3(-4.5, 0.075, -0.18);
 const NIGHT = new THREE.Color('#0e1020');
 const DAY = new THREE.Color('#c9ced6');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const damp = THREE.MathUtils.damp;
-
-const still = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const ATLASES = ['desk', 'mat', 'left', 'right'];
-const picturesOf = (look) =>
-  ATLASES.map((a) => `/desk/${look}-${a}${isPhone ? '-1k' : ''}.webp`);
 
 const withMeshopt = (loader) => loader.setMeshoptDecoder(MeshoptDecoder);
+const WALL = [...itemsOf('code'), ...itemsOf('lab')].map((x) => x.card);
 
-function Desk({ cards, picked, active, hovered, onHover, onPick, day, onDay }) {
+const STAGES = {
+  work: Road,
+  talks: Passes,
+  invention: Headphones,
+  impact: Frame,
+  code: Laptop,
+  honors: Medals,
+  build: Printer,
+  research: Notebook,
+  lab: LabSlides,
+};
+
+// Boxes to point at, so a pointer move tests a dozen boxes and not a hundred thousand triangles:
+// [station, middle, size]. The lamp's arm hangs over the photo frame, so only its head and foot count.
+const BOXES = [
+  ['work', [-5.4, 0.95, 5], [3.4, 1.9, 1.9]],
+  ['talks', [-5.4, 1.25, 1.85], [1.5, 2.5, 1.5]],
+  ['invention', [-7.35, 1.5, -2.35], [2.4, 3, 1.6]],
+  ['impact', [-3.2, 0.8, -3.85], [2.1, 1.7, 1]],
+  ['code', [0, 1.2, -1.5], [3.9, 2.4, 2.9]],
+  ['honors', [3.15, 0.95, -4], [1.7, 1.9, 1.1]],
+  ['build', [6.15, 2.4, -2.35], [3.7, 4.8, 3.6]],
+  ['build', [5.2, 0.35, 2.8], [2.9, 0.7, 2.1]],
+  ['research', [1.5, 0.25, 2.45], [2.5, 0.5, 3.2]],
+  ['lab', [PRISM.x, 0.6, PRISM.z], [1.45, 1.35, 1.45]],
+  ['lamp', [-3.4, 4.1, -3], [1.5, 1.3, 1.5]],
+  ['lamp', [-5.2, 1, -3.8], [1.4, 2, 1.4]],
+];
+
+function Desk({
+  active,
+  index,
+  onIndex,
+  hovered,
+  onHover,
+  onPick,
+  onDay,
+  day,
+  follow,
+}) {
   const gltf = useLoader(GLTFLoader, '/desk/desk.glb', withMeshopt);
-  const nights = useLoader(THREE.TextureLoader, picturesOf('night'));
-  const days = useLoader(THREE.TextureLoader, picturesOf('day'));
+  const nights = useLoader(THREE.TextureLoader, picturesOf('night', isPhone));
+  const days = useLoader(THREE.TextureLoader, picturesOf('day', isPhone));
   const gl = useThree((s) => s.gl);
-
-  const parts = useMemo(() => {
-    [...nights, ...days].forEach((t) => {
-      t.flipY = false;
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = isPhone ? 4 : 8;
-    });
-    const root = gltf.scene;
-    root.updateMatrixWorld(true);
-    const glow = {};
-    const screens = {
-      wall: projectWall([...cards.tools, ...cards.lab]),
-      one: onePicture(1024, 640),
-      photo: onePicture(1024, 740),
-      paper: paperPage(),
-      printer: printerDisplay(),
-    };
-    const flat = (map) =>
-      new THREE.MeshBasicMaterial({ map, toneMapped: false });
-    const live = {
-      screen_laptop: flat(screens.wall),
-      screen_photo: flat(screens.photo),
-      screen_paper: flat(screens.paper),
-      screen_printer: flat(screens.printer),
-    };
-    const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
-    root.traverse((o) => {
-      if (!o.isMesh) return;
-      const names = [];
-      o.traverseAncestors((a) => names.push(a.name));
-      const own = [o.name, ...names].find((n) => live[n]);
-      if (own) {
-        o.material = live[own];
-        return;
-      }
-      const station = STATIONS.find(
-        (s) => o.name === s.object || names.includes(s.object)
-      );
-      const key = station?.id || 'rest';
-      glow[key] ||= { value: 0 };
-      // The export names each material "<atlas>_<finish>"
-      const [atlas, finish] = o.material.name.split('_');
-      const i = ATLASES.indexOf(atlas);
-      o.material = bakedMaterial(finish, nights[i], days[i], glow[key]);
-      if (names.includes('robot') || o.name.startsWith('robot')) {
-        o.material.clippingPlanes = [clip];
-        o.material.side = THREE.DoubleSide;
-      }
-    });
-    const node = (n) => root.getObjectByName(n);
-    // Boxes to point at, so a pointer move tests a dozen boxes and not a hundred thousand triangles
-    const boxes = STATIONS.map((s) => [s.id, s.object])
-      .filter(([, n]) => node(n))
-      .map(([id, n]) => {
-        const b = new THREE.Box3().setFromObject(node(n));
-        return {
-          id,
-          at: b.getCenter(new THREE.Vector3()),
-          size: b.getSize(new THREE.Vector3()),
-        };
-      });
-    const e = new THREE.Box3().setFromObject(node('electronics'));
-    boxes.push({
-      id: 'build',
-      at: e.getCenter(new THREE.Vector3()),
-      size: e.getSize(new THREE.Vector3()),
-    });
-    // The lamp's arm hangs in front of the photo frame, so only its head and foot take a click
-    boxes.push({
-      id: 'lamp',
-      at: new THREE.Vector3(-3.05, 4.05, -2.9),
-      size: new THREE.Vector3(1.5, 1.2, 1.5),
-    });
-    boxes.push({
-      id: 'lamp',
-      at: new THREE.Vector3(-5, 1, -3.7),
-      size: new THREE.Vector3(1.4, 2, 1.4),
-    });
-    boxes.push({
-      id: 'lab',
-      at: PRISM.clone().setY(0.6),
-      size: new THREE.Vector3(1.3, 1.2, 1.3),
-    });
-    // Packing the model moves and scales its nodes, so what moves does so from where it was found
-    const rest = Object.fromEntries(
-      ['gantry', 'head', 'sprout'].map((n) => [
-        n,
-        { at: node(n).position.clone(), scale: node(n).scale.clone() },
-      ])
-    );
-    return { root, glow, screens, live, clip, boxes, node, rest };
-  }, [gltf, nights, days, cards]);
-
-  const { root, glow, screens, live, clip, boxes, node, rest } = parts;
-  const move = useRef({ gantry: 0, head: 0, sprout: 1 });
+  const model = useMemo(
+    () => prepare(gltf, nights, days, isPhone ? 4 : 8),
+    [gltf, nights, days]
+  );
 
   useEffect(() => {
     gl.localClippingEnabled = true;
   }, [gl]);
 
-  // The page's fonts arrive after the first paint; the notebook is set in them
-  useEffect(() => {
-    const paint = () => screens.paper.list(cards.research);
-    paint();
-    screens.photo.show(cards.impact.find((d) => d.projectImage));
-    document.fonts?.ready.then(paint);
-  }, [screens, cards]);
-
-  // The card picked in the panel shows on the object itself
-  useEffect(() => {
-    const laptop = live.screen_laptop;
-    if (active === 'code' && picked) {
-      screens.one.show(picked);
-      laptop.map = screens.one;
-    } else laptop.map = screens.wall;
-    if (active === 'research' && picked) screens.paper.show(picked);
-    else screens.paper.list(cards.research);
-    if (active === 'impact' && picked) screens.photo.show(picked, '#d9e04a');
-  }, [active, picked, live, screens, cards]);
-
-  const print = useRef({ start: null });
-  useEffect(() => {
-    print.current.start = active === 'build' && !still() ? 'now' : null;
-  }, [active]);
-
-  useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime;
+  useFrame((_, dt) => {
     daylight.value = damp(daylight.value, day ? 1 : 0, 3.2, dt);
-    for (const s of STATIONS) {
-      if (glow[s.id])
-        glow[s.id].value = damp(
-          glow[s.id].value,
+    for (const s of STATIONS)
+      if (model.glow[s.id])
+        model.glow[s.id].value = damp(
+          model.glow[s.id].value,
           hovered === s.id && active !== s.id ? 1 : 0,
           9,
           dt
         );
-    }
-    // Pages and prints are lit by the room; the laptop lights itself
-    const lit = 0.62 + 0.3 * daylight.value;
-    live.screen_paper.color.setRGB(lit, lit * 0.95, lit * 0.88);
-    live.screen_photo.color.setScalar(0.72 + 0.24 * daylight.value);
-    if (!still()) screens.wall.offset.y = t * 0.012;
-    const wall = live.screen_laptop.map === screens.wall;
-    if (wall)
-      screens.wall.repeat.y =
-        (1024 * 0.625) / (screens.wall.image.height || 1300);
-
-    // Printing Centi-seed: it grows layer by layer under the head, then the head parks
-    const p = print.current;
-    if (p.start === 'now') p.start = t + 1.1;
-    const k =
-      p.start === null ? 1 : THREE.MathUtils.clamp((t - p.start) / 9, 0, 1);
-    const bed = 0.72;
-    const top = bed + 0.86 * k;
-    const done = k >= 1;
-    const m = move.current;
-    clip.constant = done ? 10 : top;
-    // The nozzle hangs 0.4 under the gantry, which parks at 2.55
-    m.gantry = damp(m.gantry, done ? 0 : top + 0.42 - 2.55, 7, dt);
-    m.head = damp(m.head, done ? 0 : Math.sin(t * 7) * 0.42, 12, dt);
-    m.sprout = damp(m.sprout, done ? 1 : 0.001, done ? 5 : 20, dt);
-    node('gantry').position.y = rest.gantry.at.y + m.gantry;
-    node('head').position.x = rest.head.at.x + m.head;
-    node('sprout').scale.copy(rest.sprout.scale).multiplyScalar(m.sprout);
-    screens.printer.show(k);
   });
 
   return (
     <>
-      <primitive object={root} />
-      {boxes.map((b, i) => (
-        <mesh
-          key={i}
-          position={b.at}
-          visible={false}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            onHover(b.id);
-          }}
-          onPointerOut={() => onHover(null)}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (e.delta > 6) return; // the end of a drag
-            if (b.id === 'lamp') onDay();
-            else onPick(b.id);
-          }}
-        >
-          <boxGeometry
-            args={[b.size.x + 0.15, b.size.y + 0.15, b.size.z + 0.15]}
+      <primitive object={model.root} />
+      {STATIONS.map((s) => {
+        const Stage = STAGES[s.id];
+        return (
+          <Stage
+            key={s.id}
+            on={active === s.id}
+            items={itemsOf(s.id)}
+            index={active === s.id ? index : 0}
+            onIndex={onIndex}
+            model={model}
+            hue={s.color}
+            wall={WALL}
+            follow={follow}
+            away={active === 'talks'}
           />
-        </mesh>
-      ))}
+        );
+      })}
+      {BOXES.map(([id, at, size], i) =>
+        id === active ? null : (
+          <mesh
+            key={i}
+            position={at}
+            visible={false}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              onHover(id);
+            }}
+            onPointerOut={() => onHover(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.delta > 6) return; // the end of a drag
+              if (id === 'lamp') onDay();
+              else onPick(id);
+            }}
+          >
+            <boxGeometry args={size} />
+          </mesh>
+        )
+      )}
     </>
   );
 }
@@ -305,11 +218,10 @@ function PrismLight({ active, hovered }) {
   );
 }
 
+// Where each object stands on the desk
 const baseOf = (id) => {
-  const s = stationOf(id);
-  if (!s) return PRISM;
-  if (id === 'lab') return PRISM;
-  return new THREE.Vector3(s.view.target[0], 0.09, s.view.target[2]);
+  const box = id !== 'lab' && BOXES.find((b) => b[0] === id);
+  return box ? new THREE.Vector3(box[1][0], 0.09, box[1][2]) : PRISM;
 };
 
 /** A line of light along the desk: from the prism to what you point at, and from one station to the next. */
@@ -442,13 +354,18 @@ function Pads({ active, hovered }) {
   ));
 }
 
-/** Moves the camera between stations, sways it with the pointer, and keeps the subject clear of the panel. */
-function Rig({ active, panel, labels }) {
+/**
+ * Moves the camera between stations, sways it with the pointer, and frames the station's box in what the panel
+ * leaves free. A drag at a station pulls at its items: past a little way it steps to the next (`onStep`).
+ */
+function Rig({ active, inset, labels, follow, onStep }) {
   const { camera, size, scene, gl } = useThree();
   const go = useRef(null);
   const now = useRef(null);
   const shift = useRef({ x: 0, y: 0 });
-  const look = useRef({ x: 0, y: 0, drag: 0, from: null });
+  const look = useRef({ x: 0, y: 0, drag: 0, pull: 0, from: null });
+  const step = useRef(onStep);
+  step.current = onStep;
 
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
@@ -458,23 +375,20 @@ function Rig({ active, panel, labels }) {
     return () => env.dispose();
   }, [gl, scene]);
 
+  const was = useRef();
   useEffect(() => {
     const view = active
       ? stationOf(active).view
       : overview(size.width / size.height);
-    // A narrow window sees less to each side, so stand further back
-    const back = active
-      ? Math.max(1, Math.min(1.5, 1.02 / (size.width / size.height)))
-      : 1;
-    const to = {
-      eye: new THREE.Vector3(
-        ...eyeOf({ ...view, distance: view.distance * back })
-      ),
-      target: new THREE.Vector3(...view.target),
-    };
-    look.current.drag = 0;
+    const target = new THREE.Vector3(...view.box[0]);
+    const eye = new THREE.Vector3(...towards(view))
+      .multiplyScalar(fit(view, size.width, size.height, inset))
+      .add(target);
+    const same = was.current === active;
+    was.current = active;
+    if (!same) look.current.drag = 0;
     if (!now.current || still()) {
-      now.current = { eye: to.eye.clone(), target: to.target.clone() };
+      now.current = { eye, target };
       go.current = null;
       return;
     }
@@ -482,15 +396,17 @@ function Rig({ active, panel, labels }) {
       eye: now.current.eye.clone(),
       target: now.current.target.clone(),
     };
-    const far = from.eye.distanceTo(to.eye);
+    const far = from.eye.distanceTo(eye);
+    if (far < 0.01) return;
     go.current = {
       from,
-      to,
+      to: { eye, target },
       t: 0,
-      time: THREE.MathUtils.clamp(0.75 + far * 0.055, 1, 1.9),
-      lift: Math.min(far * 0.12, 2),
+      // A change of the panel's size is a small correction; a change of station is a flight
+      time: same ? 0.6 : THREE.MathUtils.clamp(0.75 + far * 0.055, 1, 1.9),
+      lift: same ? 0 : Math.min(far * 0.12, 2),
     };
-  }, [active, size.width, size.height]);
+  }, [active, size.width, size.height, inset]);
 
   useEffect(() => {
     const l = look.current;
@@ -499,7 +415,18 @@ function Rig({ active, panel, labels }) {
         l.x = (e.clientX / window.innerWidth) * 2 - 1;
         l.y = (e.clientY / window.innerHeight) * 2 - 1;
       }
-      if (l.from !== null)
+      if (l.from === null) return;
+      if (was.current) {
+        l.pull = e.clientX - l.from;
+        // Each stretch of the drag is one item, so a long drag runs through several
+        const reach = l.took ? 90 : 46;
+        if (Math.abs(l.pull) > reach) {
+          step.current(l.pull < 0 ? 1 : -1, true);
+          l.from = e.clientX;
+          l.pull = 0;
+          l.took = true;
+        }
+      } else
         l.drag = THREE.MathUtils.clamp(
           l.start + (l.from - e.clientX) * 0.004,
           -0.6,
@@ -509,17 +436,33 @@ function Rig({ active, panel, labels }) {
     const down = (e) => {
       l.from = e.clientX;
       l.start = l.drag;
+      l.took = false;
     };
     const up = () => {
       l.from = null;
+      l.pull = 0;
+    };
+    let rolled = 0;
+    let rest = 0;
+    const wheel = (e) => {
+      if (!was.current) return;
+      const now = performance.now();
+      if (now - rest > 260) rolled = 0;
+      rest = now;
+      rolled += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(rolled) < 60) return;
+      step.current(rolled > 0 ? 1 : -1, true);
+      rolled = 0;
     };
     const el = gl.domElement;
     el.addEventListener('pointerdown', down);
+    el.addEventListener('wheel', wheel, { passive: true });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     return () => {
       el.removeEventListener('pointerdown', down);
+      el.removeEventListener('wheel', wheel);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
@@ -528,7 +471,7 @@ function Rig({ active, panel, labels }) {
 
   const v = useMemo(() => new THREE.Vector3(), []);
   const at = useMemo(() => new THREE.Vector3(), []);
-  const sway = useRef({ a: 0, b: 0 });
+  const sway = useRef({ a: 0, b: 0, ride: 0 });
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const g = go.current;
@@ -544,27 +487,31 @@ function Rig({ active, panel, labels }) {
     }
     const l = look.current;
     const calm = still() ? 0 : 1;
-    sway.current.a = damp(sway.current.a, l.drag + l.x * 0.07 * calm, 5, dt);
-    sway.current.b = damp(sway.current.b, -l.y * 0.035 * calm, 5, dt);
+    const w = sway.current;
+    w.a = damp(w.a, l.drag - l.pull * 0.0016 + l.x * 0.05 * calm, 6, dt);
+    w.b = damp(w.b, -l.y * 0.03 * calm, 5, dt);
+    w.ride = still()
+      ? follow.current
+      : damp(w.ride, active === 'work' ? follow.current : 0, 5, dt);
     v.copy(n.eye).sub(n.target);
     // On a tall window the whole desk doesn't fit, so a drag slides along it; elsewhere it turns the view
     const slides = !active && size.width / size.height < 0.8;
-    if (!slides) v.applyAxisAngle(THREE.Object3D.DEFAULT_UP, sway.current.a);
-    v.y += v.length() * sway.current.b;
+    if (!slides) v.applyAxisAngle(THREE.Object3D.DEFAULT_UP, w.a);
+    v.y += v.length() * w.b;
     at.copy(n.target);
-    if (slides) at.x += sway.current.a * 9;
+    at.x += w.ride + (slides ? w.a * 9 : 0);
     camera.position.copy(at).add(v);
     camera.lookAt(at);
 
     // Slide the picture so the subject sits in the middle of what the panel leaves free
     const s = shift.current;
-    s.x = damp(s.x, panel.x, 4.5, dt);
-    s.y = damp(s.y, panel.y, 4.5, dt);
+    s.x = near(s.x, (inset.right - inset.left) / 2, 4.5, dt);
+    s.y = near(s.y, (inset.bottom - inset.top) / 2, 4.5, dt);
     camera.setViewOffset(
       size.width,
       size.height,
-      s.x / 2,
-      s.y / 2,
+      s.x,
+      s.y,
       size.width,
       size.height
     );
@@ -574,8 +521,7 @@ function Rig({ active, panel, labels }) {
 
     camera.updateMatrixWorld();
     for (const [id, el] of Object.entries(labels.current)) {
-      const st = stationOf(id);
-      if (!el || !st) continue;
+      if (!el || !LABEL_AT[id]) continue;
       v.set(...LABEL_AT[id]).project(camera);
       el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
     }
@@ -585,14 +531,14 @@ function Rig({ active, panel, labels }) {
 
 // Where each name floats, just over its object
 const LABEL_AT = {
-  work: [-5.0, 2.05, 2.85],
-  talks: [-7.75, 2.75, 0.9],
+  work: [-5.4, 1.95, 5],
+  talks: [-5.4, 2.6, 1.85],
   invention: [-7.35, 3.25, -2.35],
-  impact: [-2.75, 1.85, -3.75],
+  impact: [-3.2, 1.8, -3.85],
   code: [0, 2.85, -2.9],
   honors: [3.15, 2.15, -4.0],
   build: [6.3, 5.55, -2.6],
-  research: [1.5, 0.45, 2.35],
+  research: [1.45, 0.5, 2.45],
   lab: [-2.31, 1.5, 0.98],
 };
 
@@ -606,23 +552,23 @@ function Ready({ onReady }) {
 }
 
 export default function World(props) {
-  const { active, hovered, panel, labels, onReady } = props;
+  const { active, hovered, inset, labels, onReady, onStep } = props;
+  const follow = useRef(0); // how far along its road the car has gone
   return (
     <Canvas
       flat
       dpr={[1, isPhone ? 1.75 : 2]}
-      camera={{ fov: 28, near: 0.5, far: 120 }}
+      camera={{ fov: FOV, near: 0.5, far: 120 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ scene }) => {
         scene.background = NIGHT.clone();
       }}
-      onPointerMissed={props.onMiss}
     >
-      <Desk {...props} />
+      <Desk {...props} follow={follow} />
       <PrismLight active={active} hovered={hovered} />
       <Pads active={active} hovered={hovered} />
       <Trail active={active} hovered={hovered} />
-      <Rig active={active} panel={panel} labels={labels} />
+      <Rig {...{ active, inset, labels, follow, onStep }} />
       <Ready onReady={onReady} />
     </Canvas>
   );

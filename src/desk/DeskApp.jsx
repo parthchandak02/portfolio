@@ -1,5 +1,6 @@
-// The page around the 3D desk: names over the objects, the spectrum menu, and the panel that reads out a
-// station's cards. All of it is ordinary HTML, so it works with a keyboard and a screen reader.
+// The page around the 3D desk: names over the objects, the spectrum menu, and the reader with a station's
+// words. All of it is ordinary HTML, so it works with a keyboard and a screen reader. It wears one of three
+// looks, chosen in the corner or with ?skin=glass, paper or gadget.
 import {
   Component,
   Suspense,
@@ -10,172 +11,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Moon,
-  Sun,
-  X,
-} from 'lucide-react';
-import { timelineDataByCategory } from '../data/timelineData';
-import { newestFirst } from '../data/spectrum';
-import { sectionOf } from '../data/sections';
-import { openLabel } from '../components/labLink';
+import { Moon, Sun } from 'lucide-react';
 import { STATIONS, neighbour, stationOf } from './stations';
+import { hashOf, itemsOf, readHash } from './items';
+import Reader from './Reader';
 import './desk.css';
 
 const World = lazy(() => import('./World'));
 
-const SECTION_NAMES = {
-  experience: 'Career',
-  education: 'Education',
-  speaking: 'Speaking',
-  judging: 'Judging and peer review',
-  media: 'Press',
-  awards: 'Awards',
-  memberships: 'Memberships',
+const LOOKS = { glass: 'Glass', paper: 'Paper', gadget: 'Gadget' };
+const KEPT = 'pc-desk-look';
+const firstLook = () => {
+  const asked = new URLSearchParams(window.location.search).get('skin');
+  if (LOOKS[asked]) return asked;
+  try {
+    const kept = window.localStorage.getItem(KEPT);
+    if (LOOKS[kept]) return kept;
+  } catch {
+    // storage can be switched off; the first look will do
+  }
+  return 'glass';
 };
-
-const cardsOf = Object.fromEntries(
-  Object.entries(timelineDataByCategory).map(([id, cards]) => {
-    const first = sectionOf(id)?.preview || [];
-    const rank = (c) => first.indexOf(c.title) + 1 || 999;
-    return [
-      id,
-      [...cards].sort(
-        (a, b) => rank(a) - rank(b) || newestFirst(a.date, b.date)
-      ),
-    ];
-  })
-);
-
-const fromHash = () => {
-  const id = window.location.hash.slice(1);
-  return stationOf(id) ? id : null;
-};
-
-// A station with a single card opens on it
-const firstPick = (id) => {
-  const cards = (stationOf(id)?.sections || []).flatMap((s) => cardsOf[s]);
-  return cards.length === 1 ? cards[0] : null;
-};
-
-const isPrivate = (card) => /private/i.test(card.note || '');
-
-function Card({ card, open, onToggle }) {
-  const id = `card-${card.title.replace(/\W+/g, '-').toLowerCase()}`;
-  const place = card.location || card.company;
-  return (
-    <li className={open ? 'desk-card is-open' : 'desk-card'}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={onToggle}
-      >
-        {card.projectImage ? (
-          <img
-            src={card.projectImage}
-            alt=""
-            loading="lazy"
-            width="72"
-            height="54"
-          />
-        ) : null}
-        <span>
-          <strong>{card.title}</strong>
-          <small>
-            {[card.note || place, card.date].filter(Boolean).join(' · ')}
-          </small>
-        </span>
-      </button>
-      <div id={id} className="desk-card__more" hidden={!open}>
-        <p>{card.description}</p>
-        {card.volume ? <p className="desk-dim">{card.volume}</p> : null}
-        {card.note && place ? <p className="desk-dim">{place}</p> : null}
-        {card.url && !isPrivate(card) ? (
-          <a href={card.url} target="_blank" rel="noreferrer">
-            {card.category === 'lab' || card.category === 'tools'
-              ? openLabel(card.url)
-              : 'Open'}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
-function Panel({ station, picked, onPick, onGo, onClose }) {
-  const before = neighbour(station.id, -1);
-  const after = neighbour(station.id, 1);
-  const heading = useRef();
-  const body = useRef();
-  useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
-    body.current?.scrollTo(0, 0);
-  }, [station]);
-  return (
-    <aside
-      className="desk-panel"
-      style={{ '--hue': station.color }}
-      aria-labelledby="desk-panel-name"
-    >
-      <header>
-        <div>
-          <h2 id="desk-panel-name" ref={heading} tabIndex={-1}>
-            {station.name}
-          </h2>
-          <p>{station.line}</p>
-        </div>
-        <button
-          type="button"
-          className="desk-round"
-          onClick={onClose}
-          aria-label="Back to the whole desk"
-        >
-          <X size={20} aria-hidden="true" />
-        </button>
-      </header>
-      <div className="desk-panel__body" ref={body}>
-        {station.sections.map((id) => (
-          <section key={id}>
-            {station.sections.length > 1 ? <h3>{SECTION_NAMES[id]}</h3> : null}
-            <ul>
-              {cardsOf[id].map((card) => (
-                <Card
-                  key={card.title}
-                  card={card}
-                  open={picked === card}
-                  onToggle={() => onPick(picked === card ? null : card)}
-                />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <nav aria-label="Neighbouring stations">
-        <button
-          type="button"
-          onClick={() => onGo(before.id)}
-          style={{ '--to': before.color }}
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          {before.name}
-        </button>
-        <button
-          type="button"
-          onClick={() => onGo(after.id)}
-          style={{ '--to': after.color }}
-        >
-          {after.name}
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      </nav>
-    </aside>
-  );
-}
 
 const canDraw = () => {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -208,33 +64,63 @@ const useWindow = () => {
 };
 
 export default function DeskApp() {
-  const [active, setActive] = useState(fromHash);
+  const [{ id: active, index, dir }, setPlace] = useState(() => ({
+    ...readHash(window.location.hash),
+    dir: 1,
+  }));
   const [hovered, setHovered] = useState(null);
-  const [picked, setPicked] = useState(() => firstPick(fromHash()));
+  const [look, setLook] = useState(firstLook);
+  const [tried, setTried] = useState({}); // stations where the visitor has found out how to move
   const [day, setDay] = useState(
     () => new URLSearchParams(window.location.search).get('look') === 'day'
   );
   const [flat, setFlat] = useState(() => !canDraw());
   const [ready, setReady] = useState(flat);
+  const [panel, setPanel] = useState([0, 0]);
   const labels = useRef({});
   const [w, h] = useWindow();
   const station = stationOf(active);
+  const items = itemsOf(active);
 
-  const go = useCallback((id) => {
-    setPicked(firstPick(id));
+  const go = useCallback((id, at = 0) => {
     setHovered(null);
-    setActive(id);
+    setPlace({ id, index: at, dir: 1 });
     const url = id
-      ? `#${id}`
+      ? hashOf(id, at)
       : window.location.pathname + window.location.search;
-    if (id !== fromHash()) window.history.pushState(null, '', url);
+    if (id !== readHash(window.location.hash).id)
+      window.history.pushState(null, '', url);
   }, []);
 
+  const pick = useCallback((i) => {
+    setPlace((p) => {
+      const to = Math.max(0, Math.min(itemsOf(p.id).length - 1, i));
+      if (!p.id || to === p.index) return p;
+      return { id: p.id, index: to, dir: to > p.index ? 1 : -1 };
+    });
+    setTried((t) => ({ ...t, [readHash(window.location.hash).id]: true }));
+  }, []);
+
+  // The address follows the item without filling the visitor's history
   useEffect(() => {
-    const back = () => {
-      setPicked(firstPick(fromHash()));
-      setActive(fromHash());
-    };
+    if (active) window.history.replaceState(null, '', hashOf(active, index));
+  }, [active, index]);
+
+  /** Move through a station's items; `stay` keeps a drag from running on to the next station. */
+  const step = useCallback(
+    (by, stay) => {
+      const to = index + by;
+      if (active && to >= 0 && to < items.length) pick(to);
+      else if (!stay) {
+        const next = neighbour(active, by);
+        go(next.id, active && by < 0 ? itemsOf(next.id).length - 1 : 0);
+      }
+    },
+    [active, index, items, go, pick]
+  );
+
+  useEffect(() => {
+    const back = () => setPlace({ ...readHash(window.location.hash), dir: 1 });
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
   }, []);
@@ -242,23 +128,55 @@ export default function DeskApp() {
   useEffect(() => {
     const key = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'Escape') go(null);
-      if (e.key === 'ArrowRight') go(neighbour(active, 1).id);
-      if (e.key === 'ArrowLeft') go(neighbour(active, -1).id);
+      const act = {
+        Escape: () => go(null),
+        ArrowRight: () => step(1),
+        ArrowLeft: () => step(-1),
+        ArrowDown: () => go(neighbour(active, 1).id),
+        ArrowUp: () => go(neighbour(active, -1).id),
+      }[e.key];
+      // In the open list, up and down belong to the list
+      if (
+        !act ||
+        (/Up|Down/.test(e.key) && e.target.closest?.('.reader__list'))
+      )
+        return;
+      e.preventDefault();
+      act();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [active, go]);
+  }, [active, go, step]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('desk-day', day);
   }, [day]);
 
   const narrow = w < 820;
-  const panel = useMemo(() => {
-    if (!active) return { x: 0, y: 0 };
-    return narrow ? { x: 0, y: h * 0.56 } : { x: 440, y: 0 };
-  }, [active, narrow, h]);
+  // Room is kept for the tallest item seen here, in coarse steps, so the camera doesn't bob from item to item
+  const room = useRef({});
+  const onSize = useCallback((pw, ph) => {
+    setPanel([pw, Math.ceil(ph / 24) * 24]);
+  }, []);
+  const spot = `${active}${w}${h}${look}`;
+  if (room.current.spot !== spot) room.current = { spot, h: 0 };
+  room.current.h = Math.max(room.current.h, panel[1]);
+  const covered = active
+    ? Math.min(room.current.h, h * (h > 700 ? 0.66 : 0.76))
+    : 0;
+  const beside = active && !narrow ? panel[0] + 40 : 0;
+  const inset = useMemo(() => {
+    if (narrow)
+      return {
+        left: 0,
+        right: 0,
+        top: 62,
+        bottom: covered ? covered + 34 : 112,
+      };
+    if (active && h < 500)
+      return { left: 0, right: beside, top: 10, bottom: 46 };
+    return { left: 0, right: beside, top: 70, bottom: active ? 118 : 84 };
+  }, [narrow, covered, beside, active, h]);
 
   const className = [
     'desk',
@@ -269,8 +187,16 @@ export default function DeskApp() {
     .filter(Boolean)
     .join(' ');
 
+  const tip = station
+    ? !tried[active] && station.tip
+    : narrow && 'Drag to look along the desk';
+
   return (
-    <main className={className}>
+    <main
+      className={className}
+      data-look={look}
+      style={{ '--right': `${inset.right}px`, '--bottom': `${inset.bottom}px` }}
+    >
       <div
         className="desk-world"
         aria-hidden="true"
@@ -285,17 +211,17 @@ export default function DeskApp() {
           >
             <Suspense fallback={null}>
               <World
-                cards={cardsOf}
                 active={active}
+                index={index}
+                onIndex={pick}
+                onStep={step}
                 hovered={hovered}
-                picked={picked}
-                panel={panel}
+                inset={inset}
                 labels={labels}
                 day={day}
                 onDay={() => setDay((d) => !d)}
                 onHover={setHovered}
                 onPick={go}
-                onMiss={() => {}}
                 onReady={() => setReady(true)}
               />
             </Suspense>
@@ -324,6 +250,25 @@ export default function DeskApp() {
         >
           GitHub
         </a>
+        <div className="desk-looks" role="group" aria-label="Look of the page">
+          {Object.entries(LOOKS).map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={look === id}
+              onClick={() => {
+                setLook(id);
+                try {
+                  window.localStorage.setItem(KEPT, id);
+                } catch {
+                  // not kept, still worn
+                }
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className="desk-round"
@@ -354,18 +299,19 @@ export default function DeskApp() {
       </div>
 
       {station ? (
-        <Panel
-          station={station}
-          picked={picked}
-          onPick={setPicked}
+        <Reader
+          {...{ station, items, index, dir, look, onSize }}
+          onIndex={pick}
           onGo={go}
           onClose={() => go(null)}
         />
       ) : null}
 
-      {active || flat ? null : (
-        <p className="desk-hint">Drag to look along the desk</p>
-      )}
+      {tip && !flat ? (
+        <p key={tip} className="desk-hint">
+          {tip}
+        </p>
+      ) : null}
 
       <nav className="desk-spectrum" aria-label="Sections">
         {STATIONS.map((s) => (

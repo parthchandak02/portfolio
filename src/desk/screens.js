@@ -1,8 +1,13 @@
-// What the laptop, the notebook, the photo frame and the printer's little display show, painted on canvases
-// from the site's own cards.
+// Everything on the desk that carries a card's picture or words, painted on canvases: the laptop's screen and
+// key caps, photo prints, notebook pages, passes, medals, road signs, slides and the printer's display.
+// Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
+import { iconOf } from './icons';
+import { yearsOf } from './items';
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
+const INK = '#14161f';
+const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark plate
 
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -11,16 +16,18 @@ const canvas = (w, h) => {
   return c;
 };
 
-const texture = (c) => {
+// The model's own surfaces hang their pictures from the top (glTF); shapes made here don't
+const texture = (c, { model = false } = {}) => {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  t.flipY = false; // glTF's pictures hang from the top
+  t.flipY = !model;
   return t;
 };
 
 const pictures = new Map();
 export const picture = (src) => {
+  if (!src) return Promise.resolve(null);
   if (!pictures.has(src)) {
     pictures.set(
       src,
@@ -35,24 +42,28 @@ export const picture = (src) => {
   return pictures.get(src);
 };
 
-const cover = (g, img, x, y, w, h) => {
-  const k = Math.max(w / img.width, h / img.height);
-  const sw = w / k;
-  const sh = h / k;
-  g.drawImage(
-    img,
-    (img.width - sw) / 2,
-    (img.height - sh) / 2,
-    sw,
-    sh,
-    x,
-    y,
-    w,
-    h
-  );
+const place = (g, img, x, y, w, h, grow) => {
+  const k = grow(w / img.width, h / img.height);
+  const [iw, ih] = [img.width * k, img.height * k];
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  g.restore();
+};
+const cover = (...a) => place(...a, Math.max);
+const contain = (...a) => place(...a, Math.min);
+
+/** All of a screenshot, over a dimmed enlargement of itself where its shape leaves room. */
+const whole = (g, img, x, y, w, h) => {
+  cover(g, img, x, y, w, h);
+  g.fillStyle = 'rgb(11 12 18 / 0.8)';
+  g.fillRect(x, y, w, h);
+  contain(g, img, x, y, w, h);
 };
 
-const wrap = (g, text, x, y, width, line, max = 6) => {
+const linesOf = (g, text, width) => {
   const lines = [];
   let row = '';
   for (const word of text.split(' ')) {
@@ -62,9 +73,50 @@ const wrap = (g, text, x, y, width, line, max = 6) => {
       row = word;
     } else row = next;
   }
-  lines.push(row);
-  lines.slice(0, max).forEach((l, i) => g.fillText(l, x, y + i * line));
-  return y + Math.min(lines.length, max) * line;
+  return [...lines, row];
+};
+
+/** Set text in a box, from `size` down to whatever fits. Returns the y under the last line. */
+const fitted = (g, text, x, y, w, h, size, weight = 600, lead = 1.16) => {
+  let px = size;
+  let lines;
+  for (; px > 11; px -= 2) {
+    g.font = `${weight} ${px}px ${FONT}`;
+    lines = linesOf(g, text, w);
+    const wide = lines.some((l) => g.measureText(l).width > w);
+    if (!wide && lines.length * px * lead <= h) break;
+  }
+  g.textBaseline = 'top';
+  lines.forEach((l, i) => g.fillText(l, x, y + i * px * lead));
+  return y + lines.length * px * lead;
+};
+
+const round = (g, x, y, w, h, r, fill) => {
+  g.fillStyle = fill;
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+  g.fill();
+};
+
+/** A picture that repaints when its image, or the page's fonts, arrive. `paint` gets (g, image, w, h). */
+const painted = (w, h, src, paint, options) => {
+  const c = canvas(w, h);
+  const g = c.getContext('2d');
+  const t = texture(c, options);
+  let gone = false;
+  t.addEventListener('dispose', () => {
+    gone = true;
+  });
+  const draw = (img) => {
+    if (gone) return;
+    g.clearRect(0, 0, w, h);
+    g.textAlign = 'left';
+    paint(g, img, w, h);
+    t.needsUpdate = true;
+  };
+  draw(null);
+  Promise.all([picture(src), document.fonts?.ready]).then(([img]) => draw(img));
+  return t;
 };
 
 /** A tall wall of project pictures that the laptop scrolls through, looping. */
@@ -79,17 +131,14 @@ export function projectWall(cards) {
   const g = c.getContext('2d');
   g.fillStyle = '#0b0c12';
   g.fillRect(0, 0, c.width, c.height);
-  const t = texture(c);
+  const t = texture(c, { model: true });
   t.wrapT = THREE.RepeatWrapping;
   const shown = cards.filter((d) => d.projectImage).slice(0, rows * cols);
   for (let i = 0; i < rows * cols; i++) {
     const d = shown[i % shown.length];
     const x = gap + (i % cols) * (tw + gap);
     const y = gap / 2 + Math.floor(i / cols) * (th + gap);
-    g.fillStyle = '#171923';
-    g.beginPath();
-    g.roundRect(x, y, tw, th, 12);
-    g.fill();
+    round(g, x, y, tw, th, 12, '#171923');
     picture(d.projectImage).then((img) => {
       if (!img) return;
       g.save();
@@ -104,104 +153,250 @@ export function projectWall(cards) {
   return t;
 }
 
-/** One picture, or a title where a card has none, filling a screen of this size. */
-export function onePicture(w, h) {
+/** The laptop's screen with one tool open: its picture, or its key's icon grown large where it has none. */
+export function toolScreen() {
+  const [w, h] = [1280, 800];
   const c = canvas(w, h);
   const g = c.getContext('2d');
-  const t = texture(c);
+  const t = texture(c, { model: true });
   let turn = 0;
-  t.show = (card, color = '#5fd66a') => {
+  t.show = ({ card }, hue) => {
     const mine = ++turn;
-    const plain = () => {
-      g.fillStyle = '#0d0f17';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = color;
-      g.fillRect(w * 0.08, h * 0.2, w * 0.05, h * 0.012);
-      g.fillStyle = '#f2f3f8';
-      g.font = `600 ${Math.round(h * 0.1)}px ${FONT}`;
-      const y = wrap(g, card.title, w * 0.08, h * 0.36, w * 0.84, h * 0.12, 3);
-      g.fillStyle = '#9ea3b8';
-      g.font = `400 ${Math.round(h * 0.05)}px ${FONT}`;
-      wrap(g, card.note || card.date || '', w * 0.08, y, w * 0.84, h * 0.07, 2);
-      t.needsUpdate = true;
-    };
-    if (!card.projectImage) return plain();
-    return picture(card.projectImage).then((img) => {
+    const icon = iconOf(card.title, '#0b0c12', 512);
+    Promise.all([picture(card.projectImage), picture(icon)]).then(
+      ([img, mark]) => {
+        if (mine !== turn) return;
+        if (img) {
+          whole(g, img, 0, 0, w, h);
+        } else {
+          g.fillStyle = hue;
+          g.fillRect(0, 0, w, h);
+          if (mark) g.drawImage(mark, w * 0.08, h * 0.12, h * 0.36, h * 0.36);
+          g.fillStyle = '#0b0c12';
+          fitted(g, card.title, w * 0.08, h * 0.56, w * 0.84, h * 0.34, 120);
+        }
+        t.needsUpdate = true;
+      }
+    );
+  };
+  return t;
+}
+
+/** One picture sheet for the keys: letters for the typing side, or an icon tile per tool. */
+export function keySheet(cells, cols, rows, paint) {
+  const S = 160;
+  const c = canvas(cols * S, rows * S);
+  const g = c.getContext('2d');
+  const t = texture(c);
+  const draw = () => {
+    cells.forEach((cell, i) => {
+      const x = (i % cols) * S;
+      const y = Math.floor(i / cols) * S;
+      g.save();
+      g.translate(x, y);
+      paint(g, cell, S, () => {
+        t.needsUpdate = true;
+      });
+      g.restore();
+    });
+    t.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.ready.then(draw);
+  return t;
+}
+
+export const letterCell = (g, letter, S) => {
+  g.clearRect(0, 0, S, S);
+  g.fillStyle = '#dfe3f2';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `500 ${S * 0.42}px ${FONT}`;
+  g.fillText(letter, S / 2, S / 2);
+};
+
+export const iconCell = (g, { title, color }, S, done) => {
+  round(g, 0, 0, S, S, S * 0.16, color);
+  const at = g.getTransform();
+  picture(iconOf(title, '#0b0c12')).then((img) => {
+    if (!img) return;
+    g.save();
+    g.setTransform(at);
+    round(g, 0, 0, S, S, S * 0.16, color);
+    g.drawImage(img, S * 0.21, S * 0.21, S * 0.58, S * 0.58);
+    g.restore();
+    done();
+  });
+};
+
+/** A photo print: the picture in a white border, with its caption written under it. */
+export const photoPrint = ({ card, caption }) =>
+  painted(400, 470, card.projectImage || card.companyLogo, (g, img, w, h) => {
+    round(g, 0, 0, w, h, 8, '#f6f3ea');
+    g.fillStyle = PLATE;
+    g.fillRect(24, 24, w - 48, 340);
+    if (img)
+      (card.projectImage ? cover : contain)(
+        g,
+        img,
+        card.projectImage ? 24 : 60,
+        card.projectImage ? 24 : 60,
+        w - (card.projectImage ? 48 : 120),
+        card.projectImage ? 340 : 268
+      );
+    g.fillStyle = INK;
+    fitted(g, caption || '', 28, 382, w - 56, 70, 58, 600);
+  });
+
+/** What the photo frame shows: the picture alone, whole. */
+export function framePicture() {
+  const [w, h] = [1024, 740];
+  const c = canvas(w, h);
+  const g = c.getContext('2d');
+  const t = texture(c, { model: true });
+  let turn = 0;
+  t.show = ({ card }) => {
+    const mine = ++turn;
+    picture(card.projectImage || card.companyLogo).then((img) => {
       if (mine !== turn) return;
-      if (!img) return plain();
-      cover(g, img, 0, 0, w, h);
+      g.fillStyle = PLATE;
+      g.fillRect(0, 0, w, h);
+      if (img && card.projectImage) cover(g, img, 0, 0, w, h);
+      else if (img) contain(g, img, 160, 140, w - 320, h - 280);
       t.needsUpdate = true;
     });
   };
   return t;
 }
 
-/** The notebook's top page: the list of papers, or one paper's title page. */
-export function paperPage() {
-  const W = 768;
-  const H = 1035;
-  const c = canvas(W, H);
-  const g = c.getContext('2d');
-  const t = texture(c);
-  const paper = () => {
-    g.fillStyle = '#f4efe4';
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = '#1c2140';
-    g.textBaseline = 'alphabetic';
-  };
-  t.list = (cards) => {
-    paper();
-    g.font = `700 64px ${FONT}`;
-    g.fillText('Papers', 64, 128);
-    let y = 200;
-    for (const d of cards) {
-      if (y > H - 70) break;
-      g.fillStyle = '#5c63a0';
-      g.font = `600 22px ${FONT}`;
-      g.fillText((d.date.match(/\d{4}/) || [''])[0], 64, y);
+/** A page of the notebook: a paper's title page, or the whole list. */
+export const paperPage = (item, all) =>
+  painted(
+    768,
+    1002,
+    null,
+    (g, _, W, H) => {
+      g.fillStyle = '#f4efe4';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgb(92 99 160 / 0.13)';
+      for (let y = 60; y < H; y += 44) g.fillRect(0, y, W, 2);
       g.fillStyle = '#1c2140';
-      g.font = `500 25px ${FONT}`;
-      y = wrap(g, d.title, 146, y, W - 210, 31, 2) + 17;
-    }
-    t.needsUpdate = true;
-  };
-  t.show = (d) => {
-    paper();
-    g.fillStyle = '#5c63a0';
-    g.font = `600 28px ${FONT}`;
-    g.fillText([d.date].join(''), 64, 130);
-    g.fillStyle = '#1c2140';
-    g.font = `700 58px ${FONT}`;
-    let y = wrap(g, d.title, 64, 220, W - 128, 66, 7) + 14;
-    g.fillStyle = '#5c63a0';
-    g.font = `500 27px ${FONT}`;
-    y = wrap(g, d.volume || '', 64, y, W - 128, 36, 2) + 26;
-    g.fillStyle = '#1c2140';
-    g.font = `400 32px ${FONT}`;
-    wrap(g, d.description || '', 64, y, W - 128, 44, 6);
-    t.needsUpdate = true;
-  };
+      if (!item) {
+        let y = fitted(g, 'Papers', 60, 56, W - 120, 110, 92, 700) + 18;
+        for (const { card } of all) {
+          if (y > H - 60) break;
+          g.fillStyle = '#5c63a0';
+          fitted(g, yearsOf(card.date), 60, y, 90, 30, 25);
+          g.fillStyle = '#1c2140';
+          y = fitted(g, card.title, 146, y, W - 206, 66, 28, 500) + 14;
+        }
+        return;
+      }
+      const { card } = item;
+      g.fillStyle = '#5c63a0';
+      fitted(g, yearsOf(card.date), 60, 64, 400, 60, 50);
+      g.fillStyle = '#1c2140';
+      fitted(g, card.title, 60, 158, W - 120, 610, 112, 700, 1.08);
+      g.fillStyle = '#5c63a0';
+      fitted(g, card.volume || '', 60, H - 176, W - 120, 120, 42, 500);
+    },
+    { model: true }
+  );
+
+/** A pass on a lanyard: the event's picture and its name. */
+export const eventPass = ({ card }, hue) =>
+  painted(480, 640, card.projectImage || card.companyLogo, (g, img, w, h) => {
+    round(g, 0, 0, w, h, 34, '#f6f5f1');
+    g.save();
+    g.beginPath();
+    g.roundRect(0, 0, w, h, 34);
+    g.clip();
+    g.fillStyle = hue;
+    g.fillRect(0, 0, w, 64);
+    g.fillStyle = PLATE;
+    g.fillRect(0, 64, w, 300);
+    if (img && card.projectImage) cover(g, img, 0, 64, w, 300);
+    else if (img) contain(g, img, 90, 104, w - 180, 220);
+    g.restore();
+    round(g, w / 2 - 46, 22, 92, 20, 10, '#2a2320');
+    g.fillStyle = INK;
+    fitted(g, card.title, 30, 386, w - 60, 168, 48, 700, 1.1);
+    g.fillStyle = '#5b5f70';
+    const where = [card.location, yearsOf(card.date)].filter(Boolean);
+    fitted(g, where.join(', '), 30, 578, w - 60, 40, 30, 500);
+  });
+
+/** A slide of the Lab: the project's picture over its name. */
+export const labSlide = ({ card }) =>
+  painted(720, 520, card.projectImage, (g, img, w, h) => {
+    round(g, 0, 0, w, h, 26, '#f4f2ec');
+    g.save();
+    g.beginPath();
+    g.roundRect(22, 22, w - 44, h - 122, 14);
+    g.clip();
+    g.fillStyle = '#1b1d2b';
+    g.fillRect(22, 22, w - 44, h - 122);
+    if (img) whole(g, img, 22, 22, w - 44, h - 122);
+    g.restore();
+    g.fillStyle = INK;
+    fitted(g, card.title, 30, h - 78, w - 60, 58, 46);
+  });
+
+/** A road sign: who, and when. */
+export const roadSign = ({ card }) =>
+  painted(640, 420, card.companyLogo, (g, img, w, h) => {
+    round(g, 0, 0, w, h, 40, '#f6f5f1');
+    round(g, 14, 14, w - 28, h - 28, 28, PLATE);
+    if (img) contain(g, img, 70, 34, w - 140, 224);
+    g.textAlign = 'center';
+    g.fillStyle = '#fff';
+    fitted(g, yearsOf(card.date), w / 2, 284, w - 80, 100, 84, 700);
+  });
+
+/** The two faces of a medal: the logo of who gave it, and the year. */
+export const medalFront = ({ card }) =>
+  painted(360, 360, card.companyLogo, (g, img, w) => {
+    g.fillStyle = '#caa04a';
+    g.fillRect(0, 0, w, w);
+    g.fillStyle = PLATE;
+    g.beginPath();
+    g.arc(w / 2, w / 2, w * 0.42, 0, 7);
+    g.fill();
+    if (img) contain(g, img, w * 0.18, w * 0.18, w * 0.64, w * 0.64);
+  });
+export const medalBack = ({ card }, hue) => {
+  const t = painted(360, 360, null, (g, _, w) => {
+    g.fillStyle = '#caa04a';
+    g.fillRect(0, 0, w, w);
+    g.fillStyle = hue;
+    g.beginPath();
+    g.arc(w / 2, w / 2, w * 0.42, 0, 7);
+    g.fill();
+    g.fillStyle = '#0b0c14';
+    g.textAlign = 'center';
+    fitted(g, yearsOf(card.date), w / 2, w * 0.36, w * 0.6, w * 0.32, 90, 700);
+  });
+  t.center.set(0.5, 0.5);
+  t.rotation = Math.PI; // a cylinder's far face hangs upside down
   return t;
-}
+};
 
 /** The printer's display: how far the print has got. */
 export function printerDisplay() {
   const c = canvas(256, 64);
   const g = c.getContext('2d');
-  const t = texture(c);
-  let last = -1;
-  t.show = (done) => {
+  const t = texture(c, { model: true });
+  let last = null;
+  t.show = (done, name) => {
     const n = Math.round(done * 100);
-    if (n === last) return;
-    last = n;
+    if (`${n}${name}` === last) return;
+    last = `${n}${name}`;
     g.fillStyle = '#05121c';
     g.fillRect(0, 0, 256, 64);
     g.fillStyle = '#3fb4ff';
-    g.fillRect(12, 46, 232 * done, 6);
-    g.font = `600 26px ${FONT}`;
-    g.fillText(n < 100 ? `Printing ${n}%` : 'Centi-seed', 12, 34);
+    g.fillRect(12, 50, 232 * done, 6);
+    fitted(g, n < 100 ? `Printing ${n}%` : name, 12, 12, 232, 32, 27);
     t.needsUpdate = true;
   };
-  t.show(1);
   return t;
 }

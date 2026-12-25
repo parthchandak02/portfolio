@@ -2,8 +2,10 @@
 // the first. Their colours run through the spectrum in the same order, so the prism's rainbow is the menu.
 //   object    the node in public/desk/desk.glb (the prism is drawn in code)
 //   sections  the card folders it shows (src/content/cards/<section>/, or the Lab)
-//   view      where the camera goes: what it looks at, how far away, and its angles in degrees
-//             (turn: 0 is from the front, positive from the right; rise: 90 is from straight above)
+//   tip       what to try on the object, said once under the reader
+//   view      where the camera looks from, in degrees (turn: 0 is from the front, positive from the right;
+//             rise: 90 is from straight above), and the box, [centre, size] in scene units, that has to stay
+//             in sight. The distance follows from the window (`fit`), so nothing is cut off at any size.
 export const STATIONS = [
   {
     id: 'work',
@@ -13,7 +15,15 @@ export const STATIONS = [
     line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
     color: '#ff5a52',
     sections: ['experience', 'education'],
-    view: { target: [-5.0, 0.8, 2.85], distance: 10.4, turn: 12, rise: 22 },
+    tip: 'Drag to drive along the road',
+    view: {
+      turn: 6,
+      rise: 17,
+      box: [
+        [-5.4, 1.75, 4.85],
+        [4.3, 3.5, 2.2],
+      ],
+    },
   },
   {
     id: 'talks',
@@ -23,7 +33,15 @@ export const STATIONS = [
     line: 'A keynote, hackathon judging, peer review and press.',
     color: '#ff8a3c',
     sections: ['speaking', 'judging', 'media'],
-    view: { target: [-7.75, 1.2, 0.9], distance: 9, turn: 6, rise: 18 },
+    tip: 'Drag to turn the ring of passes',
+    view: {
+      turn: 8,
+      rise: 16,
+      box: [
+        [-5.2, 1.3, 2.8],
+        [3.3, 2.7, 1.8],
+      ],
+    },
   },
   {
     id: 'invention',
@@ -33,7 +51,15 @@ export const STATIONS = [
     line: 'Named inventor on a published patent application for autonomous vehicle cabins.',
     color: '#ffc02e',
     sections: ['patent'],
-    view: { target: [-7.35, 1.5, -2.35], distance: 9.6, turn: 40, rise: 20 },
+    tip: 'Tap the headphones to take them apart',
+    view: {
+      turn: 24,
+      rise: 14,
+      box: [
+        [-7.35, 1.95, -2.35],
+        [5, 3.9, 1.6],
+      ],
+    },
   },
   {
     id: 'impact',
@@ -43,7 +69,15 @@ export const STATIONS = [
     line: 'Schools, sheds and fences built with other people.',
     color: '#d9e04a',
     sections: ['impact'],
-    view: { target: [-2.75, 0.85, -3.75], distance: 6.8, turn: 4, rise: 16 },
+    tip: 'Pick a print and the frame turns to it',
+    view: {
+      turn: 0,
+      rise: 44,
+      box: [
+        [-3.45, 0.75, -2.5],
+        [3.7, 1.5, 3],
+      ],
+    },
   },
   {
     id: 'code',
@@ -53,7 +87,15 @@ export const STATIONS = [
     line: 'Working tools I built and use.',
     color: '#5fd66a',
     sections: ['tools'],
-    view: { target: [0, 1.2, -1.6], distance: 9.2, turn: -7, rise: 20 },
+    tip: 'Press a key to open its project',
+    view: {
+      turn: 0,
+      rise: 63,
+      box: [
+        [0, 0.25, -2.4],
+        [3.9, 0.5, 5.1],
+      ],
+    },
   },
   {
     id: 'honors',
@@ -63,17 +105,33 @@ export const STATIONS = [
     line: 'Awards, scholarships and memberships.',
     color: '#35d3b4',
     sections: ['awards', 'memberships'],
-    view: { target: [3.15, 1.0, -4.0], distance: 7.8, turn: -6, rise: 15 },
+    tip: 'Tap a medal to bring it forward',
+    view: {
+      turn: -4,
+      rise: 13,
+      box: [
+        [3.15, 1.95, -3.6],
+        [4.2, 3.9, 1.4],
+      ],
+    },
   },
   {
     id: 'build',
     name: 'Build',
     object: 'printer',
     thing: '3D printer',
-    line: 'Robots, rigs and research builds. On the bed: Centi-seed, which walks its plant to the sun.',
+    line: 'Robots, rigs and research builds, each printed while you watch.',
     color: '#3fb4ff',
     sections: ['projects'],
-    view: { target: [5.9, 1.9, -1.8], distance: 13.4, turn: 6, rise: 19 },
+    tip: 'Pick a project and it prints',
+    view: {
+      turn: -8,
+      rise: 24,
+      box: [
+        [6.1, 2.1, -2.2],
+        [4.2, 4.2, 3],
+      ],
+    },
   },
   {
     id: 'research',
@@ -83,7 +141,15 @@ export const STATIONS = [
     line: 'Papers on robots, haptics, prototyping and care.',
     color: '#6d86ff',
     sections: ['research'],
-    view: { target: [1.5, 0.3, 2.35], distance: 8, turn: 4, rise: 60 },
+    tip: 'Drag the page to turn it',
+    view: {
+      turn: 2,
+      rise: 66,
+      box: [
+        [1.5, 0.3, 2.45],
+        [2.9, 0.6, 3.2],
+      ],
+    },
   },
   {
     id: 'lab',
@@ -93,7 +159,15 @@ export const STATIONS = [
     line: 'Explorations of art, data and motion.',
     color: '#b57bff',
     sections: ['lab'],
-    view: { target: [-1.9, 0.5, 0.9], distance: 8.6, turn: 12, rise: 30 },
+    tip: 'Drag to pull the next one out of the prism',
+    view: {
+      turn: 6,
+      rise: 22,
+      box: [
+        [-0.35, 1.2, 1.1],
+        [5.2, 2.5, 1.4],
+      ],
+    },
   },
 ];
 
@@ -106,24 +180,65 @@ export const neighbour = (id, step) => {
   return STATIONS[(i + step + STATIONS.length) % STATIONS.length];
 };
 
-// Where the camera sits for a view, in scene units (y up, the visitor at +z)
-export const eyeOf = ({ target, distance, turn, rise }) => {
-  const t = (turn * Math.PI) / 180;
-  const r = (rise * Math.PI) / 180;
-  return [
-    target[0] + distance * Math.sin(t) * Math.cos(r),
-    target[1] + distance * Math.sin(r),
-    target[2] + distance * Math.cos(t) * Math.cos(r),
+const rad = (d) => (d * Math.PI) / 180;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+export const FOV = 28;
+
+/** The unit vector from what a view looks at to the camera (y up, the visitor at +z). */
+export const towards = ({ turn, rise }) => [
+  Math.sin(rad(turn)) * Math.cos(rad(rise)),
+  Math.sin(rad(rise)),
+  Math.cos(rad(turn)) * Math.cos(rad(rise)),
+];
+
+/**
+ * How far back the camera stands so that all of the view's box shows in the part of the window that `inset`
+ * (pixels covered at the left, top, right and bottom) leaves free. For each corner c of the box, seen from
+ * distance D, c lands |c.right| * k / (D - c.out) pixels from the middle; that must not pass half the free width.
+ */
+export const fit = (view, width, height, inset, air = 14) => {
+  const out = towards(view);
+  const right = [Math.cos(rad(view.turn)), 0, -Math.sin(rad(view.turn))];
+  const up = [
+    out[1] * right[2] - out[2] * right[1],
+    out[2] * right[0] - out[0] * right[2],
+    out[0] * right[1] - out[1] * right[0],
   ];
+  const k = height / 2 / Math.tan(rad(FOV / 2));
+  const halfW = Math.max(60, (width - inset.left - inset.right) / 2 - air);
+  const halfH = Math.max(60, (height - inset.top - inset.bottom) / 2 - air);
+  const [w, h, d] = view.box[1].map((v) => v / 2);
+  let distance = 0;
+  for (const x of [-w, w])
+    for (const y of [-h, h])
+      for (const z of [-d, d]) {
+        const c = [x, y, z];
+        distance = Math.max(
+          distance,
+          dot(c, out) + (Math.abs(dot(c, right)) * k) / halfW,
+          dot(c, out) + (Math.abs(dot(c, up)) * k) / halfH
+        );
+      }
+  return distance;
 };
 
-/** The whole desk, from far enough back that it fits a window of this shape. */
-export const overview = (aspect) => ({
-  target: aspect < 0.8 ? [-0.2, 0.4, 0.2] : [0, 0.95, 0.15],
-  distance:
-    aspect < 0.8
-      ? 19 / Math.max(aspect, 0.42) - 1
-      : Math.max(26, 41 / Math.max(aspect, 0.8)),
-  turn: 0,
-  rise: aspect < 0.8 ? 50 : 38,
-});
+/** The whole desk. A tall window can't hold it at a useful size, so there it shows the middle and a drag slides along. */
+export const overview = (aspect) =>
+  aspect < 0.8
+    ? {
+        turn: 0,
+        rise: 56,
+        box: [
+          [-0.6, 0.6, 0.6],
+          [8.8, 2.4, 11],
+        ],
+      }
+    : {
+        turn: 0,
+        rise: 38,
+        box: [
+          [0, 1.6, 0.6],
+          [17.6, 3.4, 10.6],
+        ],
+      };

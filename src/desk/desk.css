@@ -228,185 +228,859 @@ body {
   opacity: 1;
 }
 
-/* The panel */
+/* The reader: a station's words. This part is the layout that all three looks share. */
 
-.desk-panel {
+.reader {
   position: fixed;
-  top: 20px;
   right: 20px;
-  bottom: 20px;
-  width: 420px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 400px;
+  max-height: calc(100vh - 170px);
   display: flex;
   flex-direction: column;
-  border-radius: 24px;
-  background: var(--desk-panel);
-  backdrop-filter: blur(18px);
-  animation: desk-panel-in 0.55s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  color: var(--ink, var(--desk-ink));
 }
 
-@keyframes desk-panel-in {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-}
-
-.desk-panel > header {
+.reader__screen {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 24px 20px 16px 26px;
-}
-
-.desk-panel h2 {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
-.desk-panel h2::after {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 5px;
-  margin-top: 12px;
-  border-radius: 3px;
-  background: var(--hue);
-}
-
-.desk-panel header p {
-  margin: 12px 0 0;
-  color: var(--desk-dim);
-}
-
-.desk-panel__body {
-  flex: 1;
+  flex-direction: column;
   min-height: 0;
+}
+
+.reader header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px 6px 24px;
+}
+
+.reader h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.desk .reader__count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--lift, var(--desk-lift));
+  font-variant-numeric: tabular-nums;
+}
+
+.reader .desk-round {
+  background: var(--lift, var(--desk-lift));
+}
+
+.reader__stage {
+  position: relative;
+  display: grid;
+  min-height: 236px;
+}
+
+.reader article {
+  padding: 12px 24px 18px;
+}
+
+.reader article > p {
+  margin: 0;
+}
+
+.reader__meta {
+  color: var(--dim, var(--desk-dim));
+}
+
+.reader article h3 {
+  position: relative;
+  margin: 6px 0 12px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.reader__word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.reader__word i {
+  display: inline-block;
+  font-style: normal;
+}
+
+.reader article > .reader__words {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.reader__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader__facts li {
+  padding: 4px 11px 5px;
+  border-radius: 99px;
+  background: var(--lift, var(--desk-lift));
+  font-size: 15px;
+}
+
+.reader article a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--hue);
+  color: #0b0c14;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader__list {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 14px 16px;
+  max-height: min(50vh, 460px);
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
   scrollbar-width: thin;
 }
 
-.desk-panel h3 {
-  margin: 18px 12px 6px;
+.reader__list h3 {
+  margin: 14px 12px 4px;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--desk-dim);
+  font-weight: 500;
+  color: var(--dim, var(--desk-dim));
 }
 
-.desk-panel ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.desk-card {
-  border-radius: 16px;
-  transition: background 0.2s;
-}
-
-.desk-card.is-open,
-.desk-card:hover {
-  background: var(--desk-lift);
-}
-
-.desk .desk-card > button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 12px;
-  text-align: left;
-}
-
-.desk-card img {
-  flex: none;
-  width: 72px;
-  height: 54px;
-  object-fit: cover;
-  border-radius: 9px;
-}
-
-.desk-card strong {
+.desk .reader__list button {
   display: block;
-  font-weight: 600;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 500;
   line-height: 1.3;
 }
 
-.desk-card small {
+.reader__list small {
   display: block;
-  margin-top: 2px;
   font-size: 14px;
-  color: var(--desk-dim);
+  font-weight: 400;
+  color: var(--dim, var(--desk-dim));
 }
 
-.desk-card__more {
-  padding: 0 14px 14px;
+.desk .reader__list button:hover,
+.desk .reader__list [aria-current] {
+  background: var(--lift, var(--desk-lift));
 }
 
-.desk-card__more p {
-  margin: 0 0 8px;
+.reader__controls {
+  position: relative;
+  padding: 4px 14px 14px;
 }
 
-.desk-dim {
-  font-size: 14px;
-  color: var(--desk-dim);
-}
-
-.desk-card__more a {
-  display: inline-flex;
+.reader__scrub {
+  display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
-  color: inherit;
-  font-weight: 600;
-  text-decoration-color: var(--hue);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
 }
 
-.desk-panel nav {
+.desk .reader__step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border-radius: 14px;
+}
+
+.desk .reader__step:hover {
+  background: var(--lift, var(--desk-lift));
+}
+
+.desk .reader__step:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.reader__track {
+  flex: 1;
+  display: flex;
+  height: 52px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.reader__track span {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.reader__track span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 2px;
+  height: 28px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: calc(0.3 + 0.6 * var(--near));
+  transform: scaleY(calc(0.3 + 0.7 * var(--near)));
+  transform-origin: bottom;
+  transition: transform 0.16s ease-out;
+}
+
+.reader nav {
   display: flex;
   gap: 8px;
-  padding: 12px 14px 14px;
-  border-top: 1px solid var(--desk-line);
+  margin-top: 6px;
 }
 
-.desk .desk-panel nav button {
+.desk .reader nav button {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  border-radius: 14px;
-  background: var(--desk-lift);
+  border-radius: 16px;
+  background: var(--lift, var(--desk-lift));
   font-weight: 600;
+  transition: background 0.2s;
 }
 
-.desk .desk-panel nav button:hover {
+.desk .reader nav button:hover {
   background: var(--to);
   color: #0b0c14;
 }
 
-@media (min-width: 820px) {
-  .is-reading .desk-spectrum {
-    left: calc(50vw - 220px);
-    max-width: calc(100vw - 480px);
-  }
+/* The three looks, in the corner */
 
-  .is-reading .desk-tools {
+.desk-looks {
+  display: flex;
+  margin-right: 4px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--desk-panel);
+}
+
+.desk .desk-looks button {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font-size: 15px;
+}
+
+.desk .desk-looks [aria-pressed='true'] {
+  background: var(--desk-ink);
+  color: var(--desk-bg);
+}
+
+/* What to try, said once */
+.desk-hint {
+  position: fixed;
+  left: calc((100vw - var(--right)) / 2);
+  bottom: calc(var(--bottom) - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 14px 5px;
+  border-radius: 99px;
+  background: var(--desk-panel);
+  font-size: 15px;
+  color: var(--ink, var(--desk-ink));
+  pointer-events: none;
+  animation: desk-hint 8s 1.2s both;
+}
+
+@keyframes desk-hint {
+  0%,
+  100% {
     opacity: 0;
-    visibility: hidden;
+  }
+  10%,
+  88% {
+    opacity: 1;
   }
 }
 
-/* With the panel open there is less room: the names give way to their colours */
-@media (min-width: 820px) and (max-width: 1240px) {
+/* ---------- Glass: a drop of the station's colour that follows the pointer and wobbles as items change */
+
+[data-look='glass'] .reader {
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--hue) 9%, rgb(12 14 28 / 0.62));
+  backdrop-filter: blur(26px) saturate(1.7);
+  box-shadow:
+    0 30px 70px -20px rgb(0 0 0 / 0.65),
+    inset 0 0 26px rgb(0 0 0 / 0.35);
+  animation: glass-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+.desk-day [data-look='glass'] .reader {
+  background: color-mix(in srgb, var(--hue) 16%, rgb(250 250 253 / 0.72));
+  box-shadow:
+    0 30px 70px -24px rgb(20 24 40 / 0.5),
+    inset 0 0 26px rgb(255 255 255 / 0.5);
+}
+
+@keyframes glass-in {
+  0% {
+    opacity: 0;
+    border-radius: 60% 40% 55% 45% / 45% 60% 40% 55%;
+    scale: 0.72;
+  }
+  55% {
+    opacity: 1;
+    border-radius: 44px 30px 48px 28px / 30px 46px 28px 50px;
+    scale: 1.02;
+  }
+}
+
+.reader__back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-look='glass'] .reader__back i {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--hue) 62%, transparent),
+    transparent
+  );
+}
+
+[data-look='glass'] .reader__back i:first-child {
+  left: -160px;
+  top: -160px;
+  opacity: 0.75;
+  transform: translate(var(--mx, 330px), var(--my, 40px));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-look='glass'] .reader__back i:last-child {
+  right: -90px;
+  bottom: -150px;
+  opacity: 0.5;
+  animation: glass-drift 11s ease-in-out infinite alternate;
+}
+
+@keyframes glass-drift {
+  to {
+    transform: translate(-230px, -40px) scale(1.25);
+  }
+}
+
+[data-look='glass'] .reader__word i {
+  animation: glass-letter 0.7s calc(var(--n) * 14ms)
+    cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+@keyframes glass-letter {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.5em) scale(1.3, 0.7);
+  }
+}
+
+[data-look='glass'] .reader__track b {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 16px;
+  height: 40px;
+  margin-left: -8px;
+  border-radius: 8px;
+  background: var(--hue);
+}
+
+/* ---------- Paper: a loose sheet under tape, a label-maker name and a tape measure */
+
+[data-look='paper'] {
+  --sheet: #f3eddf;
+  --desk-panel: #f3eddf;
+}
+
+[data-look='paper'] .reader {
+  --ink: #20222e;
+  --dim: #5d5a52;
+  --lift: rgb(32 34 46 / 0.08);
+  width: 410px;
+  animation: paper-in 0.7s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    rotate: 9deg;
+    translate: 120px -60px;
+  }
+}
+
+[data-look='paper'] .reader__back {
+  overflow: visible;
+}
+
+[data-look='paper'] .reader__back i {
+  position: absolute;
+  inset: 26px 6px 72px;
+  border-radius: 3px;
+  background: #e6dfce;
+  box-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.5);
+  rotate: 2.2deg;
+}
+
+[data-look='paper'] .reader__back i:last-child {
+  background: #ece5d5;
+  rotate: -1.3deg;
+}
+
+[data-look='paper'] .reader header {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -18px;
+  padding: 0 10px 0 0;
+}
+
+[data-look='paper'] .reader h2 {
+  flex: none;
+  margin: 0 auto 0 -12px;
+  padding: 7px 20px 9px;
+  background: color-mix(in srgb, var(--hue) 78%, #1a1410);
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 0 1px #fff,
+    0 1px 2px rgb(0 0 0 / 0.35);
+  rotate: -3deg;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98.5% 25%,
+    100% 50%,
+    98.5% 75%,
+    100% 100%,
+    0 100%
+  );
+}
+
+[data-look='paper'] .reader__count,
+[data-look='paper'] .reader .desk-round {
+  background: #fffaf0;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.3);
+}
+
+[data-look='paper'] .reader article,
+[data-look='paper'] .reader__list {
+  padding-top: 40px;
+  border-radius: 3px;
+  background:
+    linear-gradient(rgb(63 100 180 / 0.11) 1px, transparent 1px) 0 12px / 100%
+      26px,
+    var(--sheet);
+  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.4);
+}
+
+[data-look='paper'] .reader article h3,
+[data-look='paper'] .reader__facts,
+[data-look='paper'] .reader__meta {
+  font-family: 'Shantell Sans', 'Instrument Sans', sans-serif;
+}
+
+[data-look='paper'] .reader article h3 {
+  font-weight: 700;
+  font-size: 29px;
+}
+
+[data-look='paper'] .reader__word {
+  background: linear-gradient(var(--hue), var(--hue)) no-repeat 0 82% / 100% 34%;
+  animation: paper-mark 0.5s 0.25s ease-out backwards;
+}
+
+@keyframes paper-mark {
+  from {
+    background-size: 0% 34%;
+  }
+}
+
+[data-look='paper'] .reader__facts li {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--hue) 45%, #fff6c9);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.18);
+}
+
+[data-look='paper'] .reader__facts li:nth-child(odd) {
+  rotate: -1.6deg;
+}
+
+[data-look='paper'] .reader__facts li:nth-child(even) {
+  rotate: 1.2deg;
+}
+
+[data-look='paper'] .reader article a {
+  border-radius: 6px;
+  background: #20222e;
+  color: #fffaf0;
+}
+
+[data-look='paper'] .reader__controls {
+  padding: 14px 8px 0;
+}
+
+[data-look='paper'] .reader__scrub {
+  border-radius: 5px;
+  background: linear-gradient(#ffd83f, #f5c11d);
+  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.5);
+}
+
+[data-look='paper'] .reader__track span::before {
+  top: 0;
+  bottom: auto;
+  transform-origin: top;
+}
+
+[data-look='paper'] .reader__track b {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 0;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom: 14px solid #d5231d;
+}
+
+[data-look='paper'] .reader nav {
+  gap: 14px;
+  margin-top: 12px;
+}
+
+[data-look='paper'] .reader nav button {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--to) 72%, #fff8e0);
+  box-shadow: 0 5px 12px -3px rgb(0 0 0 / 0.45);
+  transition: rotate 0.2s;
+}
+
+[data-look='paper'] .reader nav button:first-child {
+  rotate: -1.2deg;
+}
+
+[data-look='paper'] .reader nav button:hover {
+  rotate: 2deg;
+}
+
+[data-look='paper'] .desk-labels i,
+[data-look='paper'] .desk-spectrum,
+[data-look='paper'] .desk-hint,
+[data-look='paper'] .desk-looks {
+  color: #20222e;
+}
+
+[data-look='paper'] .desk-labels i {
+  border-radius: 2px;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
+  border-bottom: 4px solid var(--hue);
+}
+
+[data-look='paper'] .desk-looks,
+[data-look='paper'] .desk-looks button {
+  border-radius: 4px;
+}
+
+[data-look='paper'] .desk-looks [aria-pressed='true'] {
+  background: #20222e;
+  color: #fffaf0;
+}
+
+[data-look='paper'] .desk-spectrum {
+  gap: 4px;
+  padding: 0;
+  background: none;
+}
+
+[data-look='paper'] .desk-spectrum button {
+  padding-bottom: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--hue) 72%, #fff8e0);
+  box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.45);
+  transition:
+    translate 0.2s,
+    rotate 0.2s;
+}
+
+[data-look='paper'] .desk-spectrum button::before {
+  content: none;
+}
+
+[data-look='paper'] .desk-spectrum button:hover,
+[data-look='paper'] .desk-spectrum .is-on,
+[data-look='paper'] .desk-spectrum [aria-current] {
+  translate: 0 -10px;
+  rotate: -2deg;
+}
+
+/* ---------- Gadget: a small machine with a lit display, a knob and keys that go down */
+
+[data-look='gadget'] .reader {
+  --ink: #1b1d22;
+  padding: 14px;
+  border-radius: 34px;
+  background: linear-gradient(165deg, #f4f1ea, #d9d5cb);
+  box-shadow:
+    0 34px 70px -22px rgb(0 0 0 / 0.75),
+    inset 0 2px 0 #fff,
+    inset 0 -7px 0 #bcb7ab;
+  animation: gadget-in 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) backwards;
+}
+
+@keyframes gadget-in {
+  from {
+    opacity: 0;
+    translate: 0 90px;
+  }
+}
+
+[data-look='gadget'] .reader__screen {
+  --ink: color-mix(in srgb, var(--hue) 62%, #fff);
+  --dim: color-mix(in srgb, var(--hue) 45%, #8d97a5);
+  --lift: color-mix(in srgb, var(--hue) 18%, transparent);
+  overflow: hidden;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--hue) 9%, #07090d);
+  color: var(--ink);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  box-shadow:
+    inset 0 5px 16px #000,
+    0 1px 0 #fff;
+}
+
+/* The display's dots */
+[data-look='gadget'] .reader__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent 2px, rgb(0 0 0 / 0.3) 2px) 0 0 / 3px 3px,
+    linear-gradient(90deg, transparent 2px, rgb(0 0 0 / 0.22) 2px) 0 0 / 3px 3px;
+}
+
+[data-look='gadget'] .reader header {
+  padding: 10px 10px 0 18px;
+}
+
+[data-look='gadget'] .reader article {
+  padding: 8px 18px 16px;
+}
+
+[data-look='gadget'] .reader h2,
+[data-look='gadget'] .reader article h3 {
+  font-family: 'Doto', 'Geist Mono', monospace;
+  font-weight: 900;
+}
+
+[data-look='gadget'] .reader h2 {
+  font-size: 23px;
+}
+
+[data-look='gadget'] .reader article h3 {
+  font-size: 31px;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: wrap;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--hue) 70%, transparent);
+}
+
+.reader__ghost {
+  visibility: hidden;
+}
+
+.reader__settling {
+  position: absolute;
+  inset: 0;
+}
+
+[data-look='gadget'] .reader article > .reader__words {
+  font-size: 15.5px;
+}
+
+[data-look='gadget'] .reader__meta,
+[data-look='gadget'] .reader__facts li {
+  font-size: 14px;
+}
+
+[data-look='gadget'] .reader__facts li,
+[data-look='gadget'] .reader article a {
+  border-radius: 6px;
+}
+
+[data-look='gadget'] .reader__controls {
+  padding: 14px 4px 6px;
+}
+
+[data-look='gadget'] .reader__scrub {
+  gap: 8px;
+}
+
+.reader__knob {
+  flex: none;
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #34373f 0 52%, transparent 53%),
+    repeating-conic-gradient(#15171c 0 6deg, #3d414b 6deg 12deg);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.reader__knob::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 5px;
+  height: 18px;
+  margin-left: -2.5px;
+  border-radius: 3px;
+  background: var(--hue);
+}
+
+[data-look='gadget'] .reader__track {
+  padding: 0 4px;
+}
+
+[data-look='gadget'] .reader__track span::before {
+  bottom: 14px;
+  width: auto;
+  left: 14%;
+  right: 14%;
+  height: 24px;
+  margin: 0;
+  max-width: 14px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--hue) calc(var(--near) * 100%), #a8a396);
+  opacity: 1;
+}
+
+[data-look='gadget'] .reader__step,
+[data-look='gadget'] .reader nav button,
+[data-look='gadget'] .desk-spectrum button,
+[data-look='gadget'] .desk-looks button {
+  background: linear-gradient(#fffdf8, #e6e2d8);
+  color: #1b1d22;
+  box-shadow:
+    0 4px 0 #a9a498,
+    0 7px 10px rgb(0 0 0 / 0.28);
+  transition:
+    translate 0.08s,
+    box-shadow 0.08s;
+}
+
+[data-look='gadget'] .reader nav button {
+  border-radius: 12px;
+  border-bottom: 5px solid var(--to);
+}
+
+[data-look='gadget'] .reader nav button:hover,
+[data-look='gadget'] .reader__step:hover {
+  background: #fff;
+}
+
+[data-look='gadget'] .reader__step:active:not(:disabled),
+[data-look='gadget'] .reader nav button:active,
+[data-look='gadget'] .desk-spectrum button:active,
+[data-look='gadget'] .desk-spectrum [aria-current],
+[data-look='gadget'] .desk-looks [aria-pressed='true'] {
+  translate: 0 3px;
+  box-shadow:
+    0 1px 0 #a9a498,
+    0 2px 4px rgb(0 0 0 / 0.3);
+}
+
+[data-look='gadget'] .desk-looks,
+[data-look='gadget'] .desk-spectrum {
+  gap: 5px;
+  padding: 7px 8px 11px;
+  border-radius: 18px;
+  background: linear-gradient(#d6d2c7, #c4bfb2);
+}
+
+[data-look='gadget'] .desk-looks button,
+[data-look='gadget'] .desk-spectrum button {
+  border-radius: 10px;
+}
+
+[data-look='gadget'] .desk-looks [aria-pressed='true'] {
+  background: #ff6a3d;
+  color: #1b1d22;
+}
+
+[data-look='gadget'] .desk-spectrum button::before {
+  left: 50%;
+  right: auto;
+  bottom: 6px;
+  width: 22px;
+  margin-left: -11px;
+}
+
+[data-look='gadget'] .desk-labels i,
+[data-look='gadget'] .desk-hint {
+  border-radius: 6px;
+  background: #07090d;
+  color: color-mix(in srgb, var(--hue, #fff) 70%, #fff);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+/* ---------- Sizes */
+
+@media (min-width: 820px) {
+  .is-reading .desk-spectrum {
+    left: calc((100vw - var(--right)) / 2);
+  }
+
+  .is-reading .desk-tools a {
+    display: none;
+  }
+}
+
+/* With the reader open there is less room: the names give way to their colours */
+@media (min-width: 820px) and (max-width: 1340px) {
   .desk .desk-spectrum button {
     min-width: 0;
     padding-inline: 9px;
@@ -415,25 +1089,6 @@ body {
   .is-reading:not(.is-flat) .desk-spectrum button:not([aria-current]) {
     width: 34px;
     font-size: 0;
-  }
-}
-
-.desk-hint {
-  display: none;
-}
-
-@media (max-width: 819px) and (max-aspect-ratio: 4/5) {
-  .desk-hint {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    margin: 0;
-    text-align: center;
-    font-size: 15px;
-    color: var(--desk-dim);
-    pointer-events: none;
   }
 }
 
@@ -451,16 +1106,22 @@ body {
   }
 
   .desk-tools {
-    right: 14px;
-    top: max(14px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    top: max(10px, env(safe-area-inset-top));
+    justify-content: flex-end;
+  }
+
+  .desk:not(.is-reading) .desk-tools {
+    top: max(86px, calc(env(safe-area-inset-top) + 76px));
   }
 
   .desk-tools a {
     display: none;
   }
 
-  .is-reading .desk-name p {
-    display: none;
+  .desk-looks {
+    margin-right: auto;
   }
 
   .desk-labels i {
@@ -468,13 +1129,14 @@ body {
     font-size: 13px;
   }
 
-  .desk-spectrum {
+  .desk-spectrum,
+  [data-look] .desk-spectrum {
     left: 0;
     right: 0;
     bottom: 0;
     transform: none;
     max-width: none;
-    padding: 6px 12px max(12px, env(safe-area-inset-bottom));
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
     border-radius: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -484,34 +1146,143 @@ body {
     display: none;
   }
 
-  .desk-panel {
+  .reader {
     top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: auto;
-    height: 56%;
-    border-radius: 22px 22px 0 0;
-    animation-name: desk-sheet-in;
+    max-height: 64vh;
+    transform: none;
   }
 
-  .desk-panel > header {
-    padding: 18px 14px 10px 20px;
+  [data-look='paper'] .reader {
+    left: 12px;
+    right: 12px;
+    width: auto;
   }
 
-  .desk-panel h2 {
-    font-size: 28px;
+  [data-look='glass'] .reader {
+    border-radius: 30px 30px 0 0;
   }
 
-  .desk-panel nav {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  [data-look='gadget'] .reader {
+    padding: 10px 10px 4px;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .reader header {
+    padding: 8px 10px 0 20px;
+  }
+
+  .reader__stage {
+    min-height: 200px;
+  }
+
+  .reader article {
+    padding: 4px 20px 10px;
+  }
+
+  .reader article h3,
+  [data-look='paper'] .reader article h3,
+  [data-look='gadget'] .reader article h3 {
+    margin: 4px 0 8px;
+    font-size: 25px;
+  }
+
+  .reader article > .reader__words {
+    font-size: 16px;
+    line-height: 1.42;
+  }
+
+  .reader__facts {
+    margin-top: 10px;
+  }
+
+  .reader article a {
+    min-height: 44px;
+    margin-top: 10px;
+  }
+
+  .reader__list {
+    max-height: 42vh;
+  }
+
+  .reader__controls,
+  [data-look='gadget'] .reader__controls {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .reader__knob {
+    width: 56px;
+    height: 56px;
   }
 }
 
-@keyframes desk-sheet-in {
-  from {
-    transform: translateY(60%);
-    opacity: 0;
+/* Short windows: tighter words, and as a last resort they scroll inside the reader */
+@media (max-height: 700px) {
+  .desk .reader__stage {
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+}
+
+@media (max-width: 819px) and (max-height: 700px) {
+  .desk .reader {
+    max-height: 74vh;
+  }
+
+  .desk .reader article h3 {
+    margin-bottom: 5px;
+    font-size: 21px;
+  }
+
+  .desk .reader article > .reader__words {
+    font-size: 15px;
+    line-height: 1.36;
+  }
+
+  .reader__facts,
+  .desk .reader article a {
+    margin-top: 7px;
+  }
+
+  .desk .reader nav button {
+    min-height: 44px;
+  }
+
+  .reader__scrub {
+    height: 46px;
+  }
+}
+
+/* A phone on its side: the reader takes the whole height, and the menu waits outside */
+@media (min-width: 820px) and (max-height: 500px) {
+  .desk .reader {
+    top: 8px;
+    right: 8px;
+    max-height: calc(100vh - 16px);
+    transform: none;
+  }
+
+  .desk.is-reading .desk-spectrum,
+  .desk.is-reading .desk-tools,
+  .desk.is-reading .desk-name {
+    display: none;
+  }
+
+  .desk .reader article h3 {
+    font-size: 22px;
+  }
+
+  .desk .reader__controls {
+    padding: 2px 10px 8px;
+  }
+
+  .desk .reader nav button {
+    min-height: 44px;
   }
 }
 

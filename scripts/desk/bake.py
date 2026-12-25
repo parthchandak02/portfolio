@@ -18,12 +18,14 @@ import models
 look, out = sys.argv[1:3]
 size = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 64
+# These move about on the site, so the desk must not carry their shadow
+MOVES = ['car', *(f'wheel{i}' for i in range(4)), 'aeroplane', 'furnace']
 only = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 ATLAS = {
     'desk': ['desk'],
     'mat': ['mat'],
-    'left': ['car', 'headphones', 'microphone', 'lamp', 'photo', 'torch', 'notebook'],
-    'right': ['laptop', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'trophy', 'mug', 'plant'],
+    'left': ['car', *(f'wheel{i}' for i in range(4)), 'headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'torch', 'notebook'],
+    'right': ['laptop', 'lid', 'aeroplane', 'furnace', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'trophy', 'mug', 'plant'],
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)
 models.world()
@@ -150,6 +152,9 @@ for atlas, names in ATLAS.items():
     if only and atlas not in only:
         continue
     t0 = time.time()
+    for n in MOVES:
+        if n in bpy.data.objects:  # gone once its atlas has been joined
+            bpy.data.objects[n].hide_render = atlas in ('desk', 'mat')
     img = bpy.data.images.new(atlas, size, size, float_buffer=True)
     for n in names:
         for m in obs[n].data.materials:
