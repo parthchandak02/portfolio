@@ -1,0 +1,29 @@
+---
+// The 3D desk, a draft of a new front page. It lives beside the current site and is kept out of search
+// until it replaces it. See docs/desk.md.
+import DeskApp from '../desk/DeskApp.jsx';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1020" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+    />
+    <title>Parth Chandak | The desk</title>
+  </head>
+  <body>
+    <DeskApp client:only="react">
+      <p slot="fallback" class="desk-boot">Setting up the desk</p>
+    </DeskApp>
+    <noscript>The desk needs JavaScript. <a href="/">The regular site</a> doesn't.</noscript>
+  </body>
+</html>
