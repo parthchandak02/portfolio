@@ -412,7 +412,7 @@ body {
     padding-inline: 9px;
   }
 
-  .is-reading .desk-spectrum button:not([aria-current]) {
+  .is-reading:not(.is-flat) .desk-spectrum button:not([aria-current]) {
     width: 34px;
     font-size: 0;
   }

@@ -177,6 +177,12 @@ function Panel({ station, picked, onPick, onGo, onClose }) {
   );
 }
 
+const canDraw = () => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return Boolean(gl);
+};
+
 // Without WebGL, or if the model can't load, the menu and panels still work on a plain ground
 class Sturdy extends Component {
   state = { failed: false };
@@ -208,8 +214,8 @@ export default function DeskApp() {
   const [day, setDay] = useState(
     () => new URLSearchParams(window.location.search).get('look') === 'day'
   );
-  const [ready, setReady] = useState(false);
-  const [flat, setFlat] = useState(false);
+  const [flat, setFlat] = useState(() => !canDraw());
+  const [ready, setReady] = useState(flat);
   const labels = useRef({});
   const [w, h] = useWindow();
   const station = stationOf(active);
@@ -270,29 +276,31 @@ export default function DeskApp() {
         aria-hidden="true"
         style={{ cursor: hovered ? 'pointer' : 'grab' }}
       >
-        <Sturdy
-          onFail={() => {
-            setFlat(true);
-            setReady(true);
-          }}
-        >
-          <Suspense fallback={null}>
-            <World
-              cards={cardsOf}
-              active={active}
-              hovered={hovered}
-              picked={picked}
-              panel={panel}
-              labels={labels}
-              day={day}
-              onDay={() => setDay((d) => !d)}
-              onHover={setHovered}
-              onPick={go}
-              onMiss={() => {}}
-              onReady={() => setReady(true)}
-            />
-          </Suspense>
-        </Sturdy>
+        {flat ? null : (
+          <Sturdy
+            onFail={() => {
+              setFlat(true);
+              setReady(true);
+            }}
+          >
+            <Suspense fallback={null}>
+              <World
+                cards={cardsOf}
+                active={active}
+                hovered={hovered}
+                picked={picked}
+                panel={panel}
+                labels={labels}
+                day={day}
+                onDay={() => setDay((d) => !d)}
+                onHover={setHovered}
+                onPick={go}
+                onMiss={() => {}}
+                onReady={() => setReady(true)}
+              />
+            </Suspense>
+          </Sturdy>
+        )}
       </div>
       {ready ? null : <p className="desk-boot">Setting up the desk</p>}
 
