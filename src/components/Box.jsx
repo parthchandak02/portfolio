@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { forwardRef, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { lerpC } from '../util';
+import { BOX_SCALE } from '../hooks/modeShift';
 
 const w = 1;
 const h = 1;
@@ -33,7 +34,7 @@ export const Box = forwardRef((props, ref) => {
     lerpC(inner.current.material.emissive, hovered ? 'white' : '#2a2a2c', 0.1); // dimmer at rest (cook round 6)
   });
   return (
-    <group scale={0.34} ref={ref} {...props}>
+    <group scale={BOX_SCALE} ref={ref} {...props}>
       {/* about two thirds the old size (cook round 6) */}
       <mesh
         visible={false}

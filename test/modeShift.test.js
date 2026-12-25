@@ -2,7 +2,9 @@
 // how the page fades while the scene plays. Run with `npm test`.
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
+  BOX_SCALE,
   CENTRE,
   SHATTER,
   VORTEX,
@@ -12,6 +14,7 @@ import {
   easeOutBack,
   endShift,
   modeShift,
+  sceneShiftFrame,
   shiftTime,
   smooth,
   switchMode,
@@ -414,3 +417,50 @@ test('a layer its own styles hide (the reading veil) is not faded, so it never f
     else globalThis.getComputedStyle = saved;
   }
 });
+
+test('returning to dark mode keeps the boxes at Box.jsx rest scale instead of inflating to 0.5', () => {
+  const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  const box = read('../src/components/Box.jsx');
+  const scene = read('../src/components/Scene.jsx');
+
+  // Box.jsx sets the floating cubes' resting size (0.34); Scene.jsx must use the same scale
+  // during the vortex return shift and restore rest scale once the shift finishes.
+  assert.doesNotMatch(
+    scene,
+    /boxes\.current[\s\S]*?0\.5\s*\*\s*Math\.max/,
+    'Scene.jsx hardcodes the old 0.5 box scale during vortex instead of matching Box.jsx'
+  );
+  assert.match(box, /scale=\{BOX_SCALE\}/);
+  assert.match(scene, /sceneShiftFrame\(/);
+
+  assert.equal(BOX_SCALE, 0.34);
+
+  // Before VORTEX.FORM, the dark scene stays hidden and clamps tiny initial scales
+  const early = sceneShiftFrame('vortex', VORTEX.FORM - 0.1);
+  assert.equal(early.visible, false);
+  assert.equal(early.prismScale, 0.001);
+  assert.equal(early.boxScale, BOX_SCALE * 0.001);
+  assert.equal(early.lit, 0);
+
+  // By VORTEX.END, the prism settles at 1 and the boxes settle at BOX_SCALE (0.34, not 0.5)
+  const done = sceneShiftFrame('vortex', VORTEX.END);
+  assert.equal(done.visible, true);
+  assert.equal(done.prismScale, 1);
+  assert.equal(done.boxScale, BOX_SCALE);
+  assert.equal(done.lit, 1);
+
+  // When the shift ends (null), rest scales are explicitly preserved/restored
+  assert.deepEqual(sceneShiftFrame(null, 0), {
+    visible: true,
+    overload: 0,
+    prismScale: 1,
+    boxScale: BOX_SCALE,
+    lit: 1,
+  });
+
+  // Going to light (shatter) hides once broken and keeps rest scales
+  assert.equal(sceneShiftFrame('shatter', SHATTER.BREAK - 0.05).visible, true);
+  assert.equal(sceneShiftFrame('shatter', SHATTER.BREAK).visible, false);
+  assert.equal(sceneShiftFrame('shatter', SHATTER.BREAK).boxScale, BOX_SCALE);
+});
+

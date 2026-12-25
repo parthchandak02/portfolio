@@ -8,14 +8,7 @@ import { Flare } from './Flare';
 import { Box } from './Box';
 import { calculateRefractionAngle, lerp, lerpV3 } from '../util';
 import { onPrismGlow } from '../hooks/prismGlow';
-import {
-  modeShift,
-  shiftTime,
-  SHATTER,
-  VORTEX,
-  smooth,
-  easeOutBack,
-} from '../hooks/modeShift';
+import { modeShift, shiftTime, sceneShiftFrame } from '../hooks/modeShift';
 
 const PULSE_MS = 1500; // the pulse's run from the prism to the rainbow's far end
 const CATCH_MS = 900; // the flare's swell and settle
@@ -185,24 +178,13 @@ const Scene = ({
     // Switching modes (see hooks/modeShift). To light: the beam overloads the prism, then the scene gives way
     // to its shards. To dark: the scene waits unseen until the droplets' flash, then the prism and the boxes
     // spring out of it and the light comes back on.
-    let lit = 1;
-    let overload = 0;
-    if (shift === 'shatter') {
-      const t = shiftTime();
-      overload = smooth(t / SHATTER.BREAK);
-      root.current.visible = t < SHATTER.BREAK;
-    } else if (shift === 'vortex') {
-      const k = shiftTime() - VORTEX.FORM;
-      root.current.visible = k >= 0;
-      const grow = Math.max(0.001, easeOutBack(k / 0.42));
-      prism.current?.scale.setScalar(grow);
-      boxes.current.forEach((b) =>
-        b?.scale.setScalar(
-          0.5 * Math.max(0.001, easeOutBack((k - 0.08) / 0.42))
-        )
-      );
-      lit = smooth((k - 0.2) / 0.4);
-    } else root.current.visible = true;
+    const { visible, overload, prismScale, boxScale, lit } = sceneShiftFrame(
+      shift,
+      shiftTime()
+    );
+    root.current.visible = visible;
+    prism.current?.scale.setScalar(prismScale);
+    boxes.current.forEach((b) => b?.scale.setScalar(boxScale));
     beamLight.value = lit * (1 + overload * 1.2);
 
     // Glide the highlight to the picked band's wavelength; with nothing picked, ease back to the full spectrum
