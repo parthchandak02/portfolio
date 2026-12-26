@@ -1,8 +1,8 @@
 // The desk's stations, in order around the desk: Next always moves to a neighbour, and the last leads back to
 // the first. Each takes its colour from its object, and only the open one shows it.
 //   object    the node in public/desk/desk.glb
-//   sections  the card folders it shows (src/content/cards/<section>/, or the Lab). The microcontroller takes its
-//             share of the tools and the Lab from SIGNALS in captions.js
+//   sections  the card folders it shows (src/content/cards/<section>/, or the Lab). SIGNALS and MOVED in captions.js
+//             put single cards with another object
 //   tip       what to try on the object, said once under the reader
 //   view      where the camera looks from, in degrees (turn: 0 is from the front, positive from the right;
 //             rise: 90 is from straight above), and the box, [centre, size] in scene units, that has to stay
@@ -31,7 +31,7 @@ export const STATIONS = [
     name: 'Talks',
     object: 'microphone',
     thing: 'Microphone',
-    line: 'A keynote, hackathon judging and peer review.',
+    line: 'A keynote and hackathon judging.',
     color: '#7cc98b',
     sections: ['speaking', 'judging'],
     tip: 'Drag to turn the ring of passes',
@@ -110,13 +110,13 @@ export const STATIONS = [
     line: 'Working tools I built and use.',
     color: '#a9bdd6',
     sections: ['tools'],
-    tip: 'Press a key to open its project',
+    tip: 'Tap the screen to open the next one',
     view: {
       turn: 0,
-      rise: 63,
+      rise: 27,
       box: [
-        [0, 0.25, -2.4],
-        [3.9, 0.5, 5.1],
+        [0, 1.2, -1.6],
+        [3.9, 2.5, 2.9],
       ],
     },
   },
@@ -165,7 +165,7 @@ export const STATIONS = [
     name: 'Live Data',
     object: 'electronics',
     thing: 'Microcontroller',
-    line: 'Screens for the desk, and pictures drawn from live wind, waves, air and earthquakes.',
+    line: 'Screens for the desk, and pictures drawn from weather, sea, air, earthquakes and markets.',
     color: '#5cc9a0',
     sections: ['tools', 'lab'],
     tip: 'Tap the display for the next one',
@@ -183,7 +183,7 @@ export const STATIONS = [
     name: 'Research',
     object: 'notebook',
     thing: 'Notebook',
-    line: 'Papers on robots, haptics, prototyping and care.',
+    line: 'Papers on robots, haptics, prototyping and care, and peer review.',
     color: '#7fa4f5',
     sections: ['research'],
     tip: 'Drag the page to turn it',

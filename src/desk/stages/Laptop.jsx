@@ -1,34 +1,34 @@
-// The laptop: it folds out flat, and its keys turn over and spread into one key per tool. Pressing a key
-// puts that tool on the screen.
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+// The laptop types each project's name on its own keys, and the project opens on its screen. Left alone on the
+// desk it goes through them by itself.
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {
-  iconCell,
-  keyColor,
-  keySheet,
-  letterCell,
-  projectWall,
-  toolScreen,
-} from '../screens';
-import { clamp, near, smooth, still, usePress } from './shared';
+import { codeScreen, keySheet, letterCell } from '../screens';
+import { TYPED } from '../captions';
+import { clamp, near, still, usePress } from './shared';
 import { daylight } from '../baked';
 
 const LID = (72 * Math.PI) / 180; // as modelled (scripts/desk/models.py)
+const HINGE = [0.21, -2.38];
+const [SCREEN_W, SCREEN_H] = [3.44, 2.15];
 const AT = [0, -1.15]; // the middle of the base, on the desk's plane
 const DECK = 0.232;
-const COLS = 6;
-const ROWS = 4;
 
-// The keyboard as it lies when the laptop is a laptop: [x, z, width], row by row
+// Seconds: a letter, the pause on Enter, the project coming up, and how long each stays on while nobody is here
+const LETTER = 0.075;
+const ENTER = 0.2;
+const OPEN = 0.9;
+const STAY = 4.5;
+
+// The keyboard: [letters, distance from the middle], row by row
 const ROWS_OF = [
   ['`1234567890-=⌫', 0.84],
   ['⇥qwertyuiop[]\\', 0.605],
   ['⇪asdfghjkl;\'"⏎', 0.37],
   ['⇧zxcvbnm,./⇧', 0.135],
 ];
-const HOME = [
+const KEYS = [
   ...ROWS_OF.flatMap(([letters, y]) => {
     const all = [...letters];
     const w = 3.1 / all.length;
@@ -45,8 +45,12 @@ const HOME = [
     [0, 1.25],
     [0.88, 0.4],
     [1.33, 0.4],
-  ].map(([x, w]) => ({ letter: '', x, z: 0.1, w })),
+  ].map(([x, w]) => ({ letter: w > 1 ? ' ' : '', x, z: 0.1, w })),
 ];
+const keyOf = (letter) =>
+  KEYS.findIndex((k) => k.letter === letter.toLowerCase());
+const COLS = 8;
+const ROWS = Math.ceil(KEYS.length / COLS);
 
 /** Lets each instance show its own cell of a picture sheet. */
 const sheetMaterial = (map, cols, rows) => {
@@ -67,210 +71,137 @@ const sheetMaterial = (map, cols, rows) => {
   return m;
 };
 
-const cellsOf = (n, cols, rows) => {
-  const a = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) {
-    a[i * 2] = i % cols;
-    a[i * 2 + 1] = rows - 1 - Math.floor(i / cols);
-  }
-  return new THREE.InstancedBufferAttribute(a, 2);
+const lettersGeometry = () => {
+  const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const cells = new Float32Array(KEYS.length * 2);
+  KEYS.forEach((_, i) => {
+    cells[i * 2] = i % COLS;
+    cells[i * 2 + 1] = ROWS - 1 - Math.floor(i / COLS);
+  });
+  g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+  return g;
 };
 
-const facingUp = () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-const FLIP = new THREE.Matrix4().makeRotationX(Math.PI);
-
-export function Laptop({ on, items, index, onIndex, model, hue, wall }) {
+export function Laptop({ on, items, index, onIndex, model, hue }) {
   const caps = useRef();
   const letters = useRef();
-  const icons = useRef();
   const under = useRef();
-  const open = useRef(0);
-  const press = useRef([]);
-  const over = useRef(-1);
-  const hit = useRef(-1);
+  const down = useRef(KEYS.map(() => 0)).current;
+  const s = useRef({ index: 0, was: null, t: 99, at: 0 }).current;
 
-  const lid = useMemo(
-    () => model.pivot('lid', { at: [0, 0.21, -2.38] }),
-    [model]
+  // On a phone the screen is small, so it leaves out the list and sets the project larger
+  const list = useThree(({ size }) => size.width / size.height > 0.8);
+  const names = useMemo(
+    () => items.map(({ card }) => TYPED[card.title] || card.title),
+    [items]
   );
-  const screens = useMemo(
-    () => ({ wall: projectWall(wall), one: toolScreen() }),
-    [wall]
+  const screen = useMemo(
+    () => codeScreen(items, names, list),
+    [items, names, list]
   );
-
-  const kit = useMemo(() => {
-    const cols = 8;
-    const rows = Math.ceil(HOME.length / cols);
-    const top = facingUp();
-    top.setAttribute('aCell', cellsOf(HOME.length, cols, rows));
-    const back = facingUp();
-    back.setAttribute('aCell', cellsOf(items.length, COLS, ROWS));
-    return {
+  const kit = useMemo(
+    () => ({
       cap: new RoundedBoxGeometry(1, 1, 1, 3, 0.12),
-      top,
-      back,
+      top: lettersGeometry(),
       letters: sheetMaterial(
         keySheet(
-          HOME.map((k) => k.letter),
-          cols,
-          rows,
-          letterCell
-        ),
-        cols,
-        rows
-      ),
-      icons: sheetMaterial(
-        keySheet(
-          items.map(({ card }, i) => ({
-            title: card.title,
-            color: keyColor(i),
-          })),
+          KEYS.map((k) => k.letter),
           COLS,
           ROWS,
-          iconCell
+          letterCell
         ),
         COLS,
         ROWS
       ),
-    };
-  }, [items]);
-
-  // Each project takes the nearest free key to its place, so that nothing flies across the board
-  const plan = useMemo(() => {
-    const free = new Set(HOME.map((_, i) => i).filter((i) => i < 53));
-    const take = new Map();
-    items.forEach((_, i) => {
-      const x = ((i % COLS) - (COLS - 1) / 2) * 0.575;
-      const z = (Math.floor(i / COLS) - (ROWS - 1) / 2) * 0.565;
-      let best = null;
-      for (const k of free) {
-        const d = Math.hypot(HOME[k].x - x, (HOME[k].z - z) * 0.7);
-        if (best === null || d < best.d) best = { k, d };
-      }
-      free.delete(best.k);
-      take.set(best.k, { i, x, z });
-    });
-    return take;
-  }, [items]);
-
-  useEffect(() => {
-    if (on) screens.one.show(items[index], keyColor(index));
-  }, [on, index, items, screens]);
+    }),
+    []
+  );
 
   useLayoutEffect(() => {
-    model.live.screen_laptop.map = screens.wall;
+    model.live.screen_laptop.map = screen;
     model.live.screen_laptop.needsUpdate = true;
-    for (const r of [caps, letters, icons]) r.current.frustumCulled = false;
-  }, [model, screens]);
+    caps.current.frustumCulled = letters.current.frustumCulled = false;
+    return () => screen.dispose();
+  }, [model, screen]);
 
   const tmp = useMemo(
     () => ({
       m: new THREE.Matrix4(),
       face: new THREE.Matrix4(),
-      p: new THREE.Vector3(),
-      q: new THREE.Quaternion(),
-      s: new THREE.Vector3(),
-      x: new THREE.Vector3(1, 0, 0),
       c: new THREE.Color(),
     }),
     []
   );
 
-  useFrame(({ clock }, dt) => {
-    open.current = still()
-      ? on
-        ? 1
-        : 0
-      : clamp(open.current + (on ? dt / 1.7 : -dt / 0.9), -0.35, 1);
-    const o = Math.max(0, open.current); // below 0 it waits for the camera to come near
-    lid.rotation.x = -LID * smooth(clamp(o / 0.62, 0, 1));
-
-    const map = on && o > 0.35 ? screens.one : screens.wall;
-    model.live.screen_laptop.map = map;
-    if (map === screens.wall) {
-      if (!still()) map.offset.y = clock.elapsedTime * 0.012;
-      map.repeat.y = (1024 * 0.625) / map.image.height;
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    s.t += dt;
+    const word = names[s.index];
+    const typing = word.length * LETTER;
+    let to = on ? index : s.index;
+    if (!on && !still() && s.t > typing + ENTER + OPEN + STAY)
+      to = (s.index + 1) % items.length;
+    if (to !== s.index) {
+      s.was = s.index;
+      s.index = to;
+      s.t = 0;
     }
-    under.current.material.opacity =
-      (0.05 + 0.09 * o) * (1 - 0.7 * daylight.value);
+    if (still()) s.t = 99;
+    s.at = near(s.at, s.index, 9, dt);
+    if (Math.abs(s.at - s.index) < 0.002) s.at = s.index;
 
-    const { m, face, p, q, s, x, c } = tmp;
-    HOME.forEach((k, i) => {
-      const to = plan.get(i);
-      // A wave from the middle of the board outwards
-      const wait = 0.28 + 0.09 * Math.hypot(k.x, k.z + 0.45);
-      const t = smooth(clamp((o - wait) / 0.42, 0, 1));
-      const mine = to && to.i === index && on;
-      const want = to && hit.current === to.i ? 1 : mine ? 0.55 : 0;
-      press.current[i] = near(press.current[i] || 0, want, 16, dt);
-      const raise = to && over.current === to.i ? 0.03 : 0;
-      if (to) {
-        p.set(
-          AT[0] + THREE.MathUtils.lerp(k.x, to.x, t),
-          DECK +
-            0.012 +
-            t * 0.055 +
-            Math.sin(Math.PI * t) * 0.55 -
-            press.current[i] * 0.07 * t +
-            raise * t,
-          AT[1] + THREE.MathUtils.lerp(k.z, to.z, t)
-        );
-        s.set(
-          THREE.MathUtils.lerp(k.w, 0.49, t),
-          THREE.MathUtils.lerp(0.045, 0.13, t),
-          THREE.MathUtils.lerp(0.2, 0.48, t)
-        );
-      } else {
-        // The keys that aren't needed sink into the deck
-        p.set(AT[0] + k.x, DECK + 0.012 - t * 0.06, AT[1] + k.z);
-        s.set(k.w * (1 - t * 0.5), 0.045, 0.2 * (1 - t * 0.5));
-        if (t >= 0.99) s.setScalar(0.0001);
-      }
-      q.setFromAxisAngle(x, to ? Math.PI * t : 0);
-      m.compose(p, q, s);
-      caps.current.setMatrixAt(i, m);
-      face.makeTranslation(0, 0.506, 0);
-      face.premultiply(m);
-      if (t > 0.6) face.makeScale(0, 0, 0);
-      letters.current.setMatrixAt(i, face);
-      if (!to) return;
-      face.makeTranslation(0, -0.51, 0).multiply(FLIP);
-      face.scale(s.setScalar(0.9)).premultiply(m);
-      if (t < 0.3) face.makeScale(0, 0, 0);
-      icons.current.setMatrixAt(to.i, face);
-      c.setScalar(mine ? 1.15 : over.current === to.i ? 1 : 0.74);
-      icons.current.setColorAt(to.i, c);
+    const name = names[s.index];
+    const all = name.length * LETTER;
+    const count = Math.min(name.length, Math.floor(s.t / LETTER) + 1);
+    screen.show({
+      index: s.index,
+      was: s.was,
+      typed: name.slice(0, count),
+      open: clamp((s.t - all - ENTER) / OPEN, 0, 1),
+      at: s.at,
     });
-    for (const r of [caps, letters, icons])
+    // The key that is down now: a letter, and then Enter
+    let key = -1;
+    if (s.t < all) key = keyOf(name[count - 1]);
+    else if (s.t < all + 0.14) key = keyOf('⏎');
+
+    const { m, face, c } = tmp;
+    KEYS.forEach((k, i) => {
+      down[i] = near(down[i], i === key ? 1 : 0, i === key ? 60 : 13, dt);
+      m.makeScale(k.w, 0.05, 0.2).setPosition(
+        AT[0] + k.x,
+        DECK + 0.014 - down[i] * 0.026,
+        AT[1] + k.z
+      );
+      caps.current.setMatrixAt(i, m);
+      caps.current.setColorAt(i, c.setScalar(1 + down[i] * 5));
+      face.makeTranslation(0, 0.506, 0).premultiply(m);
+      letters.current.setMatrixAt(i, face);
+      letters.current.setColorAt(i, c.setScalar(0.72 + down[i] * 0.28));
+    });
+    for (const r of [caps, letters]) {
       r.current.instanceMatrix.needsUpdate = true;
-    icons.current.instanceColor.needsUpdate = true;
+      r.current.instanceColor.needsUpdate = true;
+    }
+    under.current.material.opacity = 0.1 * (1 - 0.7 * daylight.value);
   });
 
-  const at = (e) =>
-    clamp(Math.floor((e.point.x - AT[0]) / 0.575 + COLS / 2), 0, COLS - 1) +
-    COLS *
-      clamp(Math.floor((e.point.z - AT[1]) / 0.565 + ROWS / 2), 0, ROWS - 1);
-  const pressing = usePress((e) => {
-    const i = at(e);
-    if (i >= items.length) return;
-    hit.current = i;
-    setTimeout(() => {
-      hit.current = -1;
-    }, 140);
-    onIndex(i);
+  const press = usePress((e) => {
+    const row = screen.rowAt(e.uv.x, 1 - e.uv.y);
+    onIndex(row ?? (index + 1) % items.length);
   });
 
   return (
     <>
       <mesh
         ref={under}
-        position={[AT[0], DECK + 0.004, AT[1]]}
+        position={[AT[0], DECK + 0.004, AT[1] - 0.42]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
-        <planeGeometry args={[3.5, 2.32]} />
+        <planeGeometry args={[3.2, 1.12]} />
         <meshBasicMaterial color={hue} transparent toneMapped={false} />
       </mesh>
-      <instancedMesh ref={caps} args={[kit.cap, undefined, HOME.length]}>
+      <instancedMesh ref={caps} args={[kit.cap, undefined, KEYS.length]}>
         <meshStandardMaterial
           color="#16181f"
           emissive="#16181f"
@@ -279,21 +210,18 @@ export function Laptop({ on, items, index, onIndex, model, hue, wall }) {
           envMapIntensity={2}
         />
       </instancedMesh>
-      <instancedMesh ref={letters} args={[kit.top, kit.letters, HOME.length]} />
-      <instancedMesh ref={icons} args={[kit.back, kit.icons, items.length]} />
+      <instancedMesh ref={letters} args={[kit.top, kit.letters, KEYS.length]} />
       {on ? (
         <mesh
-          position={[AT[0], DECK + 0.14, AT[1]]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          {...pressing}
-          onPointerMove={(e) => {
-            over.current = at(e);
-          }}
-          onPointerLeave={() => {
-            over.current = -1;
-          }}
+          position={[
+            0,
+            HINGE[0] + 1.245 * Math.sin(LID) + 0.03,
+            HINGE[1] - 1.245 * Math.cos(LID) + 0.03,
+          ]}
+          rotation={[LID - Math.PI / 2, 0, 0]}
+          {...press}
         >
-          <planeGeometry args={[3.45, 2.26]} />
+          <planeGeometry args={[SCREEN_W, SCREEN_H]} />
           <meshBasicMaterial visible={false} />
         </mesh>
       ) : null}

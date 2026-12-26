@@ -1,4 +1,4 @@
-// The picture on the back of each laptop key: a lucide icon per tool, drawn as an SVG that a canvas can paint.
+// A lucide icon per tool, as an SVG that a canvas can paint or as lines that it can draw one by one.
 import { __iconNode as alarm } from 'lucide-react/dist/esm/icons/alarm-clock.js';
 import { __iconNode as image } from 'lucide-react/dist/esm/icons/image.js';
 import { __iconNode as tree } from 'lucide-react/dist/esm/icons/network.js';
@@ -64,3 +64,29 @@ export const iconOf = (title, color, size = 192) => {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${parts}</svg>`
   )}`;
 };
+
+/** The icon as paths in its own 24 x 24 box. */
+export const linesOfIcon = (title) =>
+  (ICONS[title] || shapes).map(([tag, a]) => {
+    if (tag === 'path') return new Path2D(a.d);
+    const p = new Path2D();
+    const n = (k) => Number(a[k] || 0);
+    if (tag === 'circle') p.arc(n('cx'), n('cy'), n('r'), 0, Math.PI * 2);
+    else if (tag === 'ellipse')
+      p.ellipse(n('cx'), n('cy'), n('rx'), n('ry'), 0, 0, Math.PI * 2);
+    else if (tag === 'rect')
+      p.roundRect(n('x'), n('y'), n('width'), n('height'), n('rx'));
+    else if (tag === 'line') {
+      p.moveTo(n('x1'), n('y1'));
+      p.lineTo(n('x2'), n('y2'));
+    } else {
+      const points = a.points
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number);
+      for (let i = 0; i < points.length; i += 2)
+        p[i ? 'lineTo' : 'moveTo'](points[i], points[i + 1]);
+      if (tag === 'polygon') p.closePath();
+    }
+    return p;
+  });

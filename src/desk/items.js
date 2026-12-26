@@ -4,13 +4,14 @@ import { timelineDataByCategory } from '../data/timelineData';
 import { newestFirst } from '../data/spectrum';
 import { sectionOf } from '../data/sections';
 import { STATIONS, stationOf } from './stations';
-import { SIGNALS } from './captions';
+import { MOVED, SIGNALS } from './captions';
 
 const GROUPS = {
   experience: 'Career',
   education: 'Education',
   speaking: 'Speaking',
-  judging: 'Judging and peer review',
+  judging: 'Judging',
+  research: 'Papers',
   media: 'Press',
   awards: 'Awards',
   memberships: 'Memberships',
@@ -36,11 +37,24 @@ const inOrder = (id) => {
     }));
 };
 
+/** The station a card is at, when that isn't its section's. */
+const movedTo = ({ title }) =>
+  SIGNALS.includes(title) ? 'signals' : MOVED[title]?.to;
+
+const strays = Object.keys(timelineDataByCategory)
+  .flatMap(inOrder)
+  .filter((x) => movedTo(x.card));
+
 const itemsBy = Object.fromEntries(
   STATIONS.map((s) => {
-    const items = s.sections
-      .flatMap(inOrder)
-      .filter((x) => SIGNALS.includes(x.card.title) === (s.id === 'signals'));
+    // The microcontroller has only the cards that SIGNALS names
+    const own = s.id === 'signals' ? [] : s.sections;
+    const items = own.flatMap(inOrder).filter((x) => !movedTo(x.card));
+    for (const x of strays.filter((x) => movedTo(x.card) === s.id)) {
+      const after = MOVED[x.card.title]?.after;
+      const at = items.findIndex((y) => y.card.title === after);
+      items.splice(at < 0 ? items.length : at + 1, 0, x);
+    }
     if (s.id === 'signals')
       items.sort(
         (a, b) => SIGNALS.indexOf(a.card.title) - SIGNALS.indexOf(b.card.title)
@@ -68,13 +82,11 @@ const placeOf = (section) => {
 export const readHash = (hash) => {
   const [id, slug] = hash.replace(/^#/, '').split('/');
   if (!stationOf(id)) return placeOf(id);
-  return {
-    id,
-    index: Math.max(
-      0,
-      itemsOf(id).findIndex((x) => x.slug === slug)
-    ),
-  };
+  const at = itemsOf(id).findIndex((x) => x.slug === slug);
+  if (at >= 0 || !slug) return { id, index: Math.max(0, at) };
+  // It may have moved to another object since the link was made
+  const now = STATIONS.find((s) => itemsOf(s.id).some((x) => x.slug === slug));
+  return now ? readHash(`#${now.id}/${slug}`) : { id, index: 0 };
 };
 
 export const hashOf = (id, index) => {

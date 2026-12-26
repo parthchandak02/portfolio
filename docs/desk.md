@@ -31,8 +31,13 @@ with `?scene=` or `?glass=` go on to `/classic`.
   either end the arrow names the next section and goes there, so one button walks through the whole desk. The panel
   is always as tall as the section's longest item (`reader__room`), so the arrows stay under the pointer.
 - **Which project goes where.** Software is on the laptop, physical builds on the 3D printer, desk devices and pieces
-  driven by live readings (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the drawing
-  tablet. A new tool goes to the laptop and a new Lab piece to the tablet unless its title is in that list.
+  driven by readings of the world (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the
+  drawing tablet. A new tool goes to the laptop and a new Lab piece to the tablet unless `SIGNALS` or `MOVED` names it.
+  `MOVED` puts single cards with another object: peer review with the papers, a working tool from the Lab on the laptop.
+- **The laptop** types a project's name on its own keys, then the project comes up on its screen: its picture, or its
+  icon drawn line by line with its name (`codeScreen` in `screens.js`). Beside it is the list of projects, which can be
+  pressed; a phone leaves the list out and sets the project larger. `TYPED` in `captions.js` has short names for long
+  titles. Parth turned down keys that turned into a pad of pastel icon tiles (December 2026).
 - **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December
   2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
 - **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): a robotaxi for Zoox, a Tesla
@@ -46,7 +51,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Each interaction is what the thing would do.** Parth's measure is the 3D printer, which prints what you pick (December
   2026). Nothing is laid out beside an object just to be chosen from: they turned down a fan of loose photos under the
   frame and a wall of medals over the trophy.
-- **The newspaper** holds the press, the microphone the talks and judging. It comes up off the desk and opens to a
+- **The newspaper** holds the press, the microphone the talks and judging. The paper comes up off the desk and opens to a
   spread for each piece (`stages/Newspaper.jsx`); each leaf that turns is printed on both sides. The
   words on it are only what the card says: no made-up article text.
 - **The photo frame** is picked up, and its photos slide through it (`photoStrip`), following a finger that drags.

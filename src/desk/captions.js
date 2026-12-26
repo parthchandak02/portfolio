@@ -1,5 +1,5 @@
 // The projects that sit with the microcontroller: the two that run a device on the desk, and the ones driven by
-// live readings of the world. The other tools are on the laptop and the rest of the Lab is on the tablet.
+// readings of the world: sea and weather, air, earthquakes, sunlight and the markets.
 export const SIGNALS = [
   'tide',
   'inkwell',
@@ -12,9 +12,31 @@ export const SIGNALS = [
   'swell',
   'textdrift',
   'morph',
+  'grove',
+  'trace',
+  'flux',
+  'skyline',
+  'summit',
+  'eurusd',
   'E-ink Photo Frame',
   'Sticky Dashboard',
 ];
+
+// Cards that belong with another object than the rest of their section: a working tool among the Lab's art, and
+// peer review, which goes with the papers. `after` puts them behind the card of that name, or else last.
+export const MOVED = {
+  'local-llm-intelligence': { to: 'code', after: 'parkwaits' },
+  'Peer Reviewer, Springer Nature': { to: 'research' },
+};
+
+// What the laptop types to open a tool whose title is a sentence
+export const TYPED = {
+  'Calendar and Alarm Productivity System': 'CALarm',
+  'Financial Trading API for Interactive Brokers (IBKR)': 'IBKR API',
+  'Google Apps Script AI Integration Framework': 'Apps Script AI',
+  'LLM Assisted Research Platform': 'Research AI',
+  'local-llm-intelligence': 'local-llm',
+};
 
 // Which part of a tall picture a wide screen shows, from 0 (its top) to 1. The middle, unless given here; null
 // where the picture is too dark to read, so the screen shows the name instead.

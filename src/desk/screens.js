@@ -1,9 +1,9 @@
 // Everything on the desk that carries a card's picture or words, painted on canvases: the laptop's screen and
-// key caps, photos, the newspaper, notebook pages, passes, medals, road signs, slides and the printer's display.
+// keys, photos, the newspaper, notebook pages, passes, medals, road signs, slides and the printer's display.
 // Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
 import { FOCUS, MEDALS } from './captions';
-import { iconOf } from './icons';
+import { iconOf, linesOfIcon } from './icons';
 import { yearsOf } from './items';
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
@@ -11,10 +11,9 @@ const SERIF = '"Instrument Serif", Georgia, "Times New Roman", serif'; // the ne
 const INK = '#14161f';
 const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark plate
 
-// Keys and tiles share a few paper tones, neighbours never the same
+// The laptop's drawings share a few paper tones, neighbours never the same
 const TONES = ['#e9d9b8', '#b9cfc0', '#e8b99a', '#b7c6d8', '#d9d5cb'];
-export const keyColor = (i) =>
-  TONES[(i * 2 + Math.floor(i / 6)) % TONES.length];
+const keyColor = (i) => TONES[(i * 2 + Math.floor(i / 6)) % TONES.length];
 
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -144,55 +143,6 @@ const painted = (w, h, src, paint, options) => {
   return t;
 };
 
-/** A tall wall of the tools, which the laptop scrolls through, looping: a picture each, or an icon and a name. */
-export function projectWall(items) {
-  const W = 1024;
-  const cols = 3;
-  const gap = 20;
-  const tw = (W - gap * (cols + 1)) / cols;
-  const th = tw * 0.62;
-  const rows = Math.ceil(items.length / cols);
-  const c = canvas(W, Math.round(rows * (th + gap)));
-  const g = c.getContext('2d');
-  const t = texture(c, { model: true });
-  t.wrapT = THREE.RepeatWrapping;
-  const draw = (pictures = []) => {
-    g.fillStyle = '#0b0c12';
-    g.fillRect(0, 0, c.width, c.height);
-    for (let i = 0; i < rows * cols; i++) {
-      const n = i % items.length;
-      const { card } = items[n];
-      const x = gap + (i % cols) * (tw + gap);
-      const y = gap / 2 + Math.floor(i / cols) * (th + gap);
-      const [img, mark] = pictures[n] || [];
-      round(g, x, y, tw, th, 12, img ? '#171923' : keyColor(n));
-      g.save();
-      g.beginPath();
-      g.roundRect(x, y, tw, th, 12);
-      g.clip();
-      if (img) cover(g, img, x, y, tw, th);
-      else {
-        if (mark) g.drawImage(mark, x + 22, y + 22, 62, 62);
-        g.fillStyle = INK;
-        fitted(g, card.title, x + 22, y + 100, tw - 44, th - 112, 34);
-      }
-      g.restore();
-    }
-    t.needsUpdate = true;
-  };
-  draw();
-  Promise.all([
-    document.fonts?.ready,
-    ...items.map(({ card }) =>
-      Promise.all([
-        picture(card.projectImage),
-        picture(iconOf(card.title, INK)),
-      ])
-    ),
-  ]).then(([, ...pictures]) => draw(pictures));
-  return t;
-}
-
 /** One project filling a screen: its picture, or its icon and name in ink on e-paper where it has none. */
 export const screenPicture = ({ card }) => {
   const W = 1040;
@@ -223,36 +173,180 @@ export const screenPicture = ({ card }) => {
   );
 };
 
-/** The laptop's screen with one tool open: its picture, or its key's icon grown large where it has none. */
-export function toolScreen() {
-  const [w, h] = [1280, 800];
-  const c = canvas(w, h);
+// ---- The laptop
+
+const MONO =
+  'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace';
+const CODE = {
+  ground: '#0e111b',
+  side: '#151927',
+  lift: '#262c40',
+  ink: '#eef1f8',
+  dim: '#8f97ad',
+};
+const ROW = 80;
+export const LIST = 440; // how much of the screen's 1280 the list of projects takes
+
+/** Draw the first `t` (0 to 1) of an icon's lines, in a box of `size`. */
+const drawIcon = (g, title, x, y, size, color, t) => {
+  g.save();
+  g.translate(x, y);
+  g.scale(size / 24, size / 24);
+  g.strokeStyle = color;
+  g.lineWidth = 1.15;
+  g.lineCap = g.lineJoin = 'round';
+  // No line of a 24 px icon is longer than this
+  g.setLineDash([70 * t, 100]);
+  for (const line of linesOfIcon(title)) g.stroke(line);
+  g.restore();
+};
+
+/** The laptop's screen: a list of the projects (where there is room), the line being typed, and the open project.
+ *  `show({ index, was, typed, open })` draws a moment of it: `open` runs from 0 to 1 as the project comes up. */
+export function codeScreen(items, names, list) {
+  const [W, H] = [1280, 800];
+  const c = canvas(W, H);
   const g = c.getContext('2d');
   const t = texture(c, { model: true });
-  let turn = 0;
-  t.show = ({ card }, hue) => {
-    const mine = ++turn;
-    const icon = iconOf(card.title, '#0b0c12', 512);
-    Promise.all([picture(card.projectImage), picture(icon)]).then(
-      ([img, mark]) => {
-        if (mine !== turn) return;
-        if (img) {
-          whole(g, img, 0, 0, w, h);
-        } else {
-          g.fillStyle = hue;
-          g.fillRect(0, 0, w, h);
-          if (mark) g.drawImage(mark, w * 0.08, h * 0.12, h * 0.36, h * 0.36);
-          g.fillStyle = '#0b0c12';
-          fitted(g, card.title, w * 0.08, h * 0.56, w * 0.84, h * 0.34, 120);
-        }
-        t.needsUpdate = true;
+  const left = list ? LIST : 0;
+  const [px, py, pw, ph] = [left + 44, 148, W - left - 88, H - 192];
+  const pictures = new Map();
+  let last = '';
+  let now = null;
+
+  const project = (i, k) => {
+    const { card } = items[i];
+    const img = pictures.get(i);
+    const ease = 1 - (1 - k) ** 3;
+    g.save();
+    if (card.projectImage) {
+      if (!img) {
+        g.restore();
+        return;
       }
-    );
+      g.globalAlpha = ease;
+      g.translate(0, (1 - ease) * 46);
+      g.beginPath();
+      g.roundRect(px, py, pw, ph, 20);
+      g.clip();
+      whole(g, img, px, py, pw, ph);
+    } else {
+      const color = keyColor(i);
+      const size = list ? 236 : 280;
+      drawIcon(
+        g,
+        card.title,
+        px - 8,
+        py + 34,
+        size,
+        color,
+        Math.min(1, k * 1.15)
+      );
+      g.globalAlpha = smoothly((k - 0.35) / 0.5);
+      g.fillStyle = CODE.ink;
+      const y = fitted(
+        g,
+        names[i],
+        px,
+        py + size + 78,
+        pw,
+        124,
+        list ? 92 : 116,
+        600,
+        1.05
+      );
+      g.fillStyle = CODE.dim;
+      const about = (card.note || '').replace(/ · Private$/, '');
+      fitted(g, about, px, y + 14, pw, 100, list ? 40 : 52, 500, 1.2);
+    }
+    g.restore();
   };
+
+  const draw = () => {
+    const { index, was, typed, open, at } = now;
+    g.fillStyle = CODE.ground;
+    g.fillRect(0, 0, W, H);
+    g.textAlign = 'left';
+    if (open < 1 && was !== index && was !== null) {
+      g.save();
+      g.globalAlpha = 1 - Math.min(1, open * 5);
+      project(was, 1);
+      g.restore();
+    }
+    // One leaves before the next comes
+    if (open > 0.2) project(index, (open - 0.2) / 0.8);
+    g.fillStyle = CODE.ground;
+    g.fillRect(left, 0, W - left, py - 26);
+    g.font = `500 ${list ? 42 : 56}px ${MONO}`;
+    g.textBaseline = 'middle';
+    g.fillStyle = CODE.dim;
+    g.fillText('>', px, 78);
+    g.fillStyle = CODE.ink;
+    const from = px + g.measureText('> ').width;
+    g.fillText(typed, from, 78);
+    if (open < 1) {
+      const end = from + g.measureText(typed).width + 6;
+      g.fillRect(end, list ? 54 : 48, list ? 22 : 28, list ? 48 : 60);
+    }
+    if (list) {
+      g.fillStyle = CODE.side;
+      g.fillRect(0, 0, LIST, H);
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, LIST, H);
+      g.clip();
+      const top = listTop(at, items.length, H);
+      round(g, 20, top + at * ROW + 6, LIST - 40, ROW - 12, 18, CODE.lift);
+      names.forEach((name, i) => {
+        const y = top + i * ROW;
+        if (y < -ROW || y > H) return;
+        g.fillStyle = i === index ? CODE.ink : CODE.dim;
+        fitted(g, name, 44, y + 20, LIST - 80, 46, 36, 500);
+      });
+      g.restore();
+    }
+    t.needsUpdate = true;
+  };
+  const redraw = () => now && draw();
+
+  t.show = (state) => {
+    now = state;
+    // Pictures come when they are near
+    for (const i of [state.index, state.was, state.index + 1]) {
+      const src = items[i]?.card.projectImage;
+      if (!src || pictures.has(i)) continue;
+      pictures.set(i, null);
+      picture(src).then((img) => {
+        pictures.set(i, img);
+        redraw();
+      });
+    }
+    const { index, was, typed, open, at } = state;
+    const id = [index, was, typed, open.toFixed(3), at.toFixed(3)].join();
+    if (id === last) return;
+    last = id;
+    draw();
+  };
+  /** Which project a press at (u, v) of the screen is on, or null outside the list. */
+  t.rowAt = (u, v) => {
+    if (!list || u * W > LIST || !now) return null;
+    const i = Math.floor((v * H - listTop(now.at, items.length, H)) / ROW);
+    return i >= 0 && i < items.length ? i : null;
+  };
+  document.fonts?.ready.then(redraw);
   return t;
 }
 
-/** One picture sheet for the keys: letters for the typing side, or an icon tile per tool. */
+/** Where the list starts, so that row `at` is in the middle as far as the ends allow. */
+const listTop = (at, n, H) =>
+  Math.min(16, Math.max(H - 16 - n * ROW, H / 2 - (at + 0.5) * ROW));
+
+const smoothly = (t) => {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+};
+
+/** One picture sheet for the letters on the keys. */
 export function keySheet(cells, cols, rows, paint) {
   const S = 160;
   const c = canvas(cols * S, rows * S);
@@ -281,22 +375,8 @@ export const letterCell = (g, letter, S) => {
   g.fillStyle = '#dfe3f2';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `500 ${S * 0.42}px ${FONT}`;
-  g.fillText(letter, S / 2, S / 2);
-};
-
-export const iconCell = (g, { title, color }, S, done) => {
-  round(g, 0, 0, S, S, S * 0.16, color);
-  const at = g.getTransform();
-  picture(iconOf(title, '#0b0c12')).then((img) => {
-    if (!img) return;
-    g.save();
-    g.setTransform(at);
-    round(g, 0, 0, S, S, S * 0.16, color);
-    g.drawImage(img, S * 0.21, S * 0.21, S * 0.58, S * 0.58);
-    g.restore();
-    done();
-  });
+  g.font = `500 ${S * 0.5}px ${FONT}`;
+  g.fillText(letter.toUpperCase(), S / 2, S / 2);
 };
 
 /** What the photo frame shows: all its photos in a row, of which `show(at)` brings one into the frame. */

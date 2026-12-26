@@ -35,7 +35,6 @@ const DAY = new THREE.Color('#c9ced6');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const withMeshopt = (loader) => loader.setMeshoptDecoder(MeshoptDecoder);
-const WALL = itemsOf('code');
 
 const STAGES = {
   work: Road,
@@ -128,7 +127,6 @@ function Desk({
             onIndex={onIndex}
             model={model}
             hue={s.color}
-            wall={WALL}
             follow={follow}
             pull={pull}
             away={active === 'talks' || active === 'invention'}
