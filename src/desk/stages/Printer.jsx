@@ -7,11 +7,6 @@ import { printerDisplay } from '../screens';
 import { clamp, near, still } from './shared';
 
 const BED = [6.15 - 0.15 * Math.sin(-0.244), 0.72, -2.35 + 0.15];
-const NAMES = {
-  robot: 'Centi-seed',
-  aeroplane: 'Aircraft',
-  furnace: 'Furnace',
-};
 const HEIGHT = { robot: 0.88, aeroplane: 0.98, furnace: 1.36 };
 
 export function Printer({ on, items, index, model }) {
@@ -69,7 +64,7 @@ export function Printer({ on, items, index, model }) {
     gantry.position.y = gantry.userData.rest.position.y + m.gantry;
     head.position.x = head.userData.rest.position.x + m.head;
     sprout.scale.setScalar(m.sprout);
-    display.show(k, NAMES[thing]);
+    display.show(k);
   });
   return null;
 }
