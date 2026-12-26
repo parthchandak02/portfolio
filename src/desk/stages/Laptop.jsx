@@ -1,7 +1,7 @@
 // The laptop types each project's name on its own keys, and the project opens on its screen. Left alone on the
 // desk it goes through them by itself.
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { codeScreen, keySheet, letterCell } from '../screens';
@@ -15,7 +15,8 @@ const [SCREEN_W, SCREEN_H] = [3.44, 2.15];
 const AT = [0, -1.15]; // the middle of the base, on the desk's plane
 const DECK = 0.232;
 
-// Seconds: a letter, the pause on Enter, the project coming up, and how long each stays on while nobody is here
+// Seconds: the last project leaving, a letter, the pause on Enter, the project coming up, and how long each stays on while nobody is here
+const LEAVE = 0.18;
 const LETTER = 0.075;
 const ENTER = 0.2;
 const OPEN = 0.9;
@@ -87,18 +88,13 @@ export function Laptop({ on, items, index, onIndex, model, hue }) {
   const letters = useRef();
   const under = useRef();
   const down = useRef(KEYS.map(() => 0)).current;
-  const s = useRef({ index: 0, was: null, t: 99, at: 0 }).current;
+  const s = useRef({ index: 0, was: null, t: 99 }).current;
 
-  // On a phone the screen is small, so it leaves out the list and sets the project larger
-  const list = useThree(({ size }) => size.width / size.height > 0.8);
   const names = useMemo(
     () => items.map(({ card }) => TYPED[card.title] || card.title),
     [items]
   );
-  const screen = useMemo(
-    () => codeScreen(items, names, list),
-    [items, names, list]
-  );
+  const screen = useMemo(() => codeScreen(items), [items]);
   const kit = useMemo(
     () => ({
       cap: new RoundedBoxGeometry(1, 1, 1, 3, 0.12),
@@ -147,8 +143,6 @@ export function Laptop({ on, items, index, onIndex, model, hue }) {
       s.t = 0;
     }
     if (still()) s.t = 99;
-    s.at = near(s.at, s.index, 9, dt);
-    if (Math.abs(s.at - s.index) < 0.002) s.at = s.index;
 
     const name = names[s.index];
     const all = name.length * LETTER;
@@ -157,8 +151,8 @@ export function Laptop({ on, items, index, onIndex, model, hue }) {
       index: s.index,
       was: s.was,
       typed: name.slice(0, count),
+      gone: clamp(s.t / LEAVE, 0, 1),
       open: clamp((s.t - all - ENTER) / OPEN, 0, 1),
-      at: s.at,
     });
     // The key that is down now: a letter, and then Enter
     let key = -1;
@@ -186,10 +180,7 @@ export function Laptop({ on, items, index, onIndex, model, hue }) {
     under.current.material.opacity = 0.1 * (1 - 0.7 * daylight.value);
   });
 
-  const press = usePress((e) => {
-    const row = screen.rowAt(e.uv.x, 1 - e.uv.y);
-    onIndex(row ?? (index + 1) % items.length);
-  });
+  const press = usePress(() => onIndex((index + 1) % items.length));
 
   return (
     <>

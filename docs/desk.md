@@ -34,9 +34,11 @@ with `?scene=` or `?glass=` go on to `/classic`.
   driven by readings of the world (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the
   drawing tablet. A new tool goes to the laptop and a new Lab piece to the tablet unless `SIGNALS` or `MOVED` names it.
   `MOVED` puts single cards with another object: peer review with the papers, a working tool from the Lab on the laptop.
-- **The laptop** types a project's name on its own keys, then the project comes up on its screen: its picture, or its
-  icon drawn line by line with its name (`codeScreen` in `screens.js`). Beside it is the list of projects, which can be
-  pressed; a phone leaves the list out and sets the project larger. `TYPED` in `captions.js` has short names for long
+- **Said once.** The reader has the words, so an object doesn't repeat them (Parth, December 2026: the laptop showed a
+  project's name in too many places). What is left is what the real thing has printed on it: a newspaper's headline, a
+  paper's title, the plate on the trophy, "Speaker" or "Judge" on a pass.
+- **The laptop** types a project's name on its own keys, the line clears, and the project fills the screen: its picture,
+  or its icon drawn line by line (`codeScreen` in `screens.js`). `TYPED` in `captions.js` has short names for long
   titles. Parth turned down keys that turned into a pad of pastel icon tiles (December 2026).
 - **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December
   2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.

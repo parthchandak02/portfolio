@@ -143,7 +143,7 @@ const painted = (w, h, src, paint, options) => {
   return t;
 };
 
-/** One project filling a screen: its picture, or its icon and name in ink on e-paper where it has none. */
+/** One project filling a screen: its picture, or its icon in ink on e-paper where it has none. */
 export const screenPicture = ({ card }) => {
   const W = 1040;
   const H = 660;
@@ -165,9 +165,7 @@ export const screenPicture = ({ card }) => {
       }
       g.fillStyle = '#dcdbd3';
       g.fillRect(0, 0, W, H);
-      if (img) g.drawImage(img, 80, 90, 230, 230);
-      g.fillStyle = INK;
-      fitted(g, card.title, 80, 370, W - 160, 220, 110);
+      if (img) g.drawImage(img, (W - 420) / 2, (H - 420) / 2, 420, 420);
     },
     { model: true }
   );
@@ -179,13 +177,9 @@ const MONO =
   'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace';
 const CODE = {
   ground: '#0e111b',
-  side: '#151927',
-  lift: '#262c40',
   ink: '#eef1f8',
   dim: '#8f97ad',
 };
-const ROW = 80;
-export const LIST = 440; // how much of the screen's 1280 the list of projects takes
 
 /** Draw the first `t` (0 to 1) of an icon's lines, in a box of `size`. */
 const drawIcon = (g, title, x, y, size, color, t) => {
@@ -193,118 +187,81 @@ const drawIcon = (g, title, x, y, size, color, t) => {
   g.translate(x, y);
   g.scale(size / 24, size / 24);
   g.strokeStyle = color;
-  g.lineWidth = 1.15;
+  g.lineWidth = 0.9;
   g.lineCap = g.lineJoin = 'round';
   // No line of a 24 px icon is longer than this
-  g.setLineDash([70 * t, 100]);
+  g.setLineDash([120 * t, 200]);
   for (const line of linesOfIcon(title)) g.stroke(line);
   g.restore();
 };
 
-/** The laptop's screen: a list of the projects (where there is room), the line being typed, and the open project.
- *  `show({ index, was, typed, open })` draws a moment of it: `open` runs from 0 to 1 as the project comes up. */
-export function codeScreen(items, names, list) {
+/** The laptop's screen: the name being typed, and then the project's picture or icon with no words, because the
+ *  reader beside it has them. `show({ index, was, typed, gone, open })` draws a moment of it: `gone` runs from 0 to 1
+ *  as the last project leaves, `open` as the next comes up. */
+export function codeScreen(items) {
   const [W, H] = [1280, 800];
   const c = canvas(W, H);
   const g = c.getContext('2d');
   const t = texture(c, { model: true });
-  const left = list ? LIST : 0;
-  const [px, py, pw, ph] = [left + 44, 148, W - left - 88, H - 192];
   const pictures = new Map();
   let last = '';
   let now = null;
 
   const project = (i, k) => {
     const { card } = items[i];
-    const img = pictures.get(i);
-    const ease = 1 - (1 - k) ** 3;
-    g.save();
-    if (card.projectImage) {
-      if (!img) {
-        g.restore();
-        return;
-      }
-      g.globalAlpha = ease;
-      g.translate(0, (1 - ease) * 46);
-      g.beginPath();
-      g.roundRect(px, py, pw, ph, 20);
-      g.clip();
-      whole(g, img, px, py, pw, ph);
-    } else {
-      const color = keyColor(i);
-      const size = list ? 236 : 280;
+    if (!card.projectImage) {
+      const size = 500;
       drawIcon(
         g,
         card.title,
-        px - 8,
-        py + 34,
+        (W - size) / 2,
+        (H - size) / 2,
         size,
-        color,
-        Math.min(1, k * 1.15)
+        keyColor(i),
+        k
       );
-      g.globalAlpha = smoothly((k - 0.35) / 0.5);
-      g.fillStyle = CODE.ink;
-      const y = fitted(
-        g,
-        names[i],
-        px,
-        py + size + 78,
-        pw,
-        124,
-        list ? 92 : 116,
-        600,
-        1.05
-      );
-      g.fillStyle = CODE.dim;
-      const about = (card.note || '').replace(/ · Private$/, '');
-      fitted(g, about, px, y + 14, pw, 100, list ? 40 : 52, 500, 1.2);
+      return;
     }
-    g.restore();
+    const img = pictures.get(i);
+    if (!img) return;
+    const ease = 1 - (1 - k) ** 3;
+    g.globalAlpha *= ease;
+    g.translate(0, (1 - ease) * 60);
+    whole(g, img, 0, 0, W, H);
+  };
+
+  const line = (typed) => {
+    let size = 104;
+    const words = `> ${typed}`;
+    do {
+      size -= 4;
+      g.font = `500 ${size}px ${MONO}`;
+    } while (g.measureText(words).width > W - 220 && size > 40);
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillStyle = CODE.dim;
+    g.fillText('>', 80, H / 2);
+    g.fillStyle = CODE.ink;
+    g.fillText(typed, 80 + g.measureText('> ').width, H / 2);
+    const end = 80 + g.measureText(words).width + 10;
+    g.fillRect(end, H / 2 - size * 0.56, size * 0.5, size * 1.08);
   };
 
   const draw = () => {
-    const { index, was, typed, open, at } = now;
+    const { index, was, typed, gone, open } = now;
     g.fillStyle = CODE.ground;
     g.fillRect(0, 0, W, H);
-    g.textAlign = 'left';
-    if (open < 1 && was !== index && was !== null) {
+    const part = (alpha, paint) => {
+      if (alpha <= 0) return;
       g.save();
-      g.globalAlpha = 1 - Math.min(1, open * 5);
-      project(was, 1);
+      g.globalAlpha = alpha;
+      paint();
       g.restore();
-    }
-    // One leaves before the next comes
-    if (open > 0.2) project(index, (open - 0.2) / 0.8);
-    g.fillStyle = CODE.ground;
-    g.fillRect(left, 0, W - left, py - 26);
-    g.font = `500 ${list ? 42 : 56}px ${MONO}`;
-    g.textBaseline = 'middle';
-    g.fillStyle = CODE.dim;
-    g.fillText('>', px, 78);
-    g.fillStyle = CODE.ink;
-    const from = px + g.measureText('> ').width;
-    g.fillText(typed, from, 78);
-    if (open < 1) {
-      const end = from + g.measureText(typed).width + 6;
-      g.fillRect(end, list ? 54 : 48, list ? 22 : 28, list ? 48 : 60);
-    }
-    if (list) {
-      g.fillStyle = CODE.side;
-      g.fillRect(0, 0, LIST, H);
-      g.save();
-      g.beginPath();
-      g.rect(0, 0, LIST, H);
-      g.clip();
-      const top = listTop(at, items.length, H);
-      round(g, 20, top + at * ROW + 6, LIST - 40, ROW - 12, 18, CODE.lift);
-      names.forEach((name, i) => {
-        const y = top + i * ROW;
-        if (y < -ROW || y > H) return;
-        g.fillStyle = i === index ? CODE.ink : CODE.dim;
-        fitted(g, name, 44, y + 20, LIST - 80, 46, 36, 500);
-      });
-      g.restore();
-    }
+    };
+    if (was !== null) part(1 - gone, () => project(was, 1));
+    // The line clears before the project comes
+    part(gone * (1 - Math.min(1, open * 5)), () => line(typed));
+    if (open > 0.2) part(1, () => project(index, (open - 0.2) / 0.8));
     t.needsUpdate = true;
   };
   const redraw = () => now && draw();
@@ -321,30 +278,14 @@ export function codeScreen(items, names, list) {
         redraw();
       });
     }
-    const { index, was, typed, open, at } = state;
-    const id = [index, was, typed, open.toFixed(3), at.toFixed(3)].join();
+    const { index, was, typed, gone, open } = state;
+    const id = [index, was, typed, gone.toFixed(3), open.toFixed(3)].join();
     if (id === last) return;
     last = id;
     draw();
   };
-  /** Which project a press at (u, v) of the screen is on, or null outside the list. */
-  t.rowAt = (u, v) => {
-    if (!list || u * W > LIST || !now) return null;
-    const i = Math.floor((v * H - listTop(now.at, items.length, H)) / ROW);
-    return i >= 0 && i < items.length ? i : null;
-  };
-  document.fonts?.ready.then(redraw);
   return t;
 }
-
-/** Where the list starts, so that row `at` is in the middle as far as the ends allow. */
-const listTop = (at, n, H) =>
-  Math.min(16, Math.max(H - 16 - n * ROW, H / 2 - (at + 0.5) * ROW));
-
-const smoothly = (t) => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
 
 /** One picture sheet for the letters on the keys. */
 export function keySheet(cells, cols, rows, paint) {
@@ -491,7 +432,7 @@ export const frontPage = (items, options) =>
     options
   );
 
-/** One side of a spread: the picture and what the piece is about on the left; on the right who printed it, when, and the headline. */
+/** One side of a spread: the picture on the left; on the right who printed it, when, and the headline. */
 export const newsPage = ({ card }, side) =>
   painted(
     ...NEWS,
@@ -502,9 +443,7 @@ export const newsPage = ({ card }, side) =>
       g.fillStyle = NEWSPRINT;
       g.fillRect(0, 0, w, h);
       if (side === 'left') {
-        printed(g, img, x, 52, wide, wide);
-        g.fillStyle = NEWS_INK;
-        fitted(g, card.description, x, 818, wide, 290, 50, 400, 1.26);
+        printed(g, img, x, (h - wide) / 2, wide, wide);
       } else {
         g.fillStyle = NEWS_INK;
         g.textAlign = 'center';
@@ -523,7 +462,7 @@ export const newsPage = ({ card }, side) =>
     }
   );
 
-/** A page of the notebook: a paper's title page, or the whole list. */
+/** A page of the notebook: a paper's title, or the whole list. */
 export const paperPage = (item, all) =>
   painted(
     768,
@@ -546,19 +485,13 @@ export const paperPage = (item, all) =>
         }
         return;
       }
-      const { card } = item;
-      g.fillStyle = '#5c63a0';
-      fitted(g, yearsOf(card.date), 60, 64, 400, 60, 50);
-      g.fillStyle = '#1c2140';
-      fitted(g, card.title, 60, 158, W - 120, 610, 112, 700, 1.08);
-      g.fillStyle = '#5c63a0';
-      fitted(g, card.volume || '', 60, H - 176, W - 120, 120, 42, 500);
+      fitted(g, item.card.title, 60, 84, W - 120, 780, 118, 700, 1.08);
     },
     { model: true }
   );
 
-/** A pass on a lanyard: the event's picture and its name. */
-export const eventPass = ({ card }, hue) =>
+/** A pass on a lanyard: the event's picture, and what Parth was there as. */
+export const eventPass = ({ card, group }, hue) =>
   painted(480, 640, card.projectImage || card.companyLogo, (g, img, w, h) => {
     round(g, 0, 0, w, h, 34, '#f6f5f1');
     g.save();
@@ -568,32 +501,29 @@ export const eventPass = ({ card }, hue) =>
     g.fillStyle = hue;
     g.fillRect(0, 0, w, 64);
     g.fillStyle = PLATE;
-    g.fillRect(0, 64, w, 300);
-    if (img && card.projectImage) cover(g, img, 0, 64, w, 300);
-    else if (img) contain(g, img, 90, 104, w - 180, 220);
+    g.fillRect(0, 64, w, 420);
+    if (img && card.projectImage) cover(g, img, 0, 64, w, 420);
+    else if (img) contain(g, img, 80, 124, w - 160, 300);
     g.restore();
     round(g, w / 2 - 46, 22, 92, 20, 10, '#2a2320');
     g.fillStyle = INK;
-    fitted(g, card.title, 30, 386, w - 60, 168, 48, 700, 1.1);
-    g.fillStyle = '#5b5f70';
-    const where = [card.location, yearsOf(card.date)].filter(Boolean);
-    fitted(g, where.join(', '), 30, 578, w - 60, 40, 30, 500);
+    g.textAlign = 'center';
+    const role = group === 'Judging' ? 'Judge' : 'Speaker';
+    fitted(g, role, w / 2, 518, w - 60, 100, 80, 700);
   });
 
-/** A slide of the Lab: the project's picture over its name. */
+/** A slide of the Lab: the project's picture in a paper mount. */
 export const labSlide = ({ card }) =>
   painted(720, 520, card.projectImage, (g, img, w, h) => {
     round(g, 0, 0, w, h, 26, '#f4f2ec');
     g.save();
     g.beginPath();
-    g.roundRect(22, 22, w - 44, h - 122, 14);
+    g.roundRect(22, 22, w - 44, h - 44, 14);
     g.clip();
     g.fillStyle = '#1b1d2b';
-    g.fillRect(22, 22, w - 44, h - 122);
-    if (img) whole(g, img, 22, 22, w - 44, h - 122);
+    g.fillRect(22, 22, w - 44, h - 44);
+    if (img) whole(g, img, 22, 22, w - 44, h - 44);
     g.restore();
-    g.fillStyle = INK;
-    fitted(g, card.title, 30, h - 78, w - 60, 58, 46);
   });
 
 /** A road sign: who, and when. */
@@ -703,15 +633,15 @@ export function printerDisplay() {
   const g = c.getContext('2d');
   const t = texture(c, { model: true });
   let last = null;
-  t.show = (done, name) => {
+  t.show = (done) => {
     const n = Math.round(done * 100);
-    if (`${n}${name}` === last) return;
-    last = `${n}${name}`;
+    if (n === last) return;
+    last = n;
     g.fillStyle = '#05121c';
     g.fillRect(0, 0, 256, 64);
     g.fillStyle = '#3fb4ff';
     g.fillRect(12, 50, 232 * done, 6);
-    fitted(g, n < 100 ? `Printing ${n}%` : name, 12, 12, 232, 32, 27);
+    fitted(g, n < 100 ? `Printing ${n}%` : 'Finished', 12, 12, 232, 32, 27);
     t.needsUpdate = true;
   };
   return t;
