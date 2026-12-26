@@ -1,0 +1,43 @@
+/* The background model's credit: small and quiet, but readable */
+.scene-credit {
+  width: fit-content;
+  max-width: calc(100% - 40px);
+  margin: 24px auto calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 14px;
+  border-radius: 16px;
+  text-align: center;
+  font-family: var(--font-family-primary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.scene-credit--play {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  margin: 0 auto calc(8px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.scene-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: auto;
+}
+
+.dark-mode .scene-credit {
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(0, 0, 0, 0.7);
+}
+.light-mode .scene-credit {
+  color: rgba(20, 20, 24, 0.78);
+  background: rgba(244, 245, 247, 0.85);
+}
+
+.scene-credit a:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 3px;
+}

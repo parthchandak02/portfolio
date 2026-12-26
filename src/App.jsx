@@ -13,6 +13,7 @@ import LightToggle from './components/LightToggle';
 import LockToggle from './components/LockToggle';
 import PlayModeToggle from './components/PlayModeToggle';
 import ScenePicker from './components/ScenePicker';
+import SceneCredit from './components/SceneCredit';
 import Timeline from './components/Timeline';
 import BandBar from './components/BandBar';
 import ContactButton from './components/ContactButton';
@@ -254,8 +255,12 @@ export default function App() {
             onToggle={togglePlayMode}
             lightMode={lightMode}
             label={sceneById(scene).play[lightMode ? 1 : 0]}
+            scene={scene}
           />
           <ScenePicker scene={scene} onPick={setScene} />
+          {isPlayMode && (
+            <SceneCredit credit={sceneById(scene).credit} inPlay />
+          )}
           {!isPlayMode && (
             <BandBar
               category={visibleCategory}
@@ -288,6 +293,7 @@ export default function App() {
                   currentTitle={handedOver ? visibleTitle : null}
                   className="timeline-in-scroll"
                 />
+                <SceneCredit credit={sceneById(scene).credit} />
               </>
             )}
           </div>

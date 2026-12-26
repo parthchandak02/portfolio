@@ -1,4 +1,6 @@
 import {
+  Bot,
+  Hand,
   Rainbow,
   Glasses,
   Pyramid,
@@ -9,15 +11,19 @@ import {
 import './PlayModeToggle.css';
 
 // The playground's toy: the prism in dark mode, soap bubbles in light mode
-// (another background scene names its own toy through `label`)
+// (another background scene names its own toy through `label`, and `scene` picks its icons)
+const SCENE_ICONS = { robot: [Bot, Hand] };
+
 const PlayModeToggle = ({
   isPlayMode,
   onToggle,
   lightMode = false,
   label = null,
+  scene = null,
 }) => {
   const play = label ?? (lightMode ? 'Play with bubbles' : 'Play with prism');
-  const [First, Second] = lightMode ? [Bubbles, Droplet] : [Pyramid, Rainbow];
+  const [First, Second] =
+    SCENE_ICONS[scene] ?? (lightMode ? [Bubbles, Droplet] : [Pyramid, Rainbow]);
   return (
     <button
       className={`play-mode-toggle glass glass-interactive ${isPlayMode ? 'play-mode' : ''}`}

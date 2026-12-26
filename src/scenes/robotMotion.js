@@ -25,16 +25,57 @@ export const lookAt = (head, target, depth = DEPTH) => ({
 export const approach = (rate, dt) => 1 - Math.exp(-rate * Math.max(0, dt));
 
 /**
- * Where and how big the robot stands for a canvas `w` by `h` px. The page's name and title sit at the top
- * (top-centre on a desktop, the top third on a phone), so the robot stands below them, where the prism does.
+ * The model's joints: where each sits in the one above it, in the model's units, and how it rests. The left limbs
+ * are the right ones mirrored (`flip`), so one set of angles moves both.
  */
-export const layout = (w, h) => {
+export const MODEL = {
+  eyeLevel: 298.5, // the eyes' height above the model's origin
+  top: 347,
+  floor: -339,
+  joints: {
+    torso: { at: [-0.2, 58.9, 2], turn: [0, 0, 0] },
+    neck: { at: [0.2, 189.8, 5.3], turn: [0, 0, 0] },
+    head: { at: [0.2, 183.6, 18.6], turn: [0, 0, 0] },
+    armR: { at: [72.1, 124.5, -1.8], turn: [0, 0, 0.09] },
+    elbowR: { at: [45.4, -78.2, 4.9], turn: [0, -0.14, 0] },
+    armL: { at: [-72.2, 124.5, -1.8], turn: [0, 0, -0.09], flip: true },
+    elbowL: { at: [45.4, -78.2, 4.9], turn: [0, -0.14, 0] },
+    pelvis: { at: [1.4, 24.2, 4.7], turn: [0, 0, 0] },
+    hipR: { at: [51.7, -63.3, 14.9], turn: [0.13, 0.31, 0] },
+    kneeR: { at: [-2.6, -114.5, -2.9], turn: [-0.14, 0, 0] },
+    footR: { at: [0, -160.4, -18.7], turn: [0, 0, 0] },
+    hipL: { at: [-51.7, -63.3, 14.9], turn: [0.13, -0.33, 0], flip: true },
+    kneeL: { at: [-2.6, -114.5, -2.9], turn: [-0.14, 0, 0] },
+    footL: { at: [0, -160.4, -18.7], turn: [0, 0, 0] },
+  },
+};
+
+const mix = (a, b, t) => a + (b - a) * t;
+
+/**
+ * Where and how big the robot stands for a canvas `w` by `h` px. The page's name and title sit at the top
+ * (top-centre on a desktop, the top third on a phone), so in the page it stands below them, close up, and runs
+ * off the bottom edge. `play` (0 to 1) steps back to the whole figure, alone in the playground.
+ */
+export const layout = (w, h, play = 0) => {
   const phone = w < 600;
   const halfH = h / 2 / ZOOM;
-  const scale = phone ? clamp(w / 460, 0.62, 0.86) : clamp(h / 820, 0.9, 1.25);
-  // the head's centre, as a share of the height down the screen
-  const headAt = phone ? 0.57 : 0.62;
-  return { scale, x: 0, headY: halfH - headAt * 2 * halfH, phone };
+  // CSS px per model unit
+  const near = phone ? clamp(w / 330, 0.95, 1.4) : clamp(h / 600, 1.2, 1.9);
+  const far = Math.min((h * 0.82) / (MODEL.top - MODEL.floor), w / 330);
+  // the eyes' height, as a share of the way down the screen
+  const nearAt = phone ? 0.58 : 0.61;
+  const farAt =
+    0.5 - ((MODEL.eyeLevel - (MODEL.top + MODEL.floor) / 2) * far) / h;
+  const scale = mix(near, far, play) / ZOOM;
+  const headY = halfH - mix(nearAt, farAt, play) * 2 * halfH;
+  return {
+    scale,
+    x: 0,
+    headY,
+    floorY: headY - (MODEL.eyeLevel - MODEL.floor) * scale,
+    phone,
+  };
 };
 
 /** Eye openness (1 open, 0 shut) `t` seconds into a blink lasting `dur` seconds. */

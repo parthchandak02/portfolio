@@ -15,6 +15,7 @@ import {
   searchWithScene,
 } from '../src/scenes/index.js';
 import {
+  MODEL,
   YAW,
   PITCH,
   approach,
@@ -121,21 +122,47 @@ test('a blink shuts and reopens; the next comes in two to five seconds, or soon 
   }
 });
 
-test('the robot stands below the name on a desktop and a phone, and the idle gaze stays near it', () => {
+test('the robot stands below the name in the page, and fits the playground whole', () => {
   for (const [w, h] of [
     [1440, 900],
+    [1920, 1080],
     [390, 844],
+    [360, 640],
   ]) {
-    const { headY, scale } = layout(w, h);
-    const topPx = h / 2 - (headY + 1.6 * scale) * 60; // the antenna's top
-    assert.ok(topPx > h * 0.42, `${w}x${h}: top at ${topPx}px`);
-    const bottomPx = h / 2 - (headY - 4.1 * scale) * 60; // the pool it hovers on
-    assert.ok(bottomPx < h, `${w}x${h}: bottom at ${bottomPx}px`);
+    const px = ({ headY, scale }, y) => h / 2 - (headY + (y - MODEL.eyeLevel) * scale) * 60;
+    const near = layout(w, h);
+    assert.ok(px(near, MODEL.top) > h * 0.42, `${w}x${h}: top at ${px(near, MODEL.top)}px`);
+    assert.ok(px(near, 60) < h * 1.1, `${w}x${h}: the chest is on screen`);
+    const far = layout(w, h, 1);
+    assert.ok(px(far, MODEL.top) > 0 && px(far, MODEL.floor) < h, `${w}x${h}: whole figure`);
+    assert.ok(Math.abs(h / 2 - far.floorY * 60 - px(far, MODEL.floor)) < 1e-6);
   }
   for (let t = 0; t < 60; t += 0.7) {
     const g = idleGaze(t, { x: 0, y: -2 });
     assert.ok(Math.abs(g.x) < 4 && Math.abs(g.y + 2.6) < 1.2);
   }
+});
+
+test("the robot's joints match its model file, and its maker is credited", () => {
+  const file = readFileSync(new URL('../public/gltf/nexbot.glb', import.meta.url));
+  const { nodes, asset } = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString());
+  for (const [name, { at, flip }] of Object.entries(MODEL.joints)) {
+    const node = nodes.find((n) => n.name === name);
+    assert.ok(node, name);
+    (node.translation ?? [0, 0, 0]).forEach((v, i) => assert.ok(Math.abs(v - at[i]) < 0.1, name));
+    assert.equal((node.scale?.[0] ?? 1) < 0, Boolean(flip), name);
+  }
+  assert.match(asset.copyright, /aximoris.*CC BY 4\.0/);
+  const { credit } = sceneById('robot');
+  assert.equal(credit.author, 'aximoris');
+  assert.equal(credit.licence, 'CC BY 4.0');
+  assert.match(read('../src/App.jsx'), /<SceneCredit credit=\{sceneById\(scene\)\.credit\} \/>/);
+});
+
+test('the switch button shows the scene it leads to, not the one that is up', () => {
+  const source = read('../src/components/ScenePicker.jsx');
+  assert.ok(source.includes('ICONS[next.id]'));
+  assert.ok(!source.includes('ICONS[now.id]'));
 });
 
 test('docs/scenes.md describes the contract, and CLAUDE.md and AGENTS.md link to it', () => {
