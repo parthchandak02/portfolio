@@ -1,5 +1,5 @@
 // Everything on the desk that carries a card's picture or words, painted on canvases: the laptop's screen and
-// key caps, photo prints, notebook pages, passes, medals, road signs, slides and the printer's display.
+// key caps, photos, the newspaper, notebook pages, passes, medals, road signs, slides and the printer's display.
 // Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
 import { FOCUS, MEDALS } from './captions';
@@ -7,6 +7,7 @@ import { iconOf } from './icons';
 import { yearsOf } from './items';
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
+const SERIF = '"Instrument Serif", Georgia, "Times New Roman", serif'; // the newspaper's
 const INK = '#14161f';
 const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark plate
 
@@ -83,11 +84,22 @@ const linesOf = (g, text, width) => {
 };
 
 /** Set text in a box, from `size` down to whatever fits. Returns the y under the last line. */
-const fitted = (g, text, x, y, w, h, size, weight = 600, lead = 1.16) => {
+const fitted = (
+  g,
+  text,
+  x,
+  y,
+  w,
+  h,
+  size,
+  weight = 600,
+  lead = 1.16,
+  font = FONT
+) => {
   let px = size;
   let lines;
   for (; px > 11; px -= 2) {
-    g.font = `${weight} ${px}px ${FONT}`;
+    g.font = `${weight} ${px}px ${font}`;
     lines = linesOf(g, text, w);
     const wide = lines.some((l) => g.measureText(l).width > w);
     if (!wide && lines.length * px * lead <= h) break;
@@ -103,6 +115,13 @@ const round = (g, x, y, w, h, r, fill) => {
   g.roundRect(x, y, w, h, r);
   g.fill();
 };
+
+// Only canvases use the serif, so the page has to be told to fetch it
+const fonts = () =>
+  Promise.all([
+    document.fonts?.ready,
+    document.fonts?.load(`400 40px ${SERIF}`).catch(() => null),
+  ]);
 
 /** A picture that repaints when its image, or the page's fonts, arrive. `paint` gets (g, image, w, h). */
 const painted = (w, h, src, paint, options) => {
@@ -121,7 +140,7 @@ const painted = (w, h, src, paint, options) => {
     t.needsUpdate = true;
   };
   draw(null);
-  Promise.all([picture(src), document.fonts?.ready]).then(([img]) => draw(img));
+  Promise.all([picture(src), fonts()]).then(([img]) => draw(img));
   return t;
 };
 
@@ -280,45 +299,149 @@ export const iconCell = (g, { title, color }, S, done) => {
   });
 };
 
-/** A photo print: the picture in a white border, with its caption written under it. */
-export const photoPrint = ({ card, caption }) =>
-  painted(400, 470, card.projectImage || card.companyLogo, (g, img, w, h) => {
-    round(g, 0, 0, w, h, 8, '#f6f3ea');
-    g.fillStyle = PLATE;
-    g.fillRect(24, 24, w - 48, 340);
-    if (img)
-      (card.projectImage ? cover : contain)(
-        g,
-        img,
-        card.projectImage ? 24 : 60,
-        card.projectImage ? 24 : 60,
-        w - (card.projectImage ? 48 : 120),
-        card.projectImage ? 340 : 268
-      );
-    g.fillStyle = INK;
-    fitted(g, caption || '', 28, 382, w - 56, 70, 58, 600);
-  });
-
-/** What the photo frame shows: the picture alone, whole. */
-export function framePicture() {
+/** What the photo frame shows: all its photos in a row, of which `show(at)` brings one into the frame. */
+export function photoStrip(items) {
   const [w, h] = [1024, 740];
+  const step = w + 56; // the mat shows between two photos
   const c = canvas(w, h);
   const g = c.getContext('2d');
   const t = texture(c, { model: true });
-  let turn = 0;
-  t.show = ({ card }) => {
-    const mine = ++turn;
-    picture(card.projectImage || card.companyLogo).then((img) => {
-      if (mine !== turn) return;
-      g.fillStyle = PLATE;
-      g.fillRect(0, 0, w, h);
-      if (img && card.projectImage) cover(g, img, 0, 0, w, h);
-      else if (img) contain(g, img, 160, 140, w - 320, h - 280);
-      t.needsUpdate = true;
+  let now = 0;
+  const draw = () => {
+    g.fillStyle = '#efeadd';
+    g.fillRect(0, 0, w, h);
+    photos.forEach((p, i) => {
+      const x = Math.round((i - now) * step);
+      if (Math.abs(x) < step) g.drawImage(p, x, 0);
     });
+    t.needsUpdate = true;
+  };
+  // Each is cut to the frame once, so that sliding them is cheap
+  const photos = items.map(({ card }) => {
+    const photo = canvas(w, h);
+    const p = photo.getContext('2d');
+    p.fillStyle = PLATE;
+    p.fillRect(0, 0, w, h);
+    picture(card.projectImage || card.companyLogo).then((img) => {
+      if (!img) return;
+      if (card.projectImage) cover(p, img, 0, 0, w, h);
+      else contain(p, img, 160, 140, w - 320, h - 280);
+      draw();
+    });
+    return photo;
+  });
+  draw();
+  t.show = (at) => {
+    if (at === now) return;
+    now = at;
+    draw();
   };
   return t;
 }
+
+// ---- The newspaper
+
+const NEWS = [840, 1160];
+const NEWSPRINT = '#e9e4d6';
+const NEWS_INK = '#211f1c';
+
+const rule = (g, x, y, w, thick = 2) => {
+  g.fillStyle = NEWS_INK;
+  g.fillRect(x, y, w, thick);
+};
+
+/** Ink on newsprint: the paper shows through the picture. */
+const printed = (g, img, x, y, w, h) => {
+  if (!img) return;
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  cover(g, img, x, y, w, h);
+  g.restore();
+};
+
+/** The shade in the fold of an open paper, down one side of the page. */
+const gutter = (g, w, h, side) => {
+  const [from, to] = side === 'left' ? [w, w - 150] : [0, 150];
+  const shade = g.createLinearGradient(from, 0, to, 0);
+  shade.addColorStop(0, 'rgb(40 34 26 / 0.42)');
+  shade.addColorStop(0.35, 'rgb(40 34 26 / 0.12)');
+  shade.addColorStop(1, 'rgb(40 34 26 / 0)');
+  g.fillStyle = shade;
+  g.fillRect(0, 0, w, h);
+};
+
+/** The closed paper: every headline, under the first one's picture. */
+export const frontPage = (items, options) =>
+  painted(
+    ...NEWS,
+    items[0].card.projectImage,
+    (g, img, w, h) => {
+      const x = 48;
+      const wide = w - 2 * x;
+      g.fillStyle = NEWSPRINT;
+      g.fillRect(0, 0, w, h);
+      g.textAlign = 'center';
+      g.fillStyle = NEWS_INK;
+      fitted(g, 'In the press', w / 2, 34, wide, 170, 150, 400, 1, SERIF);
+      rule(g, x, 196, wide, 5);
+      g.font = `500 27px ${FONT}`;
+      g.textAlign = 'left';
+      g.fillText('Parth Chandak', x, 214);
+      g.textAlign = 'right';
+      const years = items.map(({ card }) => yearsOf(card.date)).sort();
+      g.fillText(`${years[0]} to ${years.at(-1)}`, w - x, 214);
+      g.textAlign = 'left';
+      rule(g, x, 256, wide);
+      printed(g, img, x, 278, wide, 400);
+      g.fillStyle = NEWS_INK;
+      const [first, ...rest] = items;
+      fitted(g, first.card.title, x, 696, wide, 130, 62, 400, 1.02, SERIF);
+      rule(g, x, 840, wide);
+      const col = (wide - 40) / 2;
+      rest.slice(0, 4).forEach(({ card }, i) => {
+        const cx = x + (i % 2) * (col + 40);
+        const cy = 860 + Math.floor(i / 2) * 142;
+        g.fillStyle = NEWS_INK;
+        fitted(g, card.title, cx, cy, col, 122, 34, 400, 1.08, SERIF);
+        if (i === 1) rule(g, x, 986, wide, 1);
+      });
+      g.fillStyle = 'rgb(40 34 26 / 0.1)'; // folded once across
+      g.fillRect(0, h / 2 - 2, w, 3);
+    },
+    options
+  );
+
+/** One side of a spread: the picture and what the piece is about on the left; on the right who printed it, when, and the headline. */
+export const newsPage = ({ card }, side) =>
+  painted(
+    ...NEWS,
+    side === 'left' ? card.projectImage || card.companyLogo : null,
+    (g, img, w, h) => {
+      const x = 52;
+      const wide = w - 2 * x;
+      g.fillStyle = NEWSPRINT;
+      g.fillRect(0, 0, w, h);
+      if (side === 'left') {
+        printed(g, img, x, 52, wide, wide);
+        g.fillStyle = NEWS_INK;
+        fitted(g, card.description, x, 818, wide, 290, 50, 400, 1.26);
+      } else {
+        g.fillStyle = NEWS_INK;
+        g.textAlign = 'center';
+        fitted(g, card.location, w / 2, 48, wide, 112, 92, 400, 1.05, SERIF);
+        g.textAlign = 'left';
+        rule(g, x, 168, wide, 5);
+        g.fillStyle = NEWS_INK;
+        g.textAlign = 'center';
+        fitted(g, yearsOf(card.date), w / 2, 186, wide, 44, 34, 500);
+        g.textAlign = 'left';
+        rule(g, x, 236, wide);
+        g.fillStyle = NEWS_INK;
+        fitted(g, card.title, x, 276, wide, 760, 148, 400, 1.0, SERIF);
+      }
+      gutter(g, w, h, side);
+    }
+  );
 
 /** A page of the notebook: a paper's title page, or the whole list. */
 export const paperPage = (item, all) =>
@@ -447,14 +570,6 @@ export function logoCut(src, { upTo = 1, seal, color } = {}) {
   });
   return t;
 }
-
-/** The words under a medal, white: the stage gives them the ink that shows on the wall behind. */
-export const medalName = ({ card }) =>
-  painted(384, 128, null, (g, _, w, h) => {
-    g.textAlign = 'center';
-    g.fillStyle = '#fff';
-    fitted(g, MEDALS[card.title], w / 2, 4, w - 8, h - 8, 48);
-  });
 
 /** The plate on the trophy, engraved with the award that stands before it. */
 export const trophyPlate = ({ card }) =>

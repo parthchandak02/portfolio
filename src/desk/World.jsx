@@ -22,6 +22,7 @@ import { Laptop } from './stages/Laptop';
 import { Road } from './stages/Road';
 import { Headphones } from './stages/Headphones';
 import { Frame } from './stages/Frame';
+import { Newspaper } from './stages/Newspaper';
 import { Notebook } from './stages/Notebook';
 import { Printer } from './stages/Printer';
 import { Signals } from './stages/Signals';
@@ -39,6 +40,7 @@ const WALL = itemsOf('code');
 const STAGES = {
   work: Road,
   talks: Passes,
+  press: Newspaper,
   invention: Headphones,
   impact: Frame,
   code: Laptop,
@@ -54,6 +56,7 @@ const STAGES = {
 const BOXES = [
   ['work', [-5.4, 0.95, 5], [3.4, 1.9, 1.9]],
   ['talks', [-5.3, 1.25, 1.6], [1.5, 2.5, 1.5]],
+  ['press', [-8, 0.15, 1.35], [2.3, 0.3, 3]],
   ['invention', [-7.35, 1.5, -2.35], [2.4, 3, 1.6]],
   ['impact', [-3.2, 0.8, -3.85], [2.1, 1.7, 1]],
   ['code', [0, 1.2, -1.5], [3.9, 2.4, 2.9]],
@@ -76,6 +79,7 @@ function Desk({
   onDay,
   day,
   follow,
+  pull,
 }) {
   const gltf = useLoader(GLTFLoader, '/desk/desk.glb', withMeshopt);
   const nights = useLoader(THREE.TextureLoader, picturesOf('night', isPhone));
@@ -126,6 +130,7 @@ function Desk({
             hue={s.color}
             wall={WALL}
             follow={follow}
+            pull={pull}
             away={active === 'talks' || active === 'invention'}
           />
         );
@@ -160,7 +165,7 @@ function Desk({
  * Moves the camera between stations, sways it with the pointer, and frames the station's box in what the panel
  * leaves free. A drag at a station pulls at its items: past a little way it steps to the next (`onStep`).
  */
-function Rig({ active, inset, labels, follow, onStep }) {
+function Rig({ active, inset, labels, follow, pull, onStep }) {
   const { camera, size, scene, gl } = useThree();
   const go = useRef(null);
   const now = useRef(null);
@@ -228,6 +233,7 @@ function Rig({ active, inset, labels, follow, onStep }) {
           l.pull = 0;
           l.took = true;
         }
+        pull.current = l.pull / reach;
       } else
         l.drag = THREE.MathUtils.clamp(
           l.start + (l.from - e.clientX) * 0.004,
@@ -243,6 +249,7 @@ function Rig({ active, inset, labels, follow, onStep }) {
     const up = () => {
       l.from = null;
       l.pull = 0;
+      pull.current = 0;
     };
     let rolled = 0;
     let rest = 0;
@@ -269,7 +276,7 @@ function Rig({ active, inset, labels, follow, onStep }) {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
     };
-  }, [gl]);
+  }, [gl, pull]);
 
   // Tilting a phone looks round the object, where the browser gives the tilt without asking (Android)
   useEffect(() => {
@@ -354,6 +361,7 @@ function Rig({ active, inset, labels, follow, onStep }) {
 const LABEL_AT = {
   work: [-5.4, 1.95, 5],
   talks: [-5.3, 2.6, 1.6],
+  press: [-8.1, 0.3, 0.2],
   invention: [-7.35, 3.25, -2.35],
   impact: [-3.2, 1.8, -3.85],
   code: [0, 2.85, -2.9],
@@ -376,6 +384,7 @@ function Ready({ onReady }) {
 export default function World(props) {
   const { active, hovered, inset, labels, onReady, onStep } = props;
   const follow = useRef(0); // how far along its road the car has gone
+  const pull = useRef(0); // how far a drag has got towards the next item, -1 to 1
   return (
     <Canvas
       flat
@@ -386,8 +395,8 @@ export default function World(props) {
         scene.background = NIGHT.clone();
       }}
     >
-      <Desk {...props} follow={follow} />
-      <Rig {...{ active, inset, labels, follow, onStep }} />
+      <Desk {...props} {...{ follow, pull }} />
+      <Rig {...{ active, inset, labels, follow, pull, onStep }} />
       <Ready onReady={onReady} />
     </Canvas>
   );

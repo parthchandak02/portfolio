@@ -1,13 +1,3 @@
-// What a photo print says in its white border: the card's own number, or the place. Keyed by the card's title;
-// test/desk.test.js checks that every title still exists.
-export const CAPTIONS = {
-  'BuildOn Nepal School Project - $55K Fundraising Lead': '$55K',
-  'Team Leader and Manager, Team Innovation Program': '12+ members',
-  'Rebuilding Together: Fence and Handrail Build': 'A fence',
-  'Catholic Worker House: Kitchen and Sheds': 'A kitchen',
-  'Rebuilding Together: Yard Rebuild': '200+ lbs',
-};
-
 // The projects that sit with the microcontroller: the two that run a device on the desk, and the ones driven by
 // live readings of the world. The other tools are on the laptop and the rest of the Lab is on the tablet.
 export const SIGNALS = [

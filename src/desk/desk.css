@@ -354,34 +354,35 @@ body {
   line-height: 1.5;
 }
 
-.reader__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+.reader :is(article, .reader__room) > .reader__facts {
+  margin-top: 10px;
+  color: var(--desk-dim);
 }
 
-.reader__facts li {
-  padding: 4px 11px 5px;
-  border-radius: 99px;
-  background: var(--desk-lift);
-  font-size: 15px;
-}
-
-.reader :is(article, .reader__room) a {
+/* One quiet button for every link */
+.reader__open {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 46px;
-  margin-top: 14px;
-  padding: 0 18px;
+  gap: 5px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 14px 0 18px;
   border-radius: 99px;
-  background: var(--hue);
-  color: #0b0c14;
-  font-weight: 600;
+  background: var(--desk-lift);
+  color: inherit;
+  font-weight: 500;
   text-decoration: none;
+  transition: background 0.2s;
+}
+
+.reader__open svg {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .reader__open:hover {
+    background: var(--desk-lift-2);
+  }
 }
 
 .reader :is(article, .reader__room) > .reader__credit {
@@ -389,16 +390,10 @@ body {
   font-size: 14px;
 }
 
-.desk .reader :is(article, .reader__room) .reader__credit a {
-  display: inline;
-  min-height: 0;
-  padding: 0;
-  background: none;
-  color: var(--desk-dim);
-  font-weight: 400;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.reader__credit a {
   position: relative;
+  color: var(--desk-dim);
+  text-underline-offset: 3px;
 }
 
 /* A finger's worth of room around the small words */
@@ -606,14 +601,15 @@ body {
 }
 
 /* With the reader open there is less room: the names give way to icons */
-@media (min-width: 820px) and (max-width: 1420px) {
+@media (min-width: 820px) and (max-width: 1480px) {
   .desk .desk-menu button {
     min-width: 0;
     padding-inline: 9px;
   }
 
   .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) {
-    width: 42px;
+    width: min(42px, (100vw - 514px) / 10);
+    padding-inline: 0;
   }
 
   .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) svg {
@@ -673,6 +669,11 @@ body {
     grid-template-columns: repeat(var(--columns), 1fr);
     gap: 8px;
     padding: 0 14px max(14px, env(safe-area-inset-bottom));
+  }
+
+  /* Eleven sections: the first takes two places, so the last row is full */
+  .desk:not(.is-reading) .desk-menu button:first-child {
+    grid-column: span 2;
   }
 
   .desk:not(.is-reading) .desk-menu button {
@@ -796,12 +797,11 @@ body {
     line-height: 1.42;
   }
 
-  .reader__facts {
-    margin-top: 10px;
+  .reader :is(article, .reader__room) > .reader__facts {
+    margin-top: 6px;
   }
 
-  .reader :is(article, .reader__room) a {
-    min-height: 44px;
+  .reader__open {
     margin-top: 10px;
   }
 
@@ -856,8 +856,7 @@ body {
     line-height: 1.36;
   }
 
-  .reader__facts,
-  .desk .reader :is(article, .reader__room) a {
+  .reader__open {
     margin-top: 7px;
   }
 }
@@ -872,10 +871,15 @@ body {
   }
 }
 
-/* Five short columns have no room for the counts */
+/* Six short columns have room for the names alone */
 @media (max-width: 819px) and (max-height: 499px) {
-  .desk:not(.is-reading) .desk-menu small {
+  .desk:not(.is-reading) .desk-menu :is(small, svg) {
     display: none;
+  }
+
+  .desk:not(.is-reading) .desk-menu button {
+    justify-content: center;
+    padding: 0 4px;
   }
 }
 

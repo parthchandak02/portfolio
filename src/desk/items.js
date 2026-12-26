@@ -1,10 +1,10 @@
 // The desk's words, from the site's own cards: one ordered list of items per station. An item is a card with
-// the group it belongs to and the short things its object shows (a key's icon, a print's caption).
+// the group it belongs to, which heads its part of the list.
 import { timelineDataByCategory } from '../data/timelineData';
 import { newestFirst } from '../data/spectrum';
 import { sectionOf } from '../data/sections';
 import { STATIONS, stationOf } from './stations';
-import { CAPTIONS, SIGNALS } from './captions';
+import { SIGNALS } from './captions';
 
 const GROUPS = {
   experience: 'Career',
@@ -32,7 +32,6 @@ const inOrder = (id) => {
       card,
       slug: slugOf(card.title),
       group: GROUPS[id] || null,
-      caption: CAPTIONS[card.title] || null,
     }));
 };
 

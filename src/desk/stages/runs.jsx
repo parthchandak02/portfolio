@@ -1,23 +1,15 @@
-// Two stages with a run of things that flows as the index moves: event passes round the microphone, and medals
-// on the wall over the trophy, each with its name.
+// Two stages with a run of things: event passes that go round the microphone, and medals that lie in the
+// trophy's cup, from which the one you are reading comes up.
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { daylight } from '../baked';
-import {
-  eventPass,
-  medalBack,
-  medalFront,
-  medalName,
-  trophyPlate,
-} from '../screens';
+import { eventPass, medalBack, medalFront, trophyPlate } from '../screens';
 import {
   Slides,
-  near,
+  clamp,
   roomLight,
   smooth,
   still,
-  useLinger,
   usePress,
   useTexture,
 } from './shared';
@@ -49,42 +41,48 @@ export function Passes(props) {
   );
 }
 
+// The cup (scripts/desk/models.py): its axis, its rim, and how high and how large a medal is held over it
 const TROPHY = [3.15, 0, -4.0];
+const RIM = 1.76;
+const HIGH = 2.92;
+const [SMALL, LARGE] = [0.27, 0.68];
 // Turned so that the pictures on its faces stand upright
-const COIN = new THREE.CylinderGeometry(1, 1, 0.13, 48).rotateY(Math.PI / 2);
+const COIN = new THREE.CylinderGeometry(1, 1, 0.13, 48)
+  .rotateY(Math.PI / 2)
+  .rotateX(Math.PI / 2);
+const UPRIGHT = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+const TOSS = { wait: 0.4, apart: 0.08, fall: 0.5 };
 
-// The medals hang in rows of three, each over its name. A phone has room at the sides, so its names are larger,
-// and the wall sits left of the printer (`shift`).
-const COLUMNS = 3;
-const WIDE = {
-  across: 1.06,
-  down: 0.85,
-  lowest: 2.84,
-  coin: 0.225,
-  words: 1,
-  shift: 0,
+/** How medal `i` lies in the heap in the cup. */
+const lying = (i, n) => {
+  const a = i * 2.4 + 0.6;
+  const out = i % 4 === 3 ? 0.05 : 0.2;
+  return {
+    x: Math.sin(a) * out,
+    y: 1.36 + (0.36 * i) / n,
+    z: Math.cos(a) * out,
+    turned: new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(
+        -0.75 - 0.35 * Math.sin(i * 5.1),
+        a,
+        0.4 * Math.sin(i * 3.3)
+      )
+    ),
+  };
 };
-const TALL = {
-  across: 1.5,
-  down: 1,
-  lowest: 3.16,
-  coin: 0.25,
-  words: 1.42,
-  shift: -0.44,
-};
-const PAPER = new THREE.Color('#e9e7e1');
-const INK = new THREE.Color('#1c202c');
 
 function Medal({ item, i, n, index, on, onIndex, hue }) {
   const front = useTexture(() => medalFront(item), [item]);
   const back = useTexture(() => medalBack(item, hue), [item, hue]);
-  const words = useTexture(() => medalName(item), [item]);
   const g = useRef();
-  const coin = useRef();
-  const name = useRef();
-  const s = useRef({ k: 0, up: 0, spin: 0, over: 0 }).current;
+  const now = on && i === index;
+  const s = useRef({ in: 0, t: 1, up: false, h: 0, over: 0 }).current;
+  const spin = useMemo(() => new THREE.Quaternion(), []);
+  const rest = useMemo(() => lying(i, n), [i, n]);
+  // The one you are reading gives way to the next; any other comes up
   const press = usePress(
-    () => onIndex(i),
+    () => onIndex(now ? (i + 1) % n : i),
     (e) => {
       s.over = e ? 1 : 0;
     }
@@ -103,73 +101,58 @@ function Medal({ item, i, n, index, on, onIndex, hue }) {
     [front, back]
   );
   useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
-  const row = Math.floor(i / COLUMNS);
-  const wall = useThree(({ size }) =>
-    size.width / size.height < 0.8 ? TALL : WIDE
-  );
-  const x = ((i % COLUMNS) - (COLUMNS - 1) / 2) * wall.across + wall.shift;
-  const y = wall.lowest + (Math.ceil(n / COLUMNS) - 1 - row) * wall.down;
+
   useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime;
-    s.k = near(s.k, on ? 1 : 0, on ? 3.2 + (n - i) * 0.35 : 8, dt);
-    s.up = near(s.up, on && i === index ? 1 : 0, 6, dt);
-    s.spin = near(s.spin, i === index && on ? 1 : 0, 3.4, dt);
-    const u = smooth(s.up);
-    // Out of the cup and up on to the wall; the current one comes to the front of the cup
-    const bob = still() ? 0 : Math.sin(t * 1.2 + i * 1.3) * 0.03 * u;
+    // The first time, they are all tossed into the cup, one after another
+    s.in = still() ? 9 : s.in + Math.min(dt, 0.05);
+    const fell = clamp((s.in - TOSS.wait - i * TOSS.apart) / TOSS.fall, 0, 1);
+    const all = s.in > TOSS.wait + (n - 1) * TOSS.apart + TOSS.fall;
+    // Up with a flick that slows, down as things fall; a change of mind carries on from the same height
+    const up = now && all;
+    if (up !== s.up) {
+      s.up = up;
+      s.t = up ? 1 - Math.cbrt(1 - s.h) : Math.sqrt(1 - s.h);
+    }
+    s.t = still()
+      ? 1
+      : Math.min(1, s.t + Math.min(dt, 0.05) / (up ? 1.1 : 0.6));
+    s.h = up ? 1 - (1 - s.t) ** 3 : 1 - s.t * s.t;
+    const time = clock.elapsedTime;
+    const y = THREE.MathUtils.lerp(rest.y, HIGH, s.h) + 3 * (1 - fell * fell);
+    // Through the mouth of the cup first, and only then forward and large
+    const clear = smooth(clamp((y - RIM) / (HIGH - RIM), 0, 1)) * +(fell >= 1);
+    const inside = 1 - smooth(clamp((y - rest.y) / (RIM - rest.y), 0, 1));
+    const bob = still() ? 0 : Math.sin(time * 1.2) * 0.025 * clear;
+    g.current.visible = fell > 0;
     g.current.position.set(
-      TROPHY[0] + THREE.MathUtils.lerp(x * s.k, 0, u),
-      THREE.MathUtils.lerp(1.5 + (y - 1.5) * s.k, 1.5, u) + bob,
-      TROPHY[2] + 0.05 + 1.15 * u
+      TROPHY[0] + rest.x * Math.max(inside, fell < 1 ? 0.5 : 0),
+      y + bob,
+      TROPHY[2] + rest.z * inside + 0.3 * clear
     );
     g.current.scale.setScalar(
-      Math.max(0.0001, s.k) *
-        (wall.coin + 0.025 * s.over + (0.735 - wall.coin) * u)
+      THREE.MathUtils.lerp(SMALL, LARGE, clear) * (1 + 0.05 * s.over)
     );
-    g.current.rotation.y =
-      s.spin * Math.PI * 4 + (still() ? 0 : Math.sin(t * 0.8 + i) * 0.14);
+    const angle = s.h * Math.PI * 4 + (1 - fell) * 7;
+    const sway = still() ? 0 : Math.sin(time * 0.8) * 0.16 * clear;
+    g.current.quaternion
+      .slerpQuaternions(rest.turned, UPRIGHT, smooth(s.h))
+      .premultiply(spin.setFromAxisAngle(UP, angle + sway));
     const lit = roomLight();
-    materials[1].color.setScalar(lit * (0.86 + 0.14 * u));
+    materials[1].color.setScalar(lit * (0.8 + 0.2 * clear + 0.15 * s.over));
     materials[2].color.setScalar(lit);
-    // The name stays on the wall, a little brighter while its medal is away at the front
-    name.current.material.opacity =
-      s.k * s.k * (0.78 + 0.22 * Math.max(s.over, u));
-    name.current.material.color.lerpColors(PAPER, INK, daylight.value);
   });
   return (
-    <>
-      <mesh
-        ref={name}
-        position={[
-          TROPHY[0] + x,
-          y - wall.coin - 0.02 - wall.words / 6,
-          TROPHY[2] + 0.05,
-        ]}
-        {...press}
-      >
-        <planeGeometry args={[wall.words, wall.words / 3]} />
-        <meshBasicMaterial
-          map={words}
-          transparent
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-      <group ref={g}>
-        <mesh
-          ref={coin}
-          rotation={[Math.PI / 2, 0, 0]}
-          material={materials}
-          {...press}
-        >
-          <primitive object={COIN} attach="geometry" />
-        </mesh>
-      </group>
-    </>
+    <mesh
+      ref={g}
+      geometry={COIN}
+      material={materials}
+      visible={false}
+      {...press}
+    />
   );
 }
 
-/** The plate on the trophy's foot: it names the award whose medal is at the front. */
+/** The plate on the trophy's foot: it names the award whose medal is up. */
 function Plate({ item }) {
   const map = useTexture(() => trophyPlate(item), [item]);
   const face = useRef();
@@ -190,18 +173,15 @@ function Plate({ item }) {
 }
 
 export function Medals(props) {
-  const here = useLinger(props.on);
+  const { on, items, index } = props;
+  // Once tossed in, they stay in the cup
+  const seen = useRef(false);
+  seen.current ||= on;
   return (
     <>
-      <Plate item={props.items[props.on ? props.index : 0]} />
-      {(here ? props.items : []).map((item, i) => (
-        <Medal
-          key={item.slug}
-          {...props}
-          item={item}
-          i={i}
-          n={props.items.length}
-        />
+      <Plate item={items[on ? index : 0]} />
+      {(seen.current ? items : []).map((item, i) => (
+        <Medal key={item.slug} {...props} item={item} i={i} n={items.length} />
       ))}
     </>
   );

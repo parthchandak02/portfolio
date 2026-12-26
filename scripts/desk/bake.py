@@ -21,14 +21,14 @@ samples = int(sys.argv[4]) if len(sys.argv) > 4 else 64
 RIDES = ['semi', *(f'semiaxle{i}' for i in range(5)), 'shelter', 'shelteraxle0', 'shelteraxle1', 'sideL', 'sideR', 'lidL', 'lidR']
 # These move about on the site, so the desk must not carry their shadow
 CAR = ['car', 'doorL', 'doorR', *(f'wheel{i}' for i in range(4))]
-MOVES = [*CAR, 'aeroplane', 'furnace', 'pen', 'display', *RIDES]
+MOVES = [*CAR, 'aeroplane', 'furnace', 'pen', 'display', 'photo', 'newspaper', *RIDES]
 only = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 ATLAS = {
     'desk': ['desk'],
     'mat': ['mat'],
     'car': CAR,
     'rides': RIDES,
-    'left': ['headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'notebook', 'tablet', 'pen'],
+    'left': ['headphones', 'band', *(n + s for n in ('shell', 'driver', 'cushion') for s in 'LR'), 'microphone', 'lamp', 'photo', 'notebook', 'newspaper', 'tablet', 'pen'],
     'right': ['laptop', 'lid', 'aeroplane', 'furnace', 'printer', 'gantry', 'head', 'robot', 'sprout', 'electronics', 'display', 'trophy', 'mug', 'plant'],
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)

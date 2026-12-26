@@ -14,7 +14,6 @@ import {
   towards,
 } from '../src/desk/stations.js';
 import {
-  CAPTIONS,
   FOCUS,
   PRINTS,
   MEDALS,
@@ -103,8 +102,7 @@ test('no part of an object is cut off, from a small phone to a wide screen', () 
     }
 });
 
-test('every caption, print and key icon belongs to a card that exists', () => {
-  assert.deepEqual(Object.keys(CAPTIONS).sort(), titles('impact').sort());
+test('every print and key icon belongs to a card that exists', () => {
   assert.deepEqual(Object.keys(PRINTS).sort(), titles('projects').sort());
   const icons = fs.readFileSync(
     new URL('../src/desk/icons.js', import.meta.url),
@@ -123,7 +121,7 @@ test('every caption, print and key icon belongs to a card that exists', () => {
   assert.ok(tools.filter((t) => !SIGNALS.includes(t)).length <= 24);
 });
 
-test('every medal has its name written under it', () => {
+test('every medal has its short name for the plate', () => {
   const titles = ['awards', 'memberships'].flatMap((section) => {
     const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
     return fs.readdirSync(dir).map((f) =>
@@ -170,6 +168,8 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     'semiaxle4',
     'display',
     'pen',
+    'screen_news',
+    'screen_photo',
     'shelteraxle1',
     'sideL',
     'lidR',

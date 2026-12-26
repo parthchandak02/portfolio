@@ -19,6 +19,7 @@ import {
   Laptop,
   Mic,
   Moon,
+  Newspaper,
   NotebookText,
   PenLine,
   Printer,
@@ -36,6 +37,7 @@ const World = lazy(() => import('./World'));
 const ICONS = {
   work: Car,
   talks: Mic,
+  press: Newspaper,
   invention: Headphones,
   impact: Image,
   code: Laptop,
@@ -168,7 +170,8 @@ export default function DeskApp() {
   const narrow = w < 820;
   // On a phone the menu is a list of sections under the desk; these are its columns and the height of a row
   const [columns, row] =
-    h < 500 ? [5, 44] : [2, h < 640 ? 44 : h < 740 ? 50 : 58];
+    h < 500 ? [6, 44] : [2, h < 640 ? 44 : h < 740 ? 50 : 58];
+  const rows = Math.ceil((STATIONS.length + 1) / columns); // the first takes two places
   const menu = useRef();
   useEffect(() => {
     // The open section's tab slides to the middle
@@ -197,12 +200,12 @@ export default function DeskApp() {
         left: 0,
         right: 0,
         top: active ? 62 : 84,
-        bottom: active ? covered + 34 : (10 / columns) * (row + 8) + 26,
+        bottom: active ? covered + 34 : rows * (row + 8) + 26,
       };
     if (active && h < 500)
       return { left: 0, right: beside, top: 10, bottom: 46 };
     return { left: 0, right: beside, top: 70, bottom: active ? 118 : 84 };
-  }, [narrow, covered, beside, active, h, columns, row]);
+  }, [narrow, covered, beside, active, h, rows, row]);
 
   const className = [
     'desk',

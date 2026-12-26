@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, List, X } from 'lucide-react';
-import { openLabel } from '../components/labLink';
 import { neighbour } from './stations';
 import { isPrivate } from './items';
 import { RIDES } from './captions';
@@ -27,8 +26,7 @@ function Item({ item, station }) {
   const { card } = item;
   const credit = station.id === 'work' && RIDES[card.company]?.credit;
   const where = card.location || card.company;
-  const facts = [item.group, card.note, card.volume].filter(Boolean);
-  const what = card.category === 'lab' || card.category === 'tools';
+  const facts = [card.note, card.volume].filter(Boolean);
   return (
     <>
       <p className="reader__meta">
@@ -37,16 +35,18 @@ function Item({ item, station }) {
       <h3>{card.title}</h3>
       <p className="reader__words">{card.description}</p>
       {facts.length ? (
-        <ul className="reader__facts">
-          {facts.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
+        <p className="reader__facts">{facts.join(', ')}</p>
       ) : null}
       {card.url && !isPrivate(card) ? (
-        <a href={card.url} target="_blank" rel="noreferrer">
-          {what ? openLabel(card.url) : 'Open'}
-          <ArrowUpRight size={18} aria-hidden="true" />
+        <a
+          className="reader__open"
+          href={card.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${card.title}`}
+        >
+          Open
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       ) : null}
       {credit ? (

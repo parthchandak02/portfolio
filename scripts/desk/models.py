@@ -511,6 +511,17 @@ def notebook(at, turn):
     return [o, child(plane('screen_paper', 1.84, 2.4, (0, -0.1, 0.256)), o)]
 
 
+def newspaper(at, turn):
+    """A folded paper, its fold on the left. The site draws the front page on top, and opens it."""
+    w, d = 2.1, 2.9
+    p = []
+    for i, (x, y, a) in enumerate(((0.012, -0.02, 0.5), (-0.008, 0.016, -0.35), (0.016, 0.008, 0.25), (0, 0, 0))):
+        p.append(slab('paper', w, d, 0.02, 0.012, (x, y, i * 0.024), 0.004, (0, 0, math.radians(a))))
+    p.append(cyl('paper', 0.046, d - 0.02, (-w / 2, d / 2 - 0.01, 0.047), (math.radians(90), 0, 0), 0.004, 16))
+    o = join('newspaper', p, at, turn)
+    return [o, child(plane('screen_news', w, d, (0, 0, 0.0955)), o)]
+
+
 def headphones(at, turn):
     """The stand, and the headphones in parts that the site can pull apart."""
     r = math.radians(90)
@@ -616,6 +627,7 @@ def world():
     out += notebook((1.45, -2.4, MAT_TOP), 6)
     out += headphones((-7.35, 2.35, 0), 24)
     out += microphone((-5.3, -1.6, MAT_TOP), 24)
+    out += newspaper((-8.0, -1.35, 0), 7)
     out += trophy((3.15, 4.0, 0), -8)
     out += photo((-3.2, 3.85, 0), 8)
     out += lamp((-5.2, 3.8, 0), 0)

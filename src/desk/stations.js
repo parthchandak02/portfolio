@@ -31,9 +31,9 @@ export const STATIONS = [
     name: 'Talks',
     object: 'microphone',
     thing: 'Microphone',
-    line: 'A keynote, hackathon judging, peer review and press.',
+    line: 'A keynote, hackathon judging and peer review.',
     color: '#7cc98b',
-    sections: ['speaking', 'judging', 'media'],
+    sections: ['speaking', 'judging'],
     tip: 'Drag to turn the ring of passes',
     view: {
       turn: 8,
@@ -41,6 +41,24 @@ export const STATIONS = [
       box: [
         [-5.1, 1.3, 2.55],
         [3.3, 2.7, 1.8],
+      ],
+    },
+  },
+  {
+    id: 'press',
+    name: 'Press',
+    object: 'newspaper',
+    thing: 'Newspaper',
+    line: 'Articles in newspapers and university news.',
+    color: '#dccfb2',
+    sections: ['media'],
+    tip: 'Tap a page to turn it',
+    view: {
+      turn: 0,
+      rise: 42,
+      box: [
+        [-8, 1.95, 1.7],
+        [4.4, 2, 2.1],
       ],
     },
   },
@@ -74,13 +92,13 @@ export const STATIONS = [
     line: 'Schools, sheds and fences built with other people.',
     color: '#e8c08e',
     sections: ['impact'],
-    tip: 'Pick a print and the frame turns to it',
+    tip: 'Drag the photo to see the next',
     view: {
       turn: 0,
-      rise: 44,
+      rise: 13,
       box: [
-        [-3.45, 0.75, -2.5],
-        [3.7, 1.5, 3],
+        [-3.2, 1.76, -2],
+        [2.1, 1.7, 0.4],
       ],
     },
   },
@@ -110,19 +128,15 @@ export const STATIONS = [
     line: 'Awards, scholarships and memberships.',
     color: '#e3b04b',
     sections: ['awards', 'memberships'],
-    tip: 'Tap a medal to bring it forward',
+    tip: 'Tap a medal in the cup to bring it up',
     view: {
-      turn: -4,
-      rise: 13,
+      turn: -3,
+      rise: 24,
       box: [
-        [3.15, 2.4, -3.6],
-        [3.5, 4.8, 1.4],
+        [3.15, 1.84, -3.9],
+        [2.1, 3.7, 1.1],
       ],
     },
-    tall: [
-      [3.15, 2.8, -3.6],
-      [4.5, 5.3, 1.4],
-    ],
   },
   {
     id: 'build',
@@ -148,7 +162,7 @@ export const STATIONS = [
   },
   {
     id: 'signals',
-    name: 'Signals',
+    name: 'Live Data',
     object: 'electronics',
     thing: 'Microcontroller',
     line: 'Screens for the desk, and pictures drawn from live wind, waves, air and earthquakes.',
@@ -184,7 +198,7 @@ export const STATIONS = [
   },
   {
     id: 'lab',
-    name: 'Lab',
+    name: 'Sketches',
     object: 'tablet',
     thing: 'Drawing tablet',
     line: 'Explorations of art, data and motion.',

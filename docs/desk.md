@@ -18,7 +18,7 @@ search (`noindex`) and the regular site doesn't link to it.
 | Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
 
-- **The split.** The object shows the thing (a picture, a year, a printed model); the reader beside it, or under
+- **The split.** The object shows the thing (a picture, a page, a printed model); the reader beside it, or under
   it on a phone, has the words for that one item. Both follow one `index`, so the scrubber, a drag or wheel on the
   scene, the arrow keys and a press on the object all do the same.
 - **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
@@ -41,7 +41,17 @@ search (`noindex`) and the regular site doesn't link to it.
   The credit in the Tesla item must stay. Its trailer is ours.
 - **The shelter** (`scripts/desk/hauliers.py`) follows the maker's photos and measurements. When it stops, or at a tap,
   the lids lift and the sides come out under them.
-- **Medals.** Each has its name under it, and the one at the front is named on the trophy (`MEDALS` in `captions.js`).
+- **Each interaction is what the thing would do.** Parth's measure is the 3D printer, which prints what you pick (December
+  2026). Nothing is laid out beside an object just to be chosen from: they turned down a fan of loose photos under the
+  frame and a wall of medals over the trophy.
+- **The newspaper** holds the press, the microphone the talks and judging. It comes up off the desk and opens to a
+  spread for each piece (`stages/Newspaper.jsx`); each leaf that turns is printed on both sides. The
+  words on it are only what the card says: no made-up article text.
+- **The photo frame** is picked up, and its photos slide through it (`photoStrip`), following a finger that drags.
+- **Medals** are tossed into the cup the first time and stay there. The one you are reading comes up, and the plate on
+  the trophy names it (`MEDALS` in `captions.js`).
+- **Links and labels.** Every link is the same quiet "Open" button. An item doesn't repeat its category; the list
+  heads each group instead.
 - **The robotaxi** (`scripts/desk/robotaxi.py`) is measured from photographs: each panel is an outline in the pixels of
   a side view, wrapped round one body curve. Its windows are holes, so the bake lights the cabin, and the site hangs
   real see-through glass (`glass_*`) in them. The doors are their own objects: they open when it stops, or at a tap.
@@ -53,7 +63,7 @@ search (`noindex`) and the regular site doesn't link to it.
   the same way.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
   by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
-  impact card a caption, a new employer a ride and a new award a short name, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
+  employer a ride and a new award a short name, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
 - `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight. The lamp
   switches between night and day.
 - Everything but the fonts loads from this site. No 3D service, key or outside script is involved.
