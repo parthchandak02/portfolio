@@ -86,8 +86,14 @@ test('a blocked store is ignored and does not throw', () => {
 });
 
 test('systemPrefersLight and initialLight read matchMedia safely and fall back to dark when missing', () => {
-  assert.equal(systemPrefersLight({ matchMedia: () => ({ matches: true }) }), true);
-  assert.equal(systemPrefersLight({ matchMedia: () => ({ matches: false }) }), false);
+  assert.equal(
+    systemPrefersLight({ matchMedia: () => ({ matches: true }) }),
+    true
+  );
+  assert.equal(
+    systemPrefersLight({ matchMedia: () => ({ matches: false }) }),
+    false
+  );
   assert.equal(systemPrefersLight({}), false);
   assert.equal(initialLight(), false);
 });
@@ -198,7 +204,7 @@ test('applying a mode sets the document class and theme-color', () => {
 
 test('the page inlines the boot script before paint, including on body', () => {
   const page = readFileSync(
-    new URL('../src/pages/index.astro', import.meta.url),
+    new URL('../src/pages/classic.astro', import.meta.url),
     'utf8'
   );
   assert.match(page, /colorModeBoot/);

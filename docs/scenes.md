@@ -6,7 +6,7 @@ watches the pointer is the second. Each scene is one file in `src/scenes/` plus 
 
 ## Picking a scene
 
-- **Link:** `?scene=robot` (any id from the registry). The choice is remembered in `localStorage` under
+- **Link:** `/classic/?scene=robot` (any id from the registry). The choice is remembered in `localStorage` under
   `pc-scene`, so the next visit opens on it. An unknown id falls back to the remembered one, then the prism.
 - **Picker:** the round button under the spectrograph's chevron (bottom-right corner on a phone) steps to the
   next scene, without a reload. It hides while reading and in the playground, like its neighbours.

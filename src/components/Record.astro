@@ -1,0 +1,79 @@
+---
+import { timelineData } from '../data/timelineData';
+import { spectrumBands, newestFirst } from '../data/spectrum';
+
+// The record as plain HTML, band by band for crawlers, link previews
+// and visitors without JavaScript; others see the page's own loading screen. The app replaces it on load.
+const record = spectrumBands
+  .map((band) => ({
+    name: band.name,
+    cards: timelineData
+      .filter((item) => band.sections.includes(item.category?.toLowerCase()))
+      .sort((a, b) => newestFirst(a.date, b.date)),
+  }))
+  .filter((band) => band.cards.length);
+---
+
+<main class="record">
+  <h1>Parth Chandak</h1>
+  <p>
+    Senior creative technologist at Zoox, building prototyping systems for autonomous vehicles, with eight-plus
+    years across UX engineering, design technology, AI-assisted prototyping and hardware and software integration.
+  </p>
+  {
+    record.map((band) => (
+      <section>
+        <h2>{band.name}</h2>
+        <ul>
+          {band.cards.map((card) => (
+            <li>
+              {card.url ? <a href={card.url}>{card.title}</a> : card.title}{card.company && `, ${card.company}`}
+              {card.date && <span class="record__when">· {card.date}</span>}
+              {card.description && <p>{card.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p>
+    <a href="https://github.com/parthchandak02">GitHub</a> · <a href="https://linkedin.com/in/parthchandak02">LinkedIn</a>
+  </p>
+  <noscript><p>This site is an interactive 3D experience and works best with JavaScript turned on.</p></noscript>
+</main>
+
+<noscript>
+  <style is:inline>
+    html, body { overflow: auto !important; height: auto !important; }
+    .record { position: static !important; width: auto !important; height: auto !important; min-height: 100vh; padding: 48px 20px; overflow: visible !important; clip-path: none !important; white-space: normal !important; }
+  </style>
+</noscript>
+
+<style is:global>
+  /* The plain page stays for crawlers, link previews and screen readers, out of sight */
+  .record {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    font-family: system-ui, sans-serif;
+    max-width: 640px;
+    margin: 0 auto;
+    color: #eee;
+    background: #000;
+    line-height: 1.55;
+  }
+  .record h1 {
+    font-weight: 600;
+  }
+  .record ul {
+    padding-left: 1.2em;
+  }
+  .record li p {
+    margin: 0.25em 0 0.9em;
+    color: #aaa;
+  }
+  .record__when {
+    color: #999;
+  }
+  .record a {
+    color: #ff8a5c;
+  }
+</style>

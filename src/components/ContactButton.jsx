@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { animate, stagger } from 'motion';
-import {
-  Calendar,
-  FileText,
-  Github,
-  Linkedin,
-  Mail,
-  MessageCircle,
-  X,
-} from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { glowPrism } from '../hooks/prismGlow';
 import {
   CLOSE_MS,
@@ -16,27 +8,8 @@ import {
   OPEN_MS,
   reducedMotion,
 } from '../hooks/glassMotion';
+import { CONTACT as LINKS } from '../data/contact';
 import './ContactButton.css';
-
-const LINKS = [
-  { icon: Mail, label: 'Email', url: 'mailto:parthchandak02@gmail.com' },
-  {
-    icon: Linkedin,
-    label: 'LinkedIn',
-    url: 'https://linkedin.com/in/parthchandak02',
-  },
-  { icon: Github, label: 'GitHub', url: 'https://github.com/parthchandak02' },
-  {
-    icon: FileText,
-    label: 'Resume',
-    url: 'https://tiny.cc/parthchandakresume',
-  },
-  {
-    icon: Calendar,
-    label: 'Book a meeting',
-    url: 'https://tiny.cc/parthchandakbook',
-  },
-];
 
 const CARD_W = 240; // px, or the window less its gutters on narrow phones
 const GUTTER = 16;

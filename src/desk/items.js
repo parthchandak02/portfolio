@@ -31,6 +31,7 @@ const inOrder = (id) => {
     .map((card) => ({
       card,
       slug: slugOf(card.title),
+      section: id,
       group: GROUPS[id] || null,
     }));
 };
@@ -56,10 +57,17 @@ const itemsBy = Object.fromEntries(
 
 export const itemsOf = (id) => itemsBy[id] || [];
 
+// The earlier site linked to its sections (`#education`): those open the object that has them now
+const placeOf = (section) => {
+  const id = STATIONS.find((s) => s.sections.includes(section))?.id || null;
+  const at = itemsOf(id).findIndex((x) => x.section === section);
+  return { id, index: Math.max(0, at) };
+};
+
 /** `#code/tandem` is the laptop with Tandem open; anything unknown is the whole desk. */
 export const readHash = (hash) => {
   const [id, slug] = hash.replace(/^#/, '').split('/');
-  if (!stationOf(id)) return { id: null, index: 0 };
+  if (!stationOf(id)) return placeOf(id);
   return {
     id,
     index: Math.max(
