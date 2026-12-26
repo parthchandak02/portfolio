@@ -1,0 +1,924 @@
+:root {
+  --desk-bg: #0e1020;
+  --desk-ink: #f3f4fa;
+  --desk-dim: #a9aec4;
+  --desk-panel: rgb(17 19 36 / 0.86);
+  --desk-glass: rgb(17 19 36 / 0.6);
+  --desk-depth: rgb(0 0 0 / 0.35);
+  --desk-line: rgb(255 255 255 / 0.12);
+  --desk-lift: rgb(255 255 255 / 0.07);
+  --desk-lift-2: rgb(255 255 255 / 0.16);
+  --desk-tile: rgb(38 41 64 / 0.82);
+}
+
+:root.desk-day {
+  --desk-bg: #c9ced6;
+  --desk-ink: #14161f;
+  --desk-dim: #474c5e;
+  --desk-panel: rgb(250 250 252 / 0.9);
+  --desk-glass: rgb(250 250 253 / 0.72);
+  --desk-depth: rgb(255 255 255 / 0.5);
+  --desk-line: rgb(20 22 31 / 0.14);
+  --desk-lift: rgb(20 22 31 / 0.06);
+  --desk-lift-2: rgb(20 22 31 / 0.13);
+  --desk-tile: rgb(250 250 253 / 0.8);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--desk-bg);
+  color: var(--desk-ink);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.desk *,
+.desk *::before {
+  box-sizing: border-box;
+}
+
+.desk button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.desk :focus-visible {
+  outline: 2px solid var(--hue, currentColor);
+  outline-offset: 2px;
+}
+
+.desk h2:focus {
+  outline: none;
+}
+
+.desk-world {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  touch-action: none;
+}
+
+.is-ready .desk-world {
+  opacity: 1;
+}
+
+.desk-boot {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: var(--desk-dim);
+}
+
+/* Name and tools, along the top */
+
+.desk-name {
+  position: fixed;
+  top: max(24px, env(safe-area-inset-top));
+  left: 32px;
+  pointer-events: none;
+}
+
+.desk-name h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.desk-name p {
+  margin: 6px 0 0;
+  color: var(--desk-dim);
+  transition: opacity 0.3s;
+}
+
+.desk-tools {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.3s;
+}
+
+.desk-tools a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.desk-tools a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.desk .desk-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--desk-lift);
+}
+
+@media (hover: hover) {
+  .desk .desk-round:hover {
+    background: var(--desk-line);
+  }
+}
+
+.is-reading .desk-name p {
+  opacity: 0;
+}
+
+.desk-tools .desk-round {
+  background: var(--desk-panel);
+}
+
+/* Names over the objects */
+
+.desk-labels {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.is-ready:not(.is-reading, .is-flat) .desk-labels {
+  opacity: 1;
+}
+
+.desk-labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.desk-labels i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 4px 11px 5px;
+  border-radius: 99px;
+  background: var(--desk-panel);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+
+.desk-labels .is-on i {
+  background: var(--hue);
+  color: #0b0c14;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+/* The menu: every section, always in reach */
+
+.desk-menu {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border-radius: 24px;
+  background: var(--desk-glass);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 18px 40px -14px rgb(0 0 0 / 0.6),
+    inset 0 0 18px var(--desk-depth);
+  transition: left 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.desk .desk-menu button {
+  position: relative;
+  min-width: 78px;
+  min-height: 46px;
+  padding: 6px 12px 7px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.desk-menu svg,
+.desk-menu small {
+  display: none;
+}
+
+@media (hover: hover) {
+  .desk-menu button:hover {
+    background: var(--desk-lift);
+    border-radius: 19px;
+  }
+}
+
+.desk-menu .is-on {
+  background: var(--desk-lift);
+  border-radius: 19px;
+}
+
+/* The drop that runs along the menu to the open station */
+.desk-menu b {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 19px;
+  background: var(--hue);
+}
+
+.desk .desk-menu button {
+  z-index: 0;
+}
+
+.desk .desk-menu [aria-current] {
+  color: #0b0c14;
+}
+
+/* The reader: a station's words, first its layout and then its glass */
+
+.reader {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 400px;
+  max-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+  color: var(--desk-ink);
+}
+
+.reader__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reader header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px 6px 24px;
+}
+
+.reader h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.desk .reader__count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--desk-lift);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader .desk-round {
+  background: var(--desk-lift);
+}
+
+.reader__stage {
+  position: relative;
+  display: grid;
+  min-height: 236px;
+}
+
+.reader__stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.reader article,
+.reader__room {
+  padding: 12px 24px 18px;
+}
+
+/* Every item of the section, unseen: the panel is always as tall as the longest, so its buttons stay put */
+.reader__room {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reader :is(article, .reader__room) > p {
+  margin: 0;
+}
+
+.reader__meta {
+  color: var(--desk-dim);
+}
+
+.reader :is(article, .reader__room) h3 {
+  position: relative;
+  margin: 6px 0 12px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.reader :is(article, .reader__room) > .reader__words {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.reader :is(article, .reader__room) > .reader__facts {
+  margin-top: 10px;
+  color: var(--desk-dim);
+}
+
+/* One quiet button for every link */
+.reader__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 14px 0 18px;
+  border-radius: 99px;
+  background: var(--desk-lift);
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.reader__open svg {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .reader__open:hover {
+    background: var(--desk-lift-2);
+  }
+}
+
+.reader :is(article, .reader__room) > .reader__credit {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.reader__credit a {
+  position: relative;
+  color: var(--desk-dim);
+  text-underline-offset: 3px;
+}
+
+/* A finger's worth of room around the small words */
+.reader__credit a::after {
+  content: '';
+  position: absolute;
+  inset: -14px 0;
+}
+
+.reader__list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(50vh, 460px);
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.reader__list h3 {
+  margin: 14px 12px 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--desk-dim);
+}
+
+.desk .reader__list button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.reader__list small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--desk-dim);
+}
+
+.desk .reader__list [aria-current] {
+  background: var(--desk-lift);
+}
+
+.reader__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 14px 14px;
+}
+
+.desk .reader__step {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 99px;
+  background: var(--desk-lift);
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+/* At either end of a section its button names the section beyond */
+.desk .reader__step.is-door {
+  padding: 0 18px 0 12px;
+}
+
+.desk .reader__step.is-door:last-child {
+  padding: 0 12px 0 18px;
+}
+
+.reader__step:last-child {
+  margin-left: auto;
+}
+
+.reader__step svg {
+  transition: translate 0.2s;
+}
+
+@media (hover: hover) {
+  .desk .reader__step:hover {
+    background: var(--desk-lift-2);
+  }
+
+  .reader__step:hover svg:first-child {
+    translate: -2px 0;
+  }
+
+  .reader__step:hover svg:last-child {
+    translate: 2px 0;
+  }
+}
+
+.reader__track {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  border-radius: 8px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.reader__track::before,
+.reader__track i {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.reader__track::before {
+  right: 0;
+  opacity: 0.18;
+}
+
+.reader__track i {
+  --long: max(18px, 100% / var(--n));
+  width: var(--long);
+  left: calc((100% - var(--long)) * var(--i) / (var(--n) - 1));
+  height: 4px;
+  margin-top: -2px;
+  transition: left 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.reader__track:active i {
+  transition-duration: 0.14s;
+}
+
+/* What to try, said once */
+.desk-hint {
+  position: fixed;
+  left: calc((100vw - var(--right)) / 2);
+  bottom: calc(var(--bottom) - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 14px 5px;
+  border-radius: 99px;
+  background: var(--desk-panel);
+  font-size: 15px;
+  color: var(--desk-ink);
+  pointer-events: none;
+  animation: desk-hint 8s 1.2s both;
+}
+
+@keyframes desk-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Glass: clear, with a breath of the station's colour */
+
+.reader {
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--hue) 5%, rgb(14 16 28 / 0.66));
+  backdrop-filter: blur(26px) saturate(1.7);
+  box-shadow:
+    0 30px 70px -20px rgb(0 0 0 / 0.65),
+    inset 0 0 26px rgb(0 0 0 / 0.35);
+  animation: glass-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.desk-day .reader {
+  background: color-mix(in srgb, var(--hue) 6%, rgb(250 250 253 / 0.76));
+  box-shadow:
+    0 30px 70px -24px rgb(20 24 40 / 0.5),
+    inset 0 0 26px rgb(255 255 255 / 0.5);
+}
+
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ---------- Sizes */
+
+@media (min-width: 820px) {
+  .is-reading .desk-menu {
+    left: calc((100vw - var(--right)) / 2);
+  }
+
+  .is-reading .desk-tools a {
+    display: none;
+  }
+}
+
+/* With the reader open there is less room: the names give way to icons */
+@media (min-width: 820px) and (max-width: 1480px) {
+  .desk .desk-menu button {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) {
+    width: min(42px, (100vw - 514px) / 10);
+    padding-inline: 0;
+  }
+
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) svg {
+    display: block;
+    margin: auto;
+  }
+
+  .is-reading:not(.is-flat) .desk-menu button:not([aria-current]) span {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 819px) {
+  .is-reading .desk-name {
+    display: none;
+  }
+
+  .desk-name {
+    left: 20px;
+  }
+
+  .desk-name h1 {
+    font-size: 26px;
+  }
+
+  .desk-tools {
+    right: 12px;
+    top: max(10px, env(safe-area-inset-top));
+    justify-content: flex-end;
+  }
+
+  .desk-tools a {
+    display: none;
+  }
+
+  /* The list of sections names the objects, so the small desk above it stays clean */
+  .desk-labels {
+    display: none;
+  }
+
+  .desk-menu {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    max-width: none;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .desk:not(.is-reading) .desk-menu {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    gap: 8px;
+    padding: 0 14px max(14px, env(safe-area-inset-bottom));
+  }
+
+  /* Eleven sections: the first takes two places, so the last row is full */
+  .desk:not(.is-reading) .desk-menu button:first-child {
+    grid-column: span 2;
+  }
+
+  .desk:not(.is-reading) .desk-menu button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: var(--row);
+    padding: 0 14px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--hue) 10%, var(--desk-tile));
+    font-size: 16px;
+  }
+
+  .desk:not(.is-reading) .desk-menu button:active {
+    background: var(--hue);
+    color: #0b0c14;
+  }
+
+  .desk-menu svg {
+    display: block;
+    flex: none;
+  }
+
+  .desk:not(.is-reading) .desk-menu svg {
+    color: var(--hue);
+  }
+
+  .desk-day .desk:not(.is-reading) .desk-menu svg,
+  .desk:not(.is-reading) .desk-menu button:active svg {
+    color: inherit;
+  }
+
+  .desk:not(.is-reading) .desk-menu small {
+    display: block;
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--desk-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* While reading, the sections are tabs along the bottom of the panel */
+  .is-reading .desk-menu {
+    gap: 2px;
+    padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 22px calc(100% - 22px),
+      transparent
+    );
+  }
+
+  .desk.is-reading .desk-menu button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+
+  .is-reading .desk-menu button:not([aria-current]) span {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .reader {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 64vh;
+    transform: none;
+  }
+
+  .reader {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .reader header {
+    padding: 14px 10px 0 20px;
+  }
+
+  /* A handle: pull it down to put the panel away */
+  .reader header::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.28;
+  }
+
+  .reader__stage {
+    min-height: 200px;
+  }
+
+  .reader :is(article, .reader__room) {
+    padding: 4px 20px 10px;
+  }
+
+  .reader :is(article, .reader__room) h3 {
+    margin: 4px 0 8px;
+    font-size: 25px;
+  }
+
+  .reader :is(article, .reader__room) > .reader__words {
+    font-size: 16px;
+    line-height: 1.42;
+  }
+
+  .reader :is(article, .reader__room) > .reader__facts {
+    margin-top: 6px;
+  }
+
+  .reader__open {
+    margin-top: 10px;
+  }
+
+  .reader__list {
+    max-height: 42vh;
+  }
+
+  .reader header {
+    touch-action: none;
+  }
+
+  .reader__stage {
+    touch-action: pan-y;
+  }
+
+  /* Room for the tabs */
+  .reader__controls {
+    padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom)));
+  }
+}
+
+/* Short windows: tighter words, and as a last resort they scroll inside the reader */
+@media (max-height: 700px) {
+  .desk .reader__stage {
+    min-height: 0;
+    align-content: start;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+}
+
+/* No room to spare for the longest item here */
+@media (max-height: 700px) {
+  .reader__room {
+    display: none;
+  }
+}
+
+@media (max-width: 819px) and (max-height: 700px) {
+  .desk .reader {
+    max-height: 67vh;
+  }
+
+  .desk .reader :is(article, .reader__room) h3 {
+    margin-bottom: 5px;
+    font-size: 21px;
+  }
+
+  .desk .reader :is(article, .reader__room) > .reader__words {
+    font-size: 15px;
+    line-height: 1.36;
+  }
+
+  .reader__open {
+    margin-top: 7px;
+  }
+}
+
+@media (max-width: 819px) and (max-height: 620px) {
+  .desk .reader {
+    max-height: 62vh;
+  }
+
+  .desk-hint {
+    display: none;
+  }
+}
+
+/* Six short columns have room for the names alone */
+@media (max-width: 819px) and (max-height: 499px) {
+  .desk:not(.is-reading) .desk-menu :is(small, svg) {
+    display: none;
+  }
+
+  .desk:not(.is-reading) .desk-menu button {
+    justify-content: center;
+    padding: 0 4px;
+  }
+}
+
+/* A phone on its side: the reader takes the whole height, and the menu waits outside */
+@media (min-width: 820px) and (max-height: 500px) {
+  .desk .reader {
+    top: 8px;
+    right: 8px;
+    max-height: calc(100vh - 16px);
+    transform: none;
+  }
+
+  .desk.is-reading .desk-menu,
+  .desk.is-reading .desk-tools,
+  .desk.is-reading .desk-name {
+    display: none;
+  }
+
+  .desk .reader :is(article, .reader__room) h3 {
+    font-size: 22px;
+  }
+
+  .desk .reader__controls {
+    padding: 2px 10px 8px;
+  }
+}
+
+/* No WebGL: the sections stand as a plain menu in the middle of the page */
+.is-flat .desk-menu {
+  bottom: auto;
+  top: 40%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

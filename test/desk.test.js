@@ -1,0 +1,191 @@
+// The 3D desk (src/desk, docs/desk.md): every card section must sit at exactly one station, the loop of
+// neighbours must hold, and the camera must keep each object whole at any window size. Run with `npm test`.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  FOV,
+  STATIONS,
+  fit,
+  neighbour,
+  overview,
+  viewOf,
+  stationOf,
+  towards,
+} from '../src/desk/stations.js';
+import {
+  FOCUS,
+  PRINTS,
+  MEDALS,
+  RIDES,
+  SIGNALS,
+} from '../src/desk/captions.js';
+import { labProjects } from '../src/data/lab.js';
+import { categoryOrder } from '../src/data/sections.js';
+
+const titles = (section) => {
+  const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
+  return fs.readdirSync(dir).map((f) =>
+    fs
+      .readFileSync(new URL(f, dir), 'utf8')
+      .match(/^title: (.*)$/m)[1]
+      .replace(/^'(.*)'$/, '$1')
+  );
+};
+
+test('every section of the site is at exactly one station', () => {
+  // The microcontroller shares two sections with the laptop and the tablet, card by card
+  const shown = STATIONS.filter((s) => s.id !== 'signals').flatMap(
+    (s) => s.sections
+  );
+  assert.deepEqual([...shown].sort(), [...categoryOrder].sort());
+  const known = [...titles('tools'), ...labProjects.map((p) => p.title)];
+  for (const title of [...SIGNALS, ...Object.keys(FOCUS)])
+    assert.ok(known.includes(title), title);
+});
+
+test('going forward visits every station once and comes back', () => {
+  let id = STATIONS[0].id;
+  const seen = [];
+  for (let i = 0; i < STATIONS.length; i++) {
+    seen.push(id);
+    id = neighbour(id, 1).id;
+  }
+  assert.equal(new Set(seen).size, STATIONS.length);
+  assert.equal(id, STATIONS[0].id);
+  assert.equal(neighbour(STATIONS[0].id, -1), STATIONS.at(-1));
+  assert.equal(neighbour(null, 1), STATIONS[0]);
+  assert.equal(neighbour(null, -1), STATIONS.at(-1));
+});
+
+test('an unknown address opens on the whole desk', () => {
+  assert.equal(stationOf('nope'), null);
+  assert.equal(stationOf(null), null);
+});
+
+test('no part of an object is cut off, from a small phone to a wide screen', () => {
+  const windows = [
+    [320, 568, { left: 0, top: 62, right: 0, bottom: 340 }],
+    [390, 844, { left: 0, top: 62, right: 0, bottom: 420 }],
+    [844, 390, { left: 0, top: 70, right: 440, bottom: 118 }],
+    [1024, 768, { left: 0, top: 70, right: 440, bottom: 118 }],
+    [1440, 900, { left: 0, top: 70, right: 450, bottom: 118 }],
+    [2560, 1080, { left: 0, top: 70, right: 450, bottom: 118 }],
+  ];
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  for (const [w, h, inset] of windows)
+    for (const view of [
+      ...STATIONS.map((s) => viewOf(s, w / h)),
+      overview(w / h),
+    ]) {
+      const distance = fit(view, w, h, inset);
+      const out = towards(view);
+      const side = cross([0, 1, 0], out);
+      const right = side.map((v) => v / Math.hypot(...side));
+      const up = cross(out, right);
+      const k = h / 2 / Math.tan((FOV * Math.PI) / 360);
+      for (let i = 0; i < 8; i++) {
+        const c = view.box[1].map((v, a) => (v / 2) * (i & (1 << a) ? 1 : -1));
+        const deep = distance - dot(c, out);
+        assert.ok(deep > 0);
+        // From the middle of the free part of the window
+        const x = Math.abs((dot(c, right) * k) / deep);
+        const y = Math.abs((dot(c, up) * k) / deep);
+        assert.ok(x <= Math.max(60, (w - inset.left - inset.right) / 2) + 0.01);
+        assert.ok(y <= Math.max(60, (h - inset.top - inset.bottom) / 2) + 0.01);
+      }
+    }
+});
+
+test('every print and key icon belongs to a card that exists', () => {
+  assert.deepEqual(Object.keys(PRINTS).sort(), titles('projects').sort());
+  const icons = fs.readFileSync(
+    new URL('../src/desk/icons.js', import.meta.url),
+    'utf8'
+  );
+  const named = [
+    ...icons
+      .slice(icons.indexOf('const ICONS'), icons.indexOf('};'))
+      .matchAll(/^ {2}(?:'([^']+)'|(\w+)): \w+,$/gm),
+  ].map((m) => m[1] || m[2]);
+  assert.ok(named.length > 0);
+  const tools = titles('tools');
+  const known = [...tools, ...labProjects.map((p) => p.title)];
+  for (const n of named) assert.ok(known.includes(n), n);
+  // The laptop's keys lie in a 6 x 4 grid
+  assert.ok(tools.filter((t) => !SIGNALS.includes(t)).length <= 24);
+});
+
+test('every medal has its short name for the plate', () => {
+  const titles = ['awards', 'memberships'].flatMap((section) => {
+    const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
+    return fs.readdirSync(dir).map((f) =>
+      fs
+        .readFileSync(new URL(f, dir), 'utf8')
+        .match(/^title: (.*)$/m)[1]
+        .replace(/^'(.*)'$/, '$1')
+    );
+  });
+  assert.deepEqual(titles.sort(), Object.keys(MEDALS).sort());
+});
+
+test('every employer and school has its own ride on the road', () => {
+  const companies = ['experience', 'education'].flatMap((section) => {
+    const dir = new URL(`../src/content/cards/${section}/`, import.meta.url);
+    return fs
+      .readdirSync(dir)
+      .map(
+        (f) =>
+          fs.readFileSync(new URL(f, dir), 'utf8').match(/^company: (.*)$/m)[1]
+      );
+  });
+  assert.deepEqual([...new Set(companies)].sort(), Object.keys(RIDES).sort());
+  // Each has a vehicle, or a colour for its floating logo
+  for (const r of Object.values(RIDES)) assert.ok(r.model || r.color);
+  // The licence of the lorry's model asks for a visible credit
+  assert.match(RIDES.Tesla.credit.words, /Rozumnyi, CC BY 4\.0/);
+});
+
+test('the baked pictures and the model are in public/desk, in both sizes', () => {
+  const dir = new URL('../public/desk/', import.meta.url);
+  for (const look of ['night', 'day'])
+    for (const atlas of ['desk', 'mat', 'car', 'rides', 'left', 'right'])
+      for (const size of ['', '-1k'])
+        assert.ok(fs.existsSync(new URL(`${look}-${atlas}${size}.webp`, dir)));
+  const glb = fs.readFileSync(new URL('desk.glb', dir));
+  assert.equal(glb.subarray(0, 4).toString(), 'glTF');
+  // Every object a station points at is in the model, and so is every moving part
+  const json = JSON.parse(
+    glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()
+  );
+  const names = json.nodes.map((n) => n.name);
+  const parts = [
+    'semiaxle4',
+    'display',
+    'pen',
+    'screen_news',
+    'screen_photo',
+    'shelteraxle1',
+    'sideL',
+    'lidR',
+    'lid',
+    'wheel0',
+    'wheel3',
+    'band',
+    'shellL',
+    'gantry',
+    'head',
+  ];
+  for (const n of [
+    ...STATIONS.map((s) => s.object),
+    ...parts,
+    ...Object.values(PRINTS),
+    ...Object.values(RIDES).flatMap((r) => r.model || []),
+  ])
+    assert.ok(names.includes(n), n);
+});
