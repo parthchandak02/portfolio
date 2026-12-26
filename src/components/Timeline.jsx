@@ -261,7 +261,7 @@ const Timeline = ({
                   holdKey={nextTile}
                   onOpen={openTileNext}
                   onClose={closeTile}
-                  entries={group.map(({ item, feature }) => ({
+                  entries={group.map(({ item, feature }, column) => ({
                     key: `selected:${item.title}`,
                     attrs: {
                       style: {
@@ -279,7 +279,7 @@ const Timeline = ({
                       <FeatureCard
                         feature={feature}
                         hero={g === 0}
-                        lightMode={lightMode}
+                        column={column}
                         open={open}
                         onOpen={toggle}
                       />
