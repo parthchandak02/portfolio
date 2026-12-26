@@ -17,7 +17,7 @@ import {
 const MIC = [-5.3, 0.07, 1.6];
 
 export function Passes(props) {
-  const { on, hue } = props;
+  const { hue } = props;
   return (
     <>
       <Slides

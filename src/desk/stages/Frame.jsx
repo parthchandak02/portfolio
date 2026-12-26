@@ -1,7 +1,6 @@
 // The photo frame is picked up and held in front of the visitor, and the photos slide through it one by one.
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
 import { photoStrip } from '../screens';
 import { blobMaterial } from '../light';
 import { clamp, near, roomLight, smooth, still, usePress } from './shared';
