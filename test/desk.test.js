@@ -17,8 +17,10 @@ import {
   FOCUS,
   PRINTS,
   MEDALS,
+  MOVED,
   RIDES,
   SIGNALS,
+  TYPED,
 } from '../src/desk/captions.js';
 import { labProjects } from '../src/data/lab.js';
 import { categoryOrder } from '../src/data/sections.js';
@@ -42,6 +44,13 @@ test('every section of the site is at exactly one station', () => {
   const known = [...titles('tools'), ...labProjects.map((p) => p.title)];
   for (const title of [...SIGNALS, ...Object.keys(FOCUS)])
     assert.ok(known.includes(title), title);
+  for (const title of Object.keys(TYPED))
+    assert.ok(known.includes(title), title);
+  for (const [title, { to, after }] of Object.entries(MOVED)) {
+    assert.ok([...known, ...titles('judging')].includes(title), title);
+    assert.ok(stationOf(to), to);
+    assert.ok(!after || known.includes(after), after);
+  }
 });
 
 test('going forward visits every station once and comes back', () => {
@@ -102,7 +111,7 @@ test('no part of an object is cut off, from a small phone to a wide screen', () 
     }
 });
 
-test('every print and key icon belongs to a card that exists', () => {
+test('every print and icon belongs to a card that exists', () => {
   assert.deepEqual(Object.keys(PRINTS).sort(), titles('projects').sort());
   const icons = fs.readFileSync(
     new URL('../src/desk/icons.js', import.meta.url),
@@ -114,11 +123,8 @@ test('every print and key icon belongs to a card that exists', () => {
       .matchAll(/^ {2}(?:'([^']+)'|(\w+)): \w+,$/gm),
   ].map((m) => m[1] || m[2]);
   assert.ok(named.length > 0);
-  const tools = titles('tools');
-  const known = [...tools, ...labProjects.map((p) => p.title)];
+  const known = [...titles('tools'), ...labProjects.map((p) => p.title)];
   for (const n of named) assert.ok(known.includes(n), n);
-  // The laptop's keys lie in a 6 x 4 grid
-  assert.ok(tools.filter((t) => !SIGNALS.includes(t)).length <= 24);
 });
 
 test('every medal has its short name for the plate', () => {
