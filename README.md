@@ -2,9 +2,9 @@
 
 <h1>parthchandak.info</h1>
 
-<p><b>A portfolio you shine a light through.</b></p>
+<p><b>A portfolio on a desk.</b></p>
 
-<p><i>Parth Chandak's personal site: a 3D glass prism that splits a beam into a rainbow, and a portfolio that splits the same way into eight coloured bands. In light mode, soap bubbles take the prism's place.</i></p>
+<p><i>Parth Chandak's personal site: a 3D desk where each object is a section. A robotaxi drives through the jobs, a newspaper opens to the press, a printer prints the builds.</i></p>
 
 <h6>
 
@@ -25,13 +25,27 @@
 
 <br><br>
 
-<a href="https://parthchandak.info"><img src="docs/assets/readme/hero.jpg" width="100%" alt="A glass prism on a black background splitting a white beam into an orange, blue and violet rainbow, under the typed lines 'Hi, my name is Parth Chandak' and 'I am a Researcher', with a strip of coloured timeline ticks across the middle carrying four small diamonds, four round buttons in the top-right corner with the label 'Play with prism', and a round contact button in the bottom-right corner"></a>
+<a href="https://parthchandak.info"><img src="docs/assets/readme/desk.jpg" width="100%" alt="A 3D desk at night with a robotaxi on a road, a newspaper, a microphone, headphones, a photo frame, a laptop, a trophy, a 3D printer, a microcontroller, a notebook and a drawing tablet, each with the name of its section"></a>
 
-<sub>The top of the portfolio on the live site, October 2026.</sub>
+<sub>The home page, December 2026.</sub>
 
 </div>
 
 <br>
+
+Pick an object and the camera goes to it: the object shows the thing, and a small panel beside it has the
+words. Drag, swipe, scroll or use the arrow keys to move through a section, and on to the next. The desk is
+modelled in Blender from code, with its light baked into textures. How it is built, and how to change it, is in
+[docs/desk.md](docs/desk.md).
+
+The site as it was before, with the prism, is kept at [`/classic`](https://parthchandak.info/classic/). The
+rest of this page describes that one, apart from **Run it**.
+
+<div align="center">
+
+<img src="docs/assets/readme/hero.jpg" width="720" alt="A glass prism on a black background splitting a white beam into an orange, blue and violet rainbow, under the typed lines 'Hi, my name is Parth Chandak' and 'I am a Researcher'">
+
+</div>
 
 A first visit opens the **playground**: the prism alone on a black page. A beam of light follows
 the pointer (on a phone, any drag steers it), hits a 3D glass prism and leaves as a rainbow. The only
@@ -118,7 +132,7 @@ was touched, the hole races round it, and the retreating rim sheds droplets that
 
 <img src="docs/assets/readme/selected.jpg" width="720" alt="Selected work: the first of four large glass cards, Find My Zoox, with the prism's rainbow behind it">
 
-<sub>Selected work, reached with <code>parthchandak.info/#selected</code>.</sub>
+<sub>Selected work, reached with <code>parthchandak.info/classic/#selected</code>.</sub>
 
 </div>
 
@@ -126,7 +140,7 @@ was touched, the hole races round it, and the retreating rim sheds droplets that
 
 <img src="docs/assets/readme/record.jpg" width="720" alt="The Research band: a sticky orange band bar at the top with ticks for each paper, above a three-column grid of glass tiles, each showing a journal name, a small line-drawn topic icon, a paper title and a year, with the rainbow glowing through the tiles and the contact button in the bottom-right corner">
 
-<sub>The Research band, reached with <code>parthchandak.info/#research</code>.</sub>
+<sub>The Research band, reached with <code>parthchandak.info/classic/#research</code>.</sub>
 
 </div>
 
@@ -189,7 +203,9 @@ To add or edit a card, see [docs/content.md](docs/content.md). To debug the 3D s
 
 ```
 src/
-  pages/index.astro         The page: head tags, and the portfolio as plain HTML until the app loads
+  pages/index.astro         The home page: head tags, the desk, and the portfolio as plain HTML until it loads
+  pages/classic.astro       The earlier site
+  desk/                     The desk (docs/desk.md)
   App.jsx                   Playground / portfolio switch, deep links, theme
   components/
     Canvas3D.jsx, Scene.jsx R3F canvas, post-processing, scene setup, the prism's catch and pulse
@@ -252,7 +268,7 @@ organisation's file with `node scripts/logos/make-logo.mjs <source> public/logos
 see [scripts/logos/README.md](scripts/logos/README.md) for the options and the topic marks.
 
 **Other things to change for your own copy:** `site` in `astro.config.mjs`, the head tags in
-`src/pages/index.astro`, `public/CNAME`, the links in `src/components/ContactButton.jsx`, colours in `src/styles.css` and the component CSS files, and
+`src/pages/index.astro`, `public/CNAME`, the links in `src/data/contact.js`, colours in `src/styles.css` and the component CSS files, and
 the model at `public/gltf/prism.glb`.
 
 </details>

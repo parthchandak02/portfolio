@@ -104,6 +104,7 @@ body {
 
 .desk-tools {
   position: fixed;
+  z-index: 1;
   top: max(20px, env(safe-area-inset-top));
   right: 28px;
   display: flex;
@@ -112,18 +113,53 @@ body {
   transition: opacity 0.3s;
 }
 
-.desk-tools a {
-  display: grid;
-  place-items: center;
+.desk-contact {
+  position: relative;
+}
+
+.desk .desk-contact__button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 18px 0 15px;
+  border-radius: 99px;
+  background: var(--desk-panel);
+  font-weight: 500;
+}
+
+.desk-contact__card {
+  position: absolute;
+  z-index: 2;
+  top: 52px;
+  right: 0;
+  width: 216px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: 24px;
+  background: var(--desk-panel);
+  backdrop-filter: blur(26px) saturate(1.7);
+  box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.6);
+  animation: glass-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.desk-contact__card a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 16px;
   color: inherit;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.desk-tools a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .desk-contact__card a:hover {
+    background: var(--desk-lift);
+  }
 }
 
 .desk .desk-round {
@@ -594,10 +630,6 @@ body {
   .is-reading .desk-menu {
     left: calc((100vw - var(--right)) / 2);
   }
-
-  .is-reading .desk-tools a {
-    display: none;
-  }
 }
 
 /* With the reader open there is less room: the names give way to icons */
@@ -643,7 +675,13 @@ body {
     justify-content: flex-end;
   }
 
-  .desk-tools a {
+  .desk .desk-contact__button {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .desk-contact__button span {
     display: none;
   }
 

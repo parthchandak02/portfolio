@@ -1,7 +1,9 @@
 # The desk
 
-A draft of a new front page at `/desk`: a 3D desk where each object is a section of the site. It is kept out of
-search (`noindex`) and the regular site doesn't link to it.
+The home page: a 3D desk where each object is a section of the site. The earlier site, with the prism, is kept at
+`/classic` (`src/pages/classic.astro`, not listed in search). `/desk`, where the desk was drafted, leads to `/`, and
+links to the earlier site's sections (`/#education`) open the object that holds them (`placeOf` in `items.js`). Links
+with `?scene=` or `?glass=` go on to `/classic`.
 
 ## How it fits together
 
@@ -15,7 +17,7 @@ search (`noindex`) and the regular site doesn't link to it.
 | The road, a ride's shadow and its headlights | `src/desk/light.js` |
 | Screens that change picture in strokes or blocks | `src/desk/swap.js` |
 | Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
-| Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `desk.css` |
+| Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `Contact.jsx`, `desk.css` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
 
 - **The split.** The object shows the thing (a picture, a page, a printed model); the reader beside it, or under
@@ -64,7 +66,7 @@ search (`noindex`) and the regular site doesn't link to it.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
   by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
   employer a ride and a new award a short name, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
-- `/desk/#build` opens a station and `/desk/#code/tandem` an item. `?look=day` opens in daylight. The lamp
+- `/#build` opens a station and `/#code/tandem` an item. `?look=day` opens in daylight. The lamp
   switches between night and day.
 - Everything but the fonts loads from this site. No 3D service, key or outside script is involved.
 - With no WebGL the menu and the reader still work, and with reduced motion things change without moving.

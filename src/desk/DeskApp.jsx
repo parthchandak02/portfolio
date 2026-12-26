@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { STATIONS, neighbour, stationOf } from './stations';
 import { hashOf, itemsOf, readHash } from './items';
+import Contact from './Contact';
 import Reader from './Reader';
 import './desk.css';
 
@@ -267,20 +268,7 @@ export default function DeskApp() {
       </header>
 
       <div className="desk-tools">
-        <a
-          href="https://linkedin.com/in/parthchandak02"
-          target="_blank"
-          rel="noreferrer"
-        >
-          LinkedIn
-        </a>
-        <a
-          href="https://github.com/parthchandak02"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub
-        </a>
+        <Contact />
         <button
           type="button"
           className="desk-round"
