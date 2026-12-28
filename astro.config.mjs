@@ -9,6 +9,7 @@ export default defineConfig({
   integrations: [react()],
   build: {
     inlineStylesheets: 'never',
+    assets: '_site', // also named in public/_headers and src/desk/boot.js
   },
   vite: {
     plugins: [cards()],

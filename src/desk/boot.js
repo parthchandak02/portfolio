@@ -136,7 +136,7 @@ export const world = () => import('./World');
 if (!flat) {
   const count = (list) => {
     for (const { name, encodedBodySize } of list.getEntries())
-      if (name.includes('/_astro/')) {
+      if (name.includes('/_site/')) {
         // The last report can come after the code has run and the part is full
         const got = Math.min(CODE * 0.97, parts.code.got + encodedBodySize);
         parts.code.got = Math.max(parts.code.got, got);
