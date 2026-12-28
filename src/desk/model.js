@@ -5,18 +5,23 @@ import { STATIONS } from './stations';
 import { bakedMaterial, glassMaterial } from './baked';
 import { RIDE_MODELS } from './captions';
 
-const ATLASES = ['desk', 'mat', 'car', 'rides', 'left', 'right'];
-export const picturesOf = (look, small) =>
-  ATLASES.map((a) => `/desk/${look}-${a}${small ? '-1k' : ''}.webp`);
+const ATLASES = ['desk', 'mat', 'car', 'rides', 'left', 'right']; // the order in which boot.js loads them
 
 export const PRINT_MODELS = ['robot', 'aeroplane', 'furnace'];
 
-export function prepare(gltf, nights, days, anisotropy) {
-  [...nights, ...days].forEach((t) => {
-    t.flipY = false;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = anisotropy;
-  });
+/** One of the baked pictures as a texture. */
+export const lightMap = (picture, anisotropy) => {
+  const t = new THREE.Texture(picture);
+  t.flipY = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = anisotropy;
+  t.needsUpdate = true;
+  return t;
+};
+
+/** `nights` are textures. The light of day comes later, through `days`: until then night stands in for it. */
+export function prepare(gltf, nights) {
+  const days = nights.map((value) => ({ value }));
   const root = gltf.scene;
   root.updateMatrixWorld(true);
   const glow = {};
@@ -96,5 +101,5 @@ export function prepare(gltf, nights, days, anisotropy) {
     pivots[n] = g;
     return g;
   };
-  return { root, glow, clip, rides, live, node, pivot };
+  return { root, days, glow, clip, rides, live, node, pivot };
 }

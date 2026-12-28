@@ -268,13 +268,14 @@ export const fit = (view, width, height, inset, air = 14) => {
   return distance;
 };
 
-/** The whole desk. On a phone it stands over the list of sections, seen from higher up so that it looks fuller. */
+/** The whole desk. On a phone it is seen from higher up, so that it fills more of a tall window. The loading screen
+ *  draws it from here too: after a change, make the drawing again (scripts/desk/outline.mjs). */
 export const overview = (aspect) => ({
   turn: 0,
-  rise: aspect < 0.8 ? 50 : 38,
+  rise: aspect < 0.8 ? 58 : 38,
   box: [
     [0, aspect < 0.8 ? 1.2 : 1.6, 0.6],
-    aspect < 0.8 ? [16.4, 2.4, 10] : [17.6, 3.4, 10.6],
+    aspect < 0.8 ? [17.7, 2.4, 10] : [17.6, 3.4, 10.6],
   ],
 });
 
@@ -283,3 +284,21 @@ export const viewOf = (station, aspect) =>
   aspect < 0.8 && station.tall
     ? { ...station.view, box: station.tall }
     : station.view;
+
+/** What the page covers of the window when the whole desk is in sight. On a phone, the name above, and below it the
+ *  row of sections with the words over it. */
+export const homeInset = (w, h) => {
+  if (w >= 820) return { left: 0, right: 0, top: 70, bottom: 84 };
+  if (h < 500) return { left: 222, right: 0, top: 54, bottom: 80 }; // words beside it
+  return { left: 0, right: 0, top: 92, bottom: h < 640 ? 186 : 214 };
+};
+
+/** A first look at a station from the whole desk: near enough to see it, with its neighbours still around it. */
+export const glanceOf = (station, aspect) => {
+  const { turn, rise, box } = viewOf(station, aspect);
+  return {
+    turn: turn * 0.6,
+    rise: (rise + 38) / 2,
+    box: [box[0], box[1].map((v) => v * 1.25)],
+  };
+};

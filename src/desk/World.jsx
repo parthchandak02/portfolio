@@ -1,6 +1,6 @@
 // The 3D side of the desk: the baked model, what each object does (stages/), and the camera's travel.
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
+import { use, useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -9,6 +9,7 @@ import {
   FOV,
   STATIONS,
   fit,
+  glanceOf,
   overview,
   stationOf,
   towards,
@@ -16,7 +17,8 @@ import {
 } from './stations';
 import { itemsOf } from './items';
 import { FAR, daylight, reach } from './baked';
-import { picturesOf, prepare } from './model';
+import { lightMap, prepare } from './model';
+import * as boot from './boot';
 import { damp, near, still } from './stages/shared';
 import { Laptop } from './stages/Laptop';
 import { Road } from './stages/Road';
@@ -34,7 +36,20 @@ const NIGHT = new THREE.Color('#0e1020');
 const DAY = new THREE.Color('#c9ced6');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-const withMeshopt = (loader) => loader.setMeshoptDecoder(MeshoptDecoder);
+const SHARP = isPhone ? 4 : 8;
+
+// Everything the desk is made of. The downloads began long ago, in boot.js.
+const opened = (async () => {
+  const [file, pictures] = await Promise.all([boot.model, boot.night]);
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(file, '');
+  boot.step('opened');
+  return prepare(
+    gltf,
+    pictures.map((p) => lightMap(p, SHARP))
+  );
+})();
 
 const STAGES = {
   work: Road,
@@ -77,17 +92,39 @@ function Desk({
   onPick,
   onDay,
   day,
+  lamp,
   follow,
   pull,
 }) {
-  const gltf = useLoader(GLTFLoader, '/desk/desk.glb', withMeshopt);
-  const nights = useLoader(THREE.TextureLoader, picturesOf('night', isPhone));
-  const days = useLoader(THREE.TextureLoader, picturesOf('day', isPhone));
+  const model = use(opened);
   const gl = useThree((s) => s.gl);
-  const model = useMemo(
-    () => prepare(gltf, nights, days, isPhone ? 4 : 8),
-    [gltf, nights, days]
-  );
+
+  useEffect(() => {
+    boot.step('placed');
+  }, []);
+
+  // The light of day follows once the desk is there, one picture a frame so that nothing stutters
+  const dawn = useRef(false);
+  useEffect(() => {
+    if (!lamp && !boot.startsByDay) return undefined;
+    let here = true;
+    (async () => {
+      const pictures = await boot.day();
+      const maps = pictures.map((p) => lightMap(p, SHARP));
+      for (const m of maps) {
+        if (lamp) await new Promise(requestAnimationFrame);
+        gl.initTexture(m);
+      }
+      if (!here) return;
+      model.days.forEach((d, i) => {
+        d.value = maps[i];
+      });
+      dawn.current = true;
+    })().catch(() => {}); // then it stays night
+    return () => {
+      here = false;
+    };
+  }, [lamp, gl, model]);
 
   useEffect(() => {
     gl.localClippingEnabled = true;
@@ -96,13 +133,15 @@ function Desk({
   // The lamp clicks on, once, when the desk is first seen
   const since = useRef(0);
   useFrame((_, delta) => {
+    if (!lamp) return;
     since.current += Math.min(delta, 0.05);
-    const t = since.current - 0.45;
+    const t = since.current - 0.25;
     reach.value = still() ? 2 * FAR : t < 0 ? 0 : 6 + 22 * t * t + 6 * t;
+    boot.light(reach.value);
   });
 
   useFrame((_, dt) => {
-    daylight.value = damp(daylight.value, day ? 1 : 0, 3.2, dt);
+    daylight.value = damp(daylight.value, day && dawn.current ? 1 : 0, 3.2, dt);
     for (const s of STATIONS)
       if (model.glow[s.id])
         model.glow[s.id].value = damp(
@@ -163,7 +202,7 @@ function Desk({
  * Moves the camera between stations, sways it with the pointer, and frames the station's box in what the panel
  * leaves free. A drag at a station pulls at its items: past a little way it steps to the next (`onStep`).
  */
-function Rig({ active, inset, labels, follow, pull, onStep }) {
+function Rig({ active, glance, inset, labels, follow, pull, onStep }) {
   const { camera, size, scene, gl } = useThree();
   const go = useRef(null);
   const now = useRef(null);
@@ -182,15 +221,17 @@ function Rig({ active, inset, labels, follow, pull, onStep }) {
 
   const was = useRef();
   useEffect(() => {
-    const view = active
-      ? viewOf(stationOf(active), size.width / size.height)
-      : overview(size.width / size.height);
+    const aspect = size.width / size.height;
+    const place = active || (glance && `glance ${glance}`);
+    let view = overview(aspect);
+    if (active) view = viewOf(stationOf(active), aspect);
+    else if (glance) view = glanceOf(stationOf(glance), aspect);
     const target = new THREE.Vector3(...view.box[0]);
     const eye = new THREE.Vector3(...towards(view))
       .multiplyScalar(fit(view, size.width, size.height, inset))
       .add(target);
-    const same = was.current === active;
-    was.current = active;
+    const same = was.current === place;
+    was.current = place;
     if (!same) look.current.drag = 0;
     if (!now.current || still()) {
       now.current = { eye, target };
@@ -208,10 +249,12 @@ function Rig({ active, inset, labels, follow, pull, onStep }) {
       to: { eye, target },
       t: 0,
       // A change of the panel's size is a small correction; a change of station is a flight
-      time: same ? 0.6 : THREE.MathUtils.clamp(0.75 + far * 0.055, 1, 1.9),
-      lift: same ? 0 : Math.min(far * 0.12, 2),
+      time: same
+        ? 0.6
+        : THREE.MathUtils.clamp(0.75 + far * 0.055, glance ? 0.7 : 1, 1.9),
+      lift: same || glance ? 0 : Math.min(far * 0.12, 2),
     };
-  }, [active, size.width, size.height, inset]);
+  }, [active, glance, size.width, size.height, inset]);
 
   useEffect(() => {
     const l = look.current;
@@ -374,19 +417,22 @@ function Ready({ onReady }) {
   const frames = useRef(0);
   useFrame(() => {
     frames.current += 1;
-    if (frames.current === 3) onReady();
+    if (frames.current !== 3) return;
+    boot.step('seen');
+    boot.counted().then(onReady);
   });
   return null;
 }
 
 export default function World(props) {
-  const { active, hovered, inset, labels, onReady, onStep } = props;
+  const { active, glance, inset, labels, onReady, onStep } = props;
   const follow = useRef(0); // how far along its road the car has gone
   const pull = useRef(0); // how far a drag has got towards the next item, -1 to 1
   return (
     <Canvas
       flat
       dpr={[1, isPhone ? 1.75 : 2]}
+      onPointerMissed={props.onMiss}
       camera={{ fov: FOV, near: 0.5, far: 120 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ scene }) => {
@@ -394,7 +440,7 @@ export default function World(props) {
       }}
     >
       <Desk {...props} {...{ follow, pull }} />
-      <Rig {...{ active, inset, labels, follow, pull, onStep }} />
+      <Rig {...{ active, glance, inset, labels, follow, pull, onStep }} />
       <Ready onReady={onReady} />
     </Canvas>
   );

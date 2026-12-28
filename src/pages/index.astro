@@ -63,12 +63,27 @@ const person = {
     <title>{title}</title>
   </head>
   <body>
+    <div id="boot" role="progressbar" aria-label="Loading the desk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <canvas></canvas>
+      <div class="desk-name" aria-hidden="true">
+        <strong>Parth Chandak</strong>
+        <p>Senior Creative Technologist at Zoox</p>
+      </div>
+      <div class="boot-words">
+        <strong><b>0</b>%</strong>
+        <p>Setting up the desk</p>
+        <small></small>
+        <button type="button" hidden>Try again</button>
+      </div>
+    </div>
+    <script>
+      import '../desk/boot.js';
+    </script>
     <DeskApp client:only="react">
       <div slot="fallback">
-        <p class="desk-boot" aria-hidden="true">Setting up the desk</p>
         <Record />
       </div>
     </DeskApp>
-    <noscript><style>.desk-boot { display: none; }</style></noscript>
+    <noscript><style>#boot { display: none; }</style></noscript>
   </body>
 </html>

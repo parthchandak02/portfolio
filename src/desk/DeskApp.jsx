@@ -11,49 +11,17 @@ import {
   useState,
 } from 'react';
 import { MotionConfig, motion } from 'motion/react';
-import {
-  Car,
-  Cpu,
-  Headphones,
-  Image,
-  Laptop,
-  Mic,
-  Moon,
-  Newspaper,
-  NotebookText,
-  PenLine,
-  Printer,
-  Sun,
-  Trophy,
-} from 'lucide-react';
-import { STATIONS, neighbour, stationOf } from './stations';
+import { Moon, Sun } from 'lucide-react';
+import { STATIONS, homeInset, neighbour, stationOf } from './stations';
 import { hashOf, itemsOf, readHash } from './items';
+import { SIGNS } from './signs';
+import * as boot from './boot';
 import Contact from './Contact';
+import Dock, { Look } from './Dock';
 import Reader from './Reader';
 import './desk.css';
 
-const World = lazy(() => import('./World'));
-
-// Shown in place of the names where the menu has little room
-const ICONS = {
-  work: Car,
-  talks: Mic,
-  press: Newspaper,
-  invention: Headphones,
-  impact: Image,
-  code: Laptop,
-  honors: Trophy,
-  build: Printer,
-  signals: Cpu,
-  research: NotebookText,
-  lab: PenLine,
-};
-
-const canDraw = () => {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(gl);
-};
+const World = lazy(boot.world);
 
 // Without WebGL, or if the model can't load, the menu and panels still work on a plain ground
 class Sturdy extends Component {
@@ -86,10 +54,9 @@ export default function DeskApp() {
   }));
   const [hovered, setHovered] = useState(null);
   const [tried, setTried] = useState({}); // stations where the visitor has found out how to move
-  const [day, setDay] = useState(
-    () => new URLSearchParams(window.location.search).get('look') === 'day'
-  );
-  const [flat, setFlat] = useState(() => !canDraw());
+  const [glance, setGlance] = useState(null); // on a phone, what the camera looks at from the whole desk
+  const [day, setDay] = useState(boot.startsByDay);
+  const [flat, setFlat] = useState(boot.flat);
   const [ready, setReady] = useState(flat);
   const [panel, setPanel] = useState([0, 0]);
   const labels = useRef({});
@@ -99,6 +66,7 @@ export default function DeskApp() {
 
   const go = useCallback((id, at = 0) => {
     setHovered(null);
+    setGlance(null);
     setPlace({ id, index: at, dir: 1 });
     const url = id
       ? hashOf(id, at)
@@ -135,6 +103,23 @@ export default function DeskApp() {
     [active, index, items, go, pick]
   );
 
+  /** From the whole desk of a phone, a swipe looks at the next thing; at a station it steps through its items. */
+  const swipe = useCallback(
+    (by, stay) => {
+      if (active) step(by, stay);
+      else setGlance((id) => neighbour(id, by).id);
+    },
+    [active, step]
+  );
+
+  /** The count is at 100: the lamp goes on, and what was picked in the drawing opens. */
+  const start = useCallback(() => {
+    setReady(true);
+    const first = boot.picked();
+    if (readHash(window.location.hash).id) boot.end();
+    else if (first) setTimeout(() => go(first), 1300);
+  }, [go]);
+
   useEffect(() => {
     const back = () => setPlace({ ...readHash(window.location.hash), dir: 1 });
     window.addEventListener('popstate', back);
@@ -145,7 +130,7 @@ export default function DeskApp() {
     const key = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const act = {
-        Escape: () => go(null),
+        Escape: () => go(null), // and from a glance back to the whole desk
         ArrowRight: () => step(1),
         ArrowLeft: () => step(-1),
         ArrowDown: () => go(neighbour(active, 1).id),
@@ -169,20 +154,6 @@ export default function DeskApp() {
   }, [day]);
 
   const narrow = w < 820;
-  // On a phone the menu is a list of sections under the desk; these are its columns and the height of a row
-  const [columns, row] =
-    h < 500 ? [6, 44] : [2, h < 640 ? 44 : h < 740 ? 50 : 58];
-  const rows = Math.ceil((STATIONS.length + 1) / columns); // the first takes two places
-  const menu = useRef();
-  useEffect(() => {
-    // The open section's tab slides to the middle
-    const at = menu.current?.querySelector('[aria-current]');
-    if (at)
-      menu.current.scrollTo({
-        left: at.offsetLeft + at.offsetWidth / 2 - menu.current.clientWidth / 2,
-        behavior: 'smooth',
-      });
-  }, [active, w]);
   // Room is kept for the tallest item seen here, in coarse steps, so the camera doesn't bob from item to item
   const room = useRef({});
   const onSize = useCallback((pw, ph) => {
@@ -196,23 +167,29 @@ export default function DeskApp() {
     : 0;
   const beside = active && !narrow ? panel[0] + 40 : 0;
   const inset = useMemo(() => {
+    if (!active) return homeInset(w, h);
     if (narrow)
       return {
         left: 0,
         right: 0,
-        top: active ? 62 : 84,
-        bottom: active ? covered + 34 : rows * (row + 8) + 26,
+        top: 62,
+        bottom: covered + 34,
       };
-    if (active && h < 500)
-      return { left: 0, right: beside, top: 10, bottom: 46 };
-    return { left: 0, right: beside, top: 70, bottom: active ? 118 : 84 };
-  }, [narrow, covered, beside, active, h, rows, row]);
+    if (h < 500) return { left: 0, right: beside, top: 10, bottom: 46 };
+    return { left: 0, right: beside, top: 70, bottom: 118 };
+  }, [narrow, covered, beside, active, w, h]);
+
+  // Until the desk is there, its drawing keeps to the same room
+  useEffect(() => {
+    boot.setRoom(inset, Boolean(active));
+  }, [inset, active]);
 
   const className = [
     'desk',
     active && 'is-reading',
     ready && 'is-ready',
     flat && 'is-flat',
+    glance && 'is-glancing',
   ]
     .filter(Boolean)
     .join(' ');
@@ -225,8 +202,6 @@ export default function DeskApp() {
       style={{
         '--right': `${inset.right}px`,
         '--bottom': `${inset.bottom}px`,
-        '--columns': columns,
-        '--row': `${row}px`,
       }}
     >
       <div
@@ -237,6 +212,7 @@ export default function DeskApp() {
         {flat ? null : (
           <Sturdy
             onFail={() => {
+              boot.end();
               setFlat(true);
               setReady(true);
             }}
@@ -246,22 +222,23 @@ export default function DeskApp() {
                 active={active}
                 index={index}
                 onIndex={pick}
-                onStep={step}
-                hovered={hovered}
+                glance={glance}
+                onStep={swipe}
+                onMiss={() => setGlance(null)}
+                hovered={hovered || glance}
+                lamp={ready}
                 inset={inset}
                 labels={labels}
                 day={day}
                 onDay={() => setDay((d) => !d)}
                 onHover={setHovered}
                 onPick={go}
-                onReady={() => setReady(true)}
+                onReady={start}
               />
             </Suspense>
           </Sturdy>
         )}
       </div>
-      {ready ? null : <p className="desk-boot">Setting up the desk</p>}
-
       <header className="desk-name">
         <h1>Parth Chandak</h1>
         <p>Senior Creative Technologist at Zoox</p>
@@ -313,37 +290,60 @@ export default function DeskApp() {
         </p>
       ) : null}
 
-      <MotionConfig reducedMotion="user">
-        <nav ref={menu} className="desk-menu" aria-label="Sections">
-          {STATIONS.map((s) => {
-            const Icon = ICONS[s.id];
-            return (
-              <button
-                key={s.id}
-                type="button"
-                style={{ '--hue': s.color }}
-                className={hovered === s.id ? 'is-on' : ''}
-                aria-current={active === s.id ? 'true' : undefined}
-                onClick={() => go(active === s.id ? null : s.id)}
-                onPointerEnter={(e) =>
-                  e.pointerType === 'mouse' && setHovered(s.id)
-                }
-                onPointerLeave={() => setHovered(null)}
-              >
-                {active === s.id ? (
-                  <motion.b
-                    layoutId="menu-drop"
-                    transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                  />
-                ) : null}
-                <Icon size={19} aria-hidden="true" />
-                <span>{s.name}</span>
-                <small aria-hidden="true">{itemsOf(s.id).length}</small>
-              </button>
-            );
-          })}
-        </nav>
-      </MotionConfig>
+      {narrow ? (
+        <>
+          {active || !ready ? null : (
+            <Look glance={glance} onStep={swipe} onOpen={go} />
+          )}
+          <Dock
+            active={active}
+            glance={glance}
+            names={Boolean(active) || !ready}
+            onLook={(id) => {
+              if (!active && ready) setGlance(id);
+            }}
+            onLand={(id) => {
+              if (active || !ready) go(id);
+            }}
+            onOpen={(id) => go(active === id ? null : id)}
+          />
+        </>
+      ) : (
+        <MotionConfig reducedMotion="user">
+          <nav className="desk-menu" aria-label="Sections">
+            {STATIONS.map((s) => {
+              const Icon = SIGNS[s.id];
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  style={{ '--hue': s.color }}
+                  className={hovered === s.id ? 'is-on' : ''}
+                  aria-current={active === s.id ? 'true' : undefined}
+                  onClick={() => go(active === s.id ? null : s.id)}
+                  onPointerEnter={(e) =>
+                    e.pointerType === 'mouse' && setHovered(s.id)
+                  }
+                  onPointerLeave={() => setHovered(null)}
+                >
+                  {active === s.id ? (
+                    <motion.b
+                      layoutId="menu-drop"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 380,
+                        damping: 26,
+                      }}
+                    />
+                  ) : null}
+                  <Icon size={19} aria-hidden="true" />
+                  <span>{s.name}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </MotionConfig>
+      )}
     </main>
   );
 }

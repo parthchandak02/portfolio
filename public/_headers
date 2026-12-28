@@ -9,3 +9,7 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Asked for with a hash of the file in the address (src/desk/files.json)
+/desk/*
+  Cache-Control: public, max-age=31536000, immutable
