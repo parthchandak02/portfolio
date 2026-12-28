@@ -16,6 +16,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 | Loading the model, and `pivot` for parts that move | `src/desk/model.js`, `baked.js` |
 | The road, a ride's shadow and its headlights | `src/desk/light.js` |
 | Screens that change picture in strokes or blocks | `src/desk/swap.js` |
+| What the panel says about each card | `src/desk/words.js` |
 | Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
 | The loading screen, and every download | `src/desk/boot.js` (lines in `outline/`, sizes in `files.json`) |
 | Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `Contact.jsx`, `desk.css` |
@@ -30,7 +31,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Glass.** The panel is clear, with a breath of the station's colour. Parth chose glass over a paper and a gadget
   look in December 2026, and later turned down the bright mark and moving colour it first had.
 - **Left and right.** One line of controls: a fine line with a mark over the part you are on, between two arrows. At
-  either end the arrow names the next section and goes there, so one button walks through the whole desk. The panel
+  either end the arrow goes on to the next section, so one button walks through the whole desk. The panel
   is always as tall as the section's longest item (`reader__room`), so the arrows stay under the pointer.
 - **Which project goes where.** Software is on the laptop, physical builds on the 3D printer, desk devices and pieces
   driven by readings of the world (`SIGNALS` in `captions.js`) on the microcontroller, and the rest of the Lab on the
@@ -39,6 +40,10 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Said once.** The reader has the words, so an object doesn't repeat them (Parth, December 2026: the laptop showed a
   project's name in too many places). What is left is what the real thing has printed on it: a newspaper's headline, a
   paper's title, the plate on the trophy, "Speaker" or "Judge" on a pass.
+- **One card, four parts.** Every item has a plain name, its link (one round button in the section's colour, always at
+  the top right), one line of where and when, and one short sentence (`words.js`, with its limits; a private tool has a
+  lock instead of a link). Parth found the full descriptions too long, uneven and hard to understand (December 2026).
+  The full title of a paper or a press piece is on the object, and all full texts are at `/classic`.
 - **The laptop** types a project's name on its own keys, the line clears, and the project fills the screen: its picture,
   or its icon drawn line by line (`codeScreen` in `screens.js`). `TYPED` in `captions.js` has short names for long
   titles. Parth turned down keys that turned into a pad of pastel icon tiles (December 2026).
@@ -61,8 +66,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **The photo frame** is picked up, and its photos slide through it (`photoStrip`), following a finger that drags.
 - **Medals** are tossed into the cup the first time and stay there. The one you are reading comes up, and the plate on
   the trophy names it (`MEDALS` in `captions.js`).
-- **Links and labels.** Every link is the same quiet "Open" button. An item doesn't repeat its category; the list
-  heads each group instead.
+- **Labels.** An item doesn't repeat its category; the list heads each group instead.
 - **The robotaxi** (`scripts/desk/robotaxi.py`) is measured from photographs: each panel is an outline in the pixels of
   a side view, wrapped round one body curve. Its windows are holes, so the bake lights the cabin, and the site hangs
   real see-through glass (`glass_*`) in them. The doors are their own objects: they open when it stops, or at a tap.
@@ -81,7 +85,8 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Lights on.** The desk starts dark and light spreads out from the lamp (`reach` in `baked.js`). Night and day change
   the same way.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
-  by itself. A new tool gets a general icon until it has one in `icons.js`; a new project needs a print, and a new
+  by itself. A new card shows its title and first sentence until it has an entry in `words.js`. A new tool gets a general icon
+  until it has one in `icons.js`; a new project needs a print, and a new
   employer a ride and a new award a short name, in `captions.js`. A new section must be added to a station. `test/desk.test.js` checks these.
 - `/#build` opens a station and `/#code/tandem` an item. `?look=day` opens in daylight. The lamp
   switches between night and day.
