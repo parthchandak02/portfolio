@@ -1,10 +1,10 @@
 // Everything on the desk that carries a card's picture or words, painted on canvases: the laptop's screen and
-// keys, photos, the newspaper, notebook pages, passes, medals, road signs, slides and the printer's display.
+// keys, photos, the newspaper, notebook pages, passes, medals, slides and the printer's display.
 // Words are set as large as fits their space and never run out of it (`fitted`).
 import * as THREE from 'three';
 import { FOCUS, MEDALS } from './captions';
 import { iconOf, linesOfIcon } from './icons';
-import { yearsOf } from './items';
+import { yearsOf } from './dates';
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
 const SERIF = '"Instrument Serif", Georgia, "Times New Roman", serif'; // the newspaper's
@@ -524,17 +524,6 @@ export const labSlide = ({ card }) =>
     g.fillRect(22, 22, w - 44, h - 44);
     if (img) whole(g, img, 22, 22, w - 44, h - 44);
     g.restore();
-  });
-
-/** A road sign: who, and when. */
-export const roadSign = ({ card }) =>
-  painted(640, 420, card.companyLogo, (g, img, w, h) => {
-    round(g, 0, 0, w, h, 40, '#f6f5f1');
-    round(g, 14, 14, w - 28, h - 28, 28, PLATE);
-    if (img) contain(g, img, 70, 34, w - 140, 224);
-    g.textAlign = 'center';
-    g.fillStyle = '#fff';
-    fitted(g, yearsOf(card.date), w / 2, 284, w - 80, 100, 84, 700);
   });
 
 /** A logo cut out of the air: only the mark itself, trimmed to its edges, or on a round plate if it is a `seal`.

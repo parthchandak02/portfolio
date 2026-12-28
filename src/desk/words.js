@@ -100,7 +100,7 @@ export const WORDS = {
   'Audio Prioritization (US20260003563A1)': {
     name: 'Audio Prioritization',
     from: 'US20260003563A1',
-    when: 'published 2026',
+    when: '2026', // the year it was published
     line: 'Context-aware sound for autonomous vehicle cabins. I am a named inventor.',
   },
 
