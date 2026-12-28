@@ -25,6 +25,7 @@ import {
   SIGNALS,
   TYPED,
 } from '../src/desk/captions.js';
+import { spanOf } from '../src/desk/dates.js';
 import { labProjects } from '../src/data/lab.js';
 import { categoryOrder } from '../src/data/sections.js';
 
@@ -235,4 +236,12 @@ test('the baked pictures and the model are in public/desk, in both sizes', () =>
     ...Object.values(RIDES).flatMap((r) => r.model || []),
   ])
     assert.ok(names.includes(n), n);
+});
+
+test('every date reads as a year, two years, or a year until now', () => {
+  assert.deepEqual(spanOf('Jul 2022 - Mar 2026'), ['2022', '2026']);
+  assert.deepEqual(spanOf('Mar 2026 - Present'), ['2026', 'Now']);
+  assert.deepEqual(spanOf('May 2018 - Aug 2018'), ['2018']);
+  assert.deepEqual(spanOf('2025'), ['2025']);
+  assert.deepEqual(spanOf(undefined), []);
 });

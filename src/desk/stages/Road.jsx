@@ -1,11 +1,10 @@
-// A road along the front of the desk, back through the jobs: one sign per stop, and a ride for each employer
-// (RIDES in captions.js), which gives way to the next on the way. A school's logo floats there by itself. The camera rides along, because the stage
-// writes where the ride is into `follow`.
+// A road along the front of the desk, back through the jobs: a ride for each employer (RIDES in captions.js), which
+// gives way to the next on the way. A school's logo floats there by itself. The camera rides along, because the stage writes where the ride is into `follow`.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RIDES } from '../captions';
-import { logoCut, roadSign } from '../screens';
+import { logoCut } from '../screens';
 import { daylight } from '../baked';
 import { blobMaterial, headlightMaterial, roadMaterial } from '../light';
 import {
@@ -64,80 +63,33 @@ const FADE = 1.1;
 
 const stopAt = (i, n) => START + (i * 11.4) / Math.max(1, n - 1);
 
-function Sign({ item, x, i, index, on, low, onIndex }) {
-  const map = useTexture(() => roadSign(item), [item]);
-  const board = useRef();
-  const post = useRef();
-  const k = useRef(0);
-  const face = useRef();
-  const over = useRef(0);
-  const press = usePress(
-    () => onIndex(i),
-    (e) => {
-      over.current = e ? 1 : 0;
-    }
-  );
-  useFrame((_, dt) => {
-    // The sign at this stop stands tall; the rest wait low, and lie down when the visitor is elsewhere
-    // (all of them wait while a school's own logo floats there instead)
-    const want = !on ? 0 : i === index && !low ? 1 : 0.34 + 0.06 * over.current;
-    k.current = near(k.current, want, 6, dt);
-    const v = Math.max(0.0001, k.current);
-    board.current.scale.setScalar(v);
-    board.current.position.y = 0.1 + 2.45 * v;
-    board.current.rotation.y = (1 - Math.min(1, v)) * 0.5;
-    post.current.scale.set(1, 0.1 + 2.45 * v, 1);
-    post.current.visible = v > 0.01;
-    face.current.color.setScalar(
-      roomLight() * (i === index ? 1 : 0.62 + 0.25 * over.current)
-    );
-  });
-  return (
-    <group position={[x, 0, ROAD_Z - 1.05]}>
-      <mesh ref={post}>
-        <cylinderGeometry args={[0.028, 0.028, 1, 10]} />
-        <meshStandardMaterial
-          color="#3a3d47"
-          emissive="#20222a"
-          roughness={0.4}
-          metalness={0.6}
-        />
-      </mesh>
-      <mesh ref={board} {...press}>
-        <planeGeometry args={[1.92, 1.26]} />
-        <meshBasicMaterial
-          ref={face}
-          map={map}
-          transparent
-          alphaTest={0.4}
-          toneMapped={false}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-/** A school's logo as a thick shape hanging in the air by itself. It turns once to change. */
+/** A school's logo as a thick shape hanging in the air by itself. It always faces the visitor: it fades in as it
+ *  rises into place and gets its thickness once it is there, and fades out as it sinks a little. */
 function FloatingLogo({ item, on, at, change }) {
-  const src = item?.card.companyLogo;
-  const [shown, setShown] = useState(src);
-  const look = RIDES[item?.card.company] || {};
+  const src = item.card.companyLogo;
+  const [shown, setShown] = useState(item);
+  const look = RIDES[shown.card.company] || {};
   const { color = '#5b6bd6', seal } = look;
-  const map = useTexture(() => logoCut(shown, look), [shown]);
+  const map = useTexture(
+    () => logoCut(shown.card.companyLogo, look),
+    [shown.card.companyLogo]
+  );
   const group = useRef();
   const layers = useRef();
   const k = useRef(0);
   const { front, side, tint } = useMemo(() => {
-    const make = () =>
+    const make = (more) =>
       new THREE.MeshBasicMaterial({
         map,
-        alphaTest: 0.35,
-        alphaToCoverage: true,
         toneMapped: false,
         side: THREE.DoubleSide,
+        ...more,
       });
-    return { front: make(), side: make(), tint: new THREE.Color(color) };
+    return {
+      front: make({ transparent: true }),
+      side: make({ alphaTest: 0.35, alphaToCoverage: true }),
+      tint: new THREE.Color(color),
+    };
     // The colour belongs to the logo that is up, so it changes with the picture
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
@@ -150,33 +102,39 @@ function FloatingLogo({ item, on, at, change }) {
   );
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
+    // Behind the face, which is at 0
     for (let i = 0; i < LAYERS; i++)
       layers.current.setMatrixAt(
         i,
-        m.makeTranslation(0, 0, DEEP * ((i + 0.5) / LAYERS - 0.5))
+        m.makeTranslation(0, 0, (-DEEP * (i + 1)) / LAYERS)
       );
     layers.current.instanceMatrix.needsUpdate = true;
   }, []);
-  useFrame(({ clock }, dt) => {
-    const same = shown === src;
-    // It waits until the ride before it has mostly gone
-    const clear = !change.current.now && change.current.t > 0.6;
-    k.current = near(
-      k.current,
-      on && same && clear && map.ready ? 1 : 0,
-      7,
-      dt
-    );
-    if (!same && k.current < 0.03) setShown(src);
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const same = shown.card.companyLogo === src;
+    // It waits until one ride has mostly given way to the other
+    const up = on && same && map.ready && change.current.t > 0.55;
+    const calm = still();
+    k.current = calm
+      ? Number(up)
+      : clamp(k.current + (up ? dt / 0.75 : -dt / 0.32), 0, 1);
+    if (!same && k.current === 0) setShown(item);
     const g = group.current;
-    const v = Math.max(0.0001, k.current);
-    const t = still() ? 0 : clock.elapsedTime;
-    g.visible = v > 0.01;
-    g.position.set(at.current.x, 1.5 + Math.sin(t * 1.1) * 0.05, ROAD_Z);
-    g.rotation.y = (1 - v) * Math.PI + Math.sin(t * 0.7) * 0.22;
-    // As large as fits 2.7 by 1.75, whatever the logo's shape
+    const v = k.current;
+    g.visible = v > 0;
+    if (!g.visible) return;
+    const seen = smooth(clamp(v / 0.7, 0, 1));
+    const thick = smooth(clamp((v - 0.7) / 0.3, 0, 1));
+    const rise = (1 - (1 - v) ** 3 - 1) * 0.28; // quick at first, then it settles
+    const t = calm ? 0 : clock.elapsedTime;
+    g.position.set(at.current.x, 1.5 + rise + Math.sin(t * 1.1) * 0.03, ROAD_Z);
+    g.rotation.y = Math.sin(t * 0.7) * 0.16 * thick;
+    // As large as fits, whatever the logo's shape
     const h = Math.min(1.75, 2.7 / map.shape);
-    g.scale.set(h * map.shape * v, h * v, v);
+    g.scale.set(h * map.shape, h, Math.max(0.001, thick));
+    front.opacity = seen;
+    layers.current.visible = thick > 0;
     front.color
       .set('#fff')
       .lerp(tint, seal ? 0 : daylight.value)
@@ -185,7 +143,7 @@ function FloatingLogo({ item, on, at, change }) {
   });
   return (
     <group ref={group} visible={false}>
-      <mesh material={front} position={[0, 0, DEEP / 2]}>
+      <mesh material={front} renderOrder={3}>
         <planeGeometry />
       </mesh>
       <instancedMesh
@@ -201,7 +159,7 @@ function FloatingLogo({ item, on, at, change }) {
 
 const rideOf = (item) => RIDES[item?.card.company]?.model || null;
 
-export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
+export function Road({ on, items, index, model, hue, follow, away }) {
   const { rides, shadow, lamp, road } = useMemo(() => {
     const rides = Object.fromEntries(
       Object.entries(LOOK).map(([name, look]) => {
@@ -248,8 +206,6 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
   const at = useRef({ x: START });
   // The ride on the road, the one it came from, and how far the change has got
   const change = useRef({ now: 'car', was: null, t: 1, way: 1 });
-  const floating = on && !rideOf(items[index]);
-  const school = useRef(items[index]);
   // Doors and sides open when the ride has stopped somewhere new, and a tap opens or shuts them
   const door = useRef({ k: 0, shut: false });
   useEffect(() => {
@@ -260,6 +216,8 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
     door.current.shut = !door.current.shut;
   });
   const box = useRef();
+  const floating = on && !rideOf(items[index]);
+  const school = useRef(items.find((item) => !rideOf(item)));
   if (floating) school.current = items[index];
 
   useFrame(({ clock }, dt) => {
@@ -396,20 +354,7 @@ export function Road({ on, items, index, onIndex, model, hue, follow, away }) {
           <boxGeometry args={[3.2, 1.6, 1.8]} />
         </mesh>
       )}
-      <FloatingLogo
-        item={school.current}
-        on={floating}
-        at={at}
-        change={change}
-      />
-      {items.map((item, i) => (
-        <Sign
-          key={item.slug}
-          {...{ item, i, index, on, onIndex }}
-          low={floating}
-          x={stopAt(i, items.length)}
-        />
-      ))}
+      <FloatingLogo item={school.current} on={floating} {...{ at, change }} />
     </>
   );
 }

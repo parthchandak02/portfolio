@@ -96,10 +96,3 @@ export const hashOf = (id, index) => {
 
 // Private tools are described and marked, never linked
 export const isPrivate = (card) => /private/i.test(card.note || '');
-export const yearsOf = (date = '') => {
-  const years = date.match(/\d{4}/g) || [];
-  if (/present/i.test(date)) return `${years[0]} to now`;
-  return years.length > 1 && years[0] !== years.at(-1)
-    ? `${years[0]} to ${years.at(-1)}`
-    : years[0] || '';
-};

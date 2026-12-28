@@ -7,21 +7,21 @@ with `?scene=` or `?glass=` go on to `/classic`.
 
 ## How it fits together
 
-| Part | Where |
-| --- | --- |
-| Stations: which object shows which sections, colours, what the camera must keep in sight | `src/desk/stations.js` |
-| The items of each station, their order and their addresses | `src/desk/items.js` |
-| What each object does while you are with it | `src/desk/stages/` (one file per object; `runs.jsx` holds two) |
-| The scene, camera travel, dragging | `src/desk/World.jsx` |
-| Loading the model, and `pivot` for parts that move | `src/desk/model.js`, `baked.js` |
-| The road, a ride's shadow and its headlights | `src/desk/light.js` |
-| Screens that change picture in strokes or blocks | `src/desk/swap.js` |
-| What the panel says about each card | `src/desk/words.js` |
-| Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
-| The loading screen, and every download | `src/desk/boot.js` (lines in `outline/`, sizes in `files.json`) |
-| Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `Contact.jsx`, `desk.css` |
-| The row of sections on a phone | `src/desk/Dock.jsx` |
-| The model and its light | `scripts/desk/`, output in `public/desk/` |
+| Part                                                                                     | Where                                                           |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Stations: which object shows which sections, colours, what the camera must keep in sight | `src/desk/stations.js`                                          |
+| The items of each station, their order and their addresses                               | `src/desk/items.js`                                             |
+| What each object does while you are with it                                              | `src/desk/stages/` (one file per object; `runs.jsx` holds two)  |
+| The scene, camera travel, dragging                                                       | `src/desk/World.jsx`                                            |
+| Loading the model, and `pivot` for parts that move                                       | `src/desk/model.js`, `baked.js`                                 |
+| The road, a ride's shadow and its headlights                                             | `src/desk/light.js`                                             |
+| Screens that change picture in strokes or blocks                                         | `src/desk/swap.js`                                              |
+| What the panel says about each card                                                      | `src/desk/words.js`                                             |
+| Pictures and words painted on the objects                                                | `src/desk/screens.js`, `icons.js`, `captions.js`                |
+| The loading screen, and every download                                                   | `src/desk/boot.js` (lines in `outline/`, sizes in `files.json`) |
+| Names, menu and the glass reader                                                         | `src/desk/DeskApp.jsx`, `Reader.jsx`, `Contact.jsx`, `desk.css` |
+| The row of sections on a phone                                                           | `src/desk/Dock.jsx`                                             |
+| The model and its light                                                                  | `scripts/desk/`, output in `public/desk/`                       |
 
 - **The split.** The object shows the thing (a picture, a page, a printed model); the reader beside it, or under
   it on a phone, has the words for that one item. Both follow one `index`, so the scrubber, a drag or wheel on the
@@ -41,18 +41,23 @@ with `?scene=` or `?glass=` go on to `/classic`.
   project's name in too many places). What is left is what the real thing has printed on it: a newspaper's headline, a
   paper's title, the plate on the trophy, "Speaker" or "Judge" on a pass.
 - **One card, four parts.** Every item has a plain name, its link (one round button in the section's colour, always at
-  the top right), one line of where and when, and one short sentence (`words.js`, with its limits; a private tool has a
+  the top right), one line of when and where, and one short sentence (`words.js`, with its limits; a private tool has a
   lock instead of a link). Parth found the full descriptions too long, uneven and hard to understand (December 2026).
   The full title of a paper or a press piece is on the object, and all full texts are at `/classic`.
+- **When.** Every date is drawn by one component (`When` in `Reader.jsx`), always first on its line and in the section's
+  colour: a year, or two years with a line between them, ending in "Now" if it goes on. `spanOf` in `dates.js` reads it
+  from the card's `date`. The list has the same dates on the right. After the date comes who it was for; a project of
+  one's own says "Live site", "GitHub" or "Private" there.
 - **The laptop** types a project's name on its own keys, the line clears, and the project fills the screen: its picture,
   or its icon drawn line by line (`codeScreen` in `screens.js`). `TYPED` in `captions.js` has short names for long
   titles. Parth turned down keys that turned into a pad of pastel icon tiles (December 2026).
-- **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December
-  2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
+- **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December 2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
 - **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): a robotaxi for Zoox, a Tesla
   Semi for Tesla and an expandable shelter on a trailer for BERG. A school has none: its logo floats there by itself,
   with no cloud (Parth's choice). One ride gives way to the next in fine grain: each has its own clipping plane, moved
-  in `stages/Road.jsx`, and the grains of the two fit together (`soft` in `baked.js`).
+  in `stages/Road.jsx`, and the grains of the two fit together (`soft` in `baked.js`). A logo faces the visitor and
+  fades in as it rises, once the ride has mostly gone. Parth disliked logos that spun and grew (December 2026), and
+  the road signs that did so are gone: the ride and the card already say who and when.
 - **The Semi's tractor** is a model by Oleksii Rozumnyi under CC BY 4.0, reduced (`scripts/desk/source/README.md`).
   The credit in the Tesla item must stay. Its trailer is ours.
 - **The shelter** (`scripts/desk/hauliers.py`) follows the maker's photos and measurements. When it stops, or at a tap,

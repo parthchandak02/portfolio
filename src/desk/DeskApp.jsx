@@ -241,7 +241,6 @@ export default function DeskApp() {
       </div>
       <header className="desk-name">
         <h1>Parth Chandak</h1>
-        <p>Senior Creative Technologist at Zoox</p>
       </header>
 
       <div className="desk-tools">

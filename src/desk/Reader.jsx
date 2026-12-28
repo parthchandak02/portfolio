@@ -11,7 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { neighbour } from './stations';
-import { isPrivate, yearsOf } from './items';
+import { isPrivate } from './items';
+import { spanOf } from './dates';
 import { wordsOf } from './words';
 import { RIDES } from './captions';
 
@@ -30,6 +31,29 @@ const SWAP = {
   }),
 };
 
+/** When: the same on every card, the year, or two years with a line between them. */
+function When({ date }) {
+  const [from, to] = spanOf(date);
+  return (
+    <time className="reader__when">
+      {from}
+      {to ? (
+        <>
+          <i aria-hidden="true" />
+          <span className="is-unseen"> to </span>
+          {to}
+        </>
+      ) : null}
+    </time>
+  );
+}
+
+// A project of one's own has no organisation: say where it can be seen
+const homeOf = ({ url }) => {
+  if (!url) return 'Personal project';
+  return /^https:\/\/github\.com/.test(url) ? 'GitHub' : 'Live site';
+};
+
 /** Every card has the same four parts in the same places: its name, its link, where and when, and one sentence. */
 function Item({ item, station }) {
   const { card } = item;
@@ -39,7 +63,6 @@ function Item({ item, station }) {
   // Papers and press pieces name where they came out; in the Lab `location` is a tagline
   const place = item.section === 'lab' ? '' : card.volume || card.location;
   const where = from || place?.split(', Volume')[0];
-  const years = when || yearsOf(card.date);
   return (
     <>
       <div className="reader__title">
@@ -58,7 +81,8 @@ function Item({ item, station }) {
         ) : null}
       </div>
       <p className="reader__meta">
-        {[where, years].filter(Boolean).join(', ')}
+        <When date={when || card.date} />
+        {where || !secret ? <span>{where || homeOf(card)}</span> : null}
         {secret ? (
           <span>
             <Lock size={14} aria-hidden="true" />
@@ -97,7 +121,7 @@ function Whole({ items, index, onPick }) {
             onClick={() => onPick(i)}
           >
             {wordsOf(item.card).name}
-            <small>{yearsOf(item.card.date)}</small>
+            <When date={item.card.date} />
           </button>
         </li>
       ))}
