@@ -21,7 +21,7 @@ const SHINE = { matte: 0.35, gloss: 1, metal: 0.55, brass: 0.8 };
 
 const NONE = { value: new THREE.Vector2(0, 0) };
 
-/** `soft` lets a thing with a clipping plane fade out in fine grain before the cut: x is how wide the fade is, and
+/** `day` is a uniform, because the light of day arrives later than the rest. `soft` lets a thing with a clipping plane fade out in fine grain before the cut: x is how wide the fade is, and
  *  y is 1 on the side that must fill exactly the grains the other side leaves open. */
 export function bakedMaterial(finish, night, day, glow, soft = NONE) {
   const m = new THREE.MeshStandardMaterial({
@@ -32,7 +32,7 @@ export function bakedMaterial(finish, night, day, glow, soft = NONE) {
     toneMapped: false,
   });
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.dayMap = { value: day };
+    shader.uniforms.dayMap = day;
     shader.uniforms.uDay = daylight;
     shader.uniforms.uReach = reach;
     shader.uniforms.uLamp = { value: LAMP };

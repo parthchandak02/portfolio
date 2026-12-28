@@ -2,7 +2,9 @@
 // neighbours must hold, and the camera must keep each object whole at any window size. Run with `npm test`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import {
   FOV,
   STATIONS,
@@ -155,6 +157,30 @@ test('every employer and school has its own ride on the road', () => {
   for (const r of Object.values(RIDES)) assert.ok(r.model || r.color);
   // The licence of the lorry's model asks for a visible credit
   assert.match(RIDES.Tesla.credit.words, /Rozumnyi, CC BY 4\.0/);
+});
+
+test('the loading screen counts the files as they are', () => {
+  const dir = new URL('../public/desk/', import.meta.url);
+  const read = (f) => fs.readFileSync(new URL(f, import.meta.url));
+  const files = JSON.parse(read('../src/desk/files.json'));
+  // After a change in public/desk, run scripts/desk/ship.mjs
+  assert.deepEqual(Object.keys(files).sort(), fs.readdirSync(dir).sort());
+  for (const [name, [size, mark]] of Object.entries(files)) {
+    const file = fs.readFileSync(new URL(name, dir));
+    assert.equal(file.length, size, name);
+    const hash = crypto.createHash('sha256').update(file).digest('hex');
+    assert.ok(hash.startsWith(mark), name);
+  }
+  assert.deepEqual(
+    zlib.gunzipSync(fs.readFileSync(new URL('desk.glb.gz', dir))),
+    fs.readFileSync(new URL('desk.glb', dir))
+  );
+  // Every object that can be tapped is in both drawings
+  for (const shape of ['wide', 'tall']) {
+    const drawn = JSON.parse(read(`../src/desk/outline/${shape}.json`));
+    for (const s of STATIONS)
+      assert.ok(drawn.find(([name, lines]) => name === s.object && lines[0]));
+  }
 });
 
 test('the baked pictures and the model are in public/desk, in both sizes', () => {

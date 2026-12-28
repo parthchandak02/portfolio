@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Drawn by outline.mjs: what each pixel of the desk shows (where, facing which way, of which object) -->
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js" } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+  import { MeshoptDecoder } from '/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+  import { FOV, fit, overview, towards } from '/src/desk/stations.js';
+
+  const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
+
+  window.shoot = async (width, height, aspect, hidden, order) => {
+    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/public/desk/desk.glb');
+    for (const n of hidden) scene.getObjectByName(n)?.removeFromParent();
+    const view = overview(aspect);
+    const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.5, 120);
+    const at = new THREE.Vector3(...view.box[0]);
+    camera.position.set(...towards(view)).multiplyScalar(fit(view, width, height, NONE, 160)).add(at);
+    camera.lookAt(at);
+    const turned = { value: false };
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const names = [];
+      o.traverseAncestors((a) => names.push(a.name));
+      names.unshift(o.name);
+      const id = order.findIndex((n) => names.includes(n)) + 1;
+      o.material = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        glslVersion: THREE.GLSL3,
+        uniforms: { id: { value: id }, turned },
+        vertexShader: `out vec3 at; out vec3 way; void main() { way = mat3(modelMatrix) * normal; at = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `in vec3 at; in vec3 way; uniform float id; uniform bool turned; out vec4 a;
+          void main() { a = turned ? vec4(normalize(way), 1.0) : vec4(at, id); }`,
+      });
+    });
+    const gl = new THREE.WebGLRenderer();
+    const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.FloatType });
+    gl.setRenderTarget(target);
+    gl.setClearColor(0, 0);
+    const pictures = [false, true].map((way) => {
+      turned.value = way;
+      gl.render(scene, camera);
+      const px = new Float32Array(width * height * 4);
+      gl.readRenderTargetPixels(target, 0, 0, width, height, px);
+      const bytes = new Uint8Array(px.buffer);
+      let s = '';
+      for (let k = 0; k < bytes.length; k += 32768) s += String.fromCharCode(...bytes.subarray(k, k + 32768));
+      return btoa(s);
+    });
+    return [...pictures, camera.position.toArray()];
+  };
+  window.ready = true;
+</script>

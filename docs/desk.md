@@ -17,7 +17,9 @@ with `?scene=` or `?glass=` go on to `/classic`.
 | The road, a ride's shadow and its headlights | `src/desk/light.js` |
 | Screens that change picture in strokes or blocks | `src/desk/swap.js` |
 | Pictures and words painted on the objects | `src/desk/screens.js`, `icons.js`, `captions.js` |
+| The loading screen, and every download | `src/desk/boot.js` (lines in `outline/`, sizes in `files.json`) |
 | Names, menu and the glass reader | `src/desk/DeskApp.jsx`, `Reader.jsx`, `Contact.jsx`, `desk.css` |
+| The row of sections on a phone | `src/desk/Dock.jsx` |
 | The model and its light | `scripts/desk/`, output in `public/desk/` |
 
 - **The split.** The object shows the thing (a picture, a page, a printed model); the reader beside it, or under
@@ -64,10 +66,18 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **The robotaxi** (`scripts/desk/robotaxi.py`) is measured from photographs: each panel is an outline in the pixels of
   a side view, wrapped round one body curve. Its windows are holes, so the bake lights the cabin, and the site hangs
   real see-through glass (`glass_*`) in them. The doors are their own objects: they open when it stops, or at a tap.
-- **On a phone** the front view is the whole desk over a list of the sections, and the menu becomes tabs along the
-  bottom of the reader. The reader answers a sideways swipe (next, last) and a pull down on its top (close). `tall` in
-  `stations.js` gives a station a closer view there. Tilting looks round the object where the browser gives the tilt
-  without asking for permission, so not on an iPhone.
+- **On a phone** one row at the bottom holds all the sections, on the desk and in the reader (`Dock.jsx`). A tap opens
+  one; a finger that slides along it raises the icons, and the camera looks at each object in turn (`glanceOf`), with its
+  name in large words above (`Look`). Parth turned down a grid of coloured tiles that covered half the page, and tabs
+  that ran off the edge (December 2026). The reader answers a sideways swipe (next, last) and a pull down on its top
+  (close). `tall` in `stations.js` gives a station a closer view there. Tilting looks round the object where the browser
+  gives the tilt without asking for permission, so not on an iPhone.
+- **Loading.** `boot.js` runs before React and starts every download at once. Its percentage is honest: 92 points are
+  bytes received, counted against the sizes known at build time, and the last 8 are steps that have happened (`step`).
+  The desk draws itself in lines as far as the count has got, under the site's own camera, so the lamp then lights the
+  real thing exactly where it was drawn. The lines give way round a finger, and a thing that is tapped opens first. A
+  file that fails is tried three times, then there is a button. The light of the other look (day) comes after the desk is
+  up. Files are asked for with their hash, so a second visit takes them from the browser's cache.
 - **Lights on.** The desk starts dark and light spreads out from the lamp (`reach` in `baked.js`). Night and day change
   the same way.
 - The content is the site's own cards (`src/content/cards/`, `src/data/lab.js`). A new card appears on the desk
@@ -92,7 +102,14 @@ mkdir -p /tmp/bake
 /tmp/bl/bin/python bake.py day /tmp/bake 2048 20
 cd ../.. && node scripts/desk/pack.mjs /tmp/bake
 npx @gltf-transform/cli@4.5.1 meshopt /tmp/bake/desk.glb public/desk/desk.glb
+node scripts/desk/ship.mjs                                 # sizes and hashes, after any change in public/desk
+mkdir -p /tmp/lines                                        # the lines of the loading screen
+NODE_PATH=$(npm root -g) node scripts/desk/outline.mjs /tmp/lines
+/tmp/bl/bin/python scripts/desk/outline.py /tmp/lines
 ```
+
+`outline.mjs` needs Playwright, and the Python packages numpy, scipy and scikit-image. Run it as well when the overview
+in `stations.js` changes, since the lines are what that camera sees.
 
 Anything that moves about must be its own object in `models.py`. If it leaves its place, list it in `MOVES` in
 `bake.py` too, so that the desk doesn't keep its shadow.
