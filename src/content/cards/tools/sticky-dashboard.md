@@ -1,6 +1,7 @@
 ---
 title: Sticky Dashboard
-note: reTerminal desk display · Private
+note: reTerminal desk display
+url: https://github.com/parthchandak02/sticky
 date: November 2026
 skills:
   - Tools
