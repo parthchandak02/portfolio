@@ -15,6 +15,7 @@ import {
   stationOf,
   towards,
 } from '../src/desk/stations.js';
+import { LIMITS, WORDS } from '../src/desk/words.js';
 import {
   FOCUS,
   PRINTS,
@@ -127,6 +128,20 @@ test('every print and icon belongs to a card that exists', () => {
   assert.ok(named.length > 0);
   const known = [...titles('tools'), ...labProjects.map((p) => p.title)];
   for (const n of named) assert.ok(known.includes(n), n);
+});
+
+test('every card has its few words for the panel', () => {
+  const root = new URL('../src/content/cards/', import.meta.url);
+  const all = [
+    ...fs.readdirSync(root).flatMap((section) => titles(section)),
+    ...labProjects.map((p) => p.title),
+  ];
+  assert.deepEqual(Object.keys(WORDS).sort(), all.sort());
+  for (const [title, words] of Object.entries(WORDS)) {
+    assert.ok((words.name || title).length <= LIMITS.name, title);
+    assert.ok((words.from || '').length <= LIMITS.from, title);
+    assert.ok(words.line && words.line.length <= LIMITS.line, title);
+  }
 });
 
 test('every medal has its short name for the plate', () => {

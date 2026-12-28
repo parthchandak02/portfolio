@@ -135,13 +135,7 @@ export function Look({ glance, onStep, onOpen }) {
       onStep(x < 0 ? 1 : -1);
     },
   };
-  if (!station)
-    return (
-      <div className="look" {...swipe}>
-        <h2>Look around</h2>
-        <p>Slide along the row, or tap anything on the desk.</p>
-      </div>
-    );
+  if (!station) return null;
   return (
     <button
       type="button"
@@ -156,7 +150,7 @@ export function Look({ glance, onStep, onOpen }) {
       <h2>{station.name}</h2>
       <p>{station.line}</p>
       <span className="look__open">
-        {n > 1 ? `Open all ${n}` : 'Open'}
+        {n > 1 ? `See all ${n}` : 'See it'}
         <ArrowRight size={18} aria-hidden="true" />
       </span>
     </button>

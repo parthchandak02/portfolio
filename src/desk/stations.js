@@ -13,10 +13,10 @@ export const STATIONS = [
     name: 'Work',
     object: 'car',
     thing: 'Robotaxi',
-    line: 'Eight years of prototypes and vehicle hardware at Zoox, and what came before.',
+    line: 'Zoox, Tesla, and what came before.',
     color: '#62d2b8',
     sections: ['experience', 'education'],
-    tip: 'Drag to drive, tap a ride to open it',
+    tip: 'Drag to drive',
     view: {
       turn: 6,
       rise: 17,
@@ -34,7 +34,7 @@ export const STATIONS = [
     line: 'A keynote and hackathon judging.',
     color: '#7cc98b',
     sections: ['speaking', 'judging'],
-    tip: 'Drag to turn the ring of passes',
+    tip: 'Drag to turn',
     view: {
       turn: 8,
       rise: 16,
@@ -52,7 +52,7 @@ export const STATIONS = [
     line: 'Articles in newspapers and university news.',
     color: '#dccfb2',
     sections: ['media'],
-    tip: 'Tap a page to turn it',
+    tip: 'Tap to turn the page',
     view: {
       turn: 0,
       rise: 42,
@@ -67,10 +67,10 @@ export const STATIONS = [
     name: 'Invention',
     object: 'headphones',
     thing: 'Headphones',
-    line: 'Named inventor on a published patent application for autonomous vehicle cabins.',
+    line: 'A patent application for sound in robotaxi cabins.',
     color: '#a98cf0',
     sections: ['patent'],
-    tip: 'Tap the headphones to put them together',
+    tip: 'Tap to put together',
     view: {
       turn: -7,
       rise: 15,
@@ -89,10 +89,10 @@ export const STATIONS = [
     name: 'Impact',
     object: 'photo',
     thing: 'Photo frame',
-    line: 'Schools, sheds and fences built with other people.',
+    line: 'Schools, sheds and fences, built together.',
     color: '#e8c08e',
     sections: ['impact'],
-    tip: 'Drag the photo to see the next',
+    tip: 'Drag the photo',
     view: {
       turn: 0,
       rise: 13,
@@ -110,7 +110,7 @@ export const STATIONS = [
     line: 'Working tools I built and use.',
     color: '#a9bdd6',
     sections: ['tools'],
-    tip: 'Tap the screen to open the next one',
+    tip: 'Tap the screen',
     view: {
       turn: 0,
       rise: 27,
@@ -128,7 +128,7 @@ export const STATIONS = [
     line: 'Awards, scholarships and memberships.',
     color: '#e3b04b',
     sections: ['awards', 'memberships'],
-    tip: 'Tap a medal in the cup to bring it up',
+    tip: 'Tap a medal',
     view: {
       turn: -3,
       rise: 24,
@@ -143,10 +143,10 @@ export const STATIONS = [
     name: 'Build',
     object: 'printer',
     thing: '3D printer',
-    line: 'Robots, rigs and research builds, each printed while you watch.',
+    line: 'Robots and rigs, printed while you watch.',
     color: '#ff8f4a',
     sections: ['projects'],
-    tip: 'Pick a project and it prints',
+    tip: 'Tap to print the next',
     view: {
       turn: -8,
       rise: 24,
@@ -165,10 +165,10 @@ export const STATIONS = [
     name: 'Live Data',
     object: 'electronics',
     thing: 'Microcontroller',
-    line: 'Screens for the desk, and pictures drawn from weather, sea, air, earthquakes and markets.',
+    line: 'Pictures drawn from weather, sea and markets.',
     color: '#5cc9a0',
     sections: ['tools', 'lab'],
-    tip: 'Tap the display for the next one',
+    tip: 'Tap the display',
     view: {
       turn: -5,
       rise: 27,
@@ -183,10 +183,10 @@ export const STATIONS = [
     name: 'Research',
     object: 'notebook',
     thing: 'Notebook',
-    line: 'Papers on robots, haptics, prototyping and care, and peer review.',
+    line: 'Papers on robots, touch and care.',
     color: '#7fa4f5',
     sections: ['research'],
-    tip: 'Drag the page to turn it',
+    tip: 'Drag the page',
     view: {
       turn: 2,
       rise: 66,
@@ -204,7 +204,7 @@ export const STATIONS = [
     line: 'Explorations of art, data and motion.',
     color: '#f08a72',
     sections: ['lab'],
-    tip: 'Drag and the pen paints the next one',
+    tip: 'Drag to paint',
     view: {
       turn: 2,
       rise: 32,
@@ -290,7 +290,7 @@ export const viewOf = (station, aspect) =>
 export const homeInset = (w, h) => {
   if (w >= 820) return { left: 0, right: 0, top: 70, bottom: 84 };
   if (h < 500) return { left: 222, right: 0, top: 54, bottom: 80 }; // words beside it
-  return { left: 0, right: 0, top: 92, bottom: h < 640 ? 186 : 214 };
+  return { left: 0, right: 0, top: 92, bottom: h < 700 ? 186 : 160 };
 };
 
 /** A first look at a station from the whole desk: near enough to see it, with its neighbours still around it. */

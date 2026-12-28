@@ -2,9 +2,17 @@
 // request.
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, List, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  List,
+  Lock,
+  X,
+} from 'lucide-react';
 import { neighbour } from './stations';
-import { isPrivate } from './items';
+import { isPrivate, yearsOf } from './items';
+import { wordsOf } from './words';
 import { RIDES } from './captions';
 
 // How one item gives way to the next. `dir` is 1 going forward.
@@ -22,33 +30,43 @@ const SWAP = {
   }),
 };
 
+/** Every card has the same four parts in the same places: its name, its link, where and when, and one sentence. */
 function Item({ item, station }) {
   const { card } = item;
   const credit = station.id === 'work' && RIDES[card.company]?.credit;
-  const where = card.location || card.company;
-  const facts = [card.note, card.volume].filter(Boolean);
+  const secret = isPrivate(card);
+  const { name, from, when, line } = wordsOf(card);
+  // Papers and press pieces name where they came out; in the Lab `location` is a tagline
+  const place = item.section === 'lab' ? '' : card.volume || card.location;
+  const where = from || place?.split(', Volume')[0];
+  const years = when || yearsOf(card.date);
   return (
     <>
+      <div className="reader__title">
+        <h3>{name}</h3>
+        {card.url && !secret ? (
+          <a
+            className="reader__open"
+            href={card.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${card.title} in a new tab`}
+            title="Open in a new tab"
+          >
+            <ExternalLink size={20} aria-hidden="true" />
+          </a>
+        ) : null}
+      </div>
       <p className="reader__meta">
-        {[where, card.date].filter(Boolean).join(', ')}
+        {[where, years].filter(Boolean).join(', ')}
+        {secret ? (
+          <span>
+            <Lock size={14} aria-hidden="true" />
+            Private
+          </span>
+        ) : null}
       </p>
-      <h3>{card.title}</h3>
-      <p className="reader__words">{card.description}</p>
-      {facts.length ? (
-        <p className="reader__facts">{facts.join(', ')}</p>
-      ) : null}
-      {card.url && !isPrivate(card) ? (
-        <a
-          className="reader__open"
-          href={card.url}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open ${card.title}`}
-        >
-          Open
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      ) : null}
+      <p className="reader__words">{line}</p>
       {credit ? (
         <p className="reader__credit">
           <a href={credit.url} target="_blank" rel="noreferrer">
@@ -78,8 +96,8 @@ function Whole({ items, index, onPick }) {
             aria-current={i === index ? 'true' : undefined}
             onClick={() => onPick(i)}
           >
-            {item.card.title}
-            <small>{item.card.date}</small>
+            {wordsOf(item.card).name}
+            <small>{yearsOf(item.card.date)}</small>
           </button>
         </li>
       ))}
@@ -106,7 +124,7 @@ function Scrubber({ items, index, onIndex }) {
       aria-valuemin={1}
       aria-valuemax={n}
       aria-valuenow={index + 1}
-      aria-valuetext={items[index].card.title}
+      aria-valuetext={wordsOf(items[index].card).name}
       style={{ '--n': n, '--i': index }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -121,23 +139,22 @@ function Scrubber({ items, index, onIndex }) {
   );
 }
 
-/** On to the next item, or at the end of a section, on to the next section by name. */
+/** On to the next item, or at the end of a section, on to the next section. */
 function Step({ by, index, n, station, onStep }) {
-  const next = neighbour(station.id, by);
   const inside = index + by >= 0 && index + by < n;
   const Arrow = by < 0 ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
-      className={inside ? 'reader__step' : 'reader__step is-door'}
+      className="reader__step"
       onClick={() => onStep(by)}
       aria-label={
-        inside ? `${by < 0 ? 'Previous' : 'Next'} item` : `Go to ${next.name}`
+        inside
+          ? `${by < 0 ? 'Previous' : 'Next'} item`
+          : `Go to ${neighbour(station.id, by).name}`
       }
     >
-      {by < 0 ? <Arrow size={20} aria-hidden="true" /> : null}
-      {inside ? null : <span>{next.name}</span>}
-      {by > 0 ? <Arrow size={20} aria-hidden="true" /> : null}
+      <Arrow size={20} aria-hidden="true" />
     </button>
   );
 }
