@@ -244,4 +244,8 @@ test('every date reads as a year, two years, or a year until now', () => {
   assert.deepEqual(spanOf('May 2018 - Aug 2018'), ['2018']);
   assert.deepEqual(spanOf('2025'), ['2025']);
   assert.deepEqual(spanOf(undefined), []);
+  // "present" inside another word must not turn a finished date into Now.
+  assert.deepEqual(spanOf('Representation Award 2024'), ['2024']);
+  assert.deepEqual(spanOf('Presented June 2025'), ['2025']);
+  assert.equal(spanOf('Mar 2026 - Present').at(-1), 'Now');
 });
