@@ -1,6 +1,6 @@
 ---
 title: Music Sync
-note: Spotify and YouTube Music · Private
+note: Spotify and YouTube Music
 url: https://github.com/parthchandak02/musicsync
 date: December 2026
 skills:
