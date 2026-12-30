@@ -15,7 +15,7 @@ const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark pl
 const TONES = ['#e9d9b8', '#b9cfc0', '#e8b99a', '#b7c6d8', '#d9d5cb'];
 const keyColor = (i) => TONES[(i * 2 + Math.floor(i / 6)) % TONES.length];
 
-const canvas = (w, h) => {
+export const canvas = (w, h) => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -23,7 +23,7 @@ const canvas = (w, h) => {
 };
 
 // The model's own surfaces hang their pictures from the top (glTF); shapes made here don't
-const texture = (c, { model = false } = {}) => {
+export const texture = (c, { model = false } = {}) => {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -59,7 +59,7 @@ const place = (g, img, x, y, w, h, grow) => {
   g.restore();
 };
 const cover = (...a) => place(...a, Math.max);
-const contain = (...a) => place(...a, Math.min);
+export const contain = (...a) => place(...a, Math.min);
 
 /** All of a screenshot, over a dimmed enlargement of itself where its shape leaves room. */
 const whole = (g, img, x, y, w, h) => {
@@ -525,50 +525,6 @@ export const labSlide = ({ card }) =>
     if (img) whole(g, img, 22, 22, w - 44, h - 44);
     g.restore();
   });
-
-/** A logo cut out of the air: only the mark itself, trimmed to its edges, or on a round plate if it is a `seal`.
- *  `t.shape` is its width over height. */
-export function logoCut(src, { upTo = 1, seal, color } = {}) {
-  const S = 512;
-  const c = canvas(S, S);
-  const g = c.getContext('2d', { willReadFrequently: true });
-  const t = texture(c);
-  t.shape = 1;
-  t.ready = false;
-  picture(src).then((img) => {
-    if (!img) return;
-    contain(g, img, 0, 0, S, S);
-    g.clearRect(0, S * upTo, S, S);
-    const { data } = g.getImageData(0, 0, S, S);
-    let [x0, y0, x1, y1] = [S, S, 0, 0];
-    for (let y = 0; y < S; y++)
-      for (let x = 0; x < S; x++)
-        if (data[(y * S + x) * 4 + 3] > 40) {
-          x0 = Math.min(x0, x);
-          x1 = Math.max(x1, x + 1);
-          y0 = Math.min(y0, y);
-          y1 = Math.max(y1, y + 1);
-        }
-    if (x1 <= x0) return;
-    // White all over: the layers bring the colour
-    g.globalCompositeOperation = 'source-in';
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, S, S);
-    if (seal) {
-      g.globalCompositeOperation = 'destination-over';
-      g.fillStyle = color;
-      g.beginPath();
-      g.arc((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - 1, 0, 7);
-      g.fill();
-    }
-    t.repeat.set((x1 - x0) / S, (y1 - y0) / S);
-    t.offset.set(x0 / S, 1 - y1 / S);
-    t.shape = (x1 - x0) / (y1 - y0);
-    t.ready = true;
-    t.needsUpdate = true;
-  });
-  return t;
-}
 
 /** The plate on the trophy, engraved with the award that stands before it. */
 export const trophyPlate = ({ card }) =>
