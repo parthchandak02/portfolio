@@ -1,19 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- A solid P with a C set into it. The PNGs in /icons are drawn from this file: after a change, draw them again. -->
-  <defs>
-    <linearGradient id="turn" gradientUnits="userSpaceOnUse" x1="42.13" y1="10.48" x2="21.87" y2="36.52">
-      <stop offset="0" stop-color="#8eaaf8" />
-      <stop offset=".5" stop-color="#6c85da" />
-      <stop offset=".75" stop-color="#3a4fae" />
-      <stop offset=".9" stop-color="#14268c" />
-    </linearGradient>
-  </defs>
-  <rect id="tile" width="64" height="64" rx="15" fill="#3d6bff" />
-  <g id="mark">
-    <path d="M42.13 10.48 51.13 17.48A16.5 16.5 0 0 1 41 47H30L21 40 32 23.5Z" fill="url(#turn)" />
-    <path d="M21 40 30 47V57L21 50Z" fill="#96b2ff" />
-    <path d="M8 50H21L30 57H17Z" fill="#14268c" />
-    <path d="M8 7H32A16.5 16.5 0 0 1 32 40H21V50H8Z" fill="#fff" />
-    <path d="M37.6 18.3A7.6 7.6 0 1 0 37.6 28.7" fill="none" stroke="#14268c" stroke-width="5.5" />
+  <!-- A rounded P with a C in it. The PNGs in /icons are this mark on a near-black tile: after a change, draw them again. -->
+  <defs><linearGradient id="side" gradientUnits="userSpaceOnUse" x1="42" y1="8" x2="8" y2="52"><stop stop-color="#2b50dc"/><stop offset="1" stop-color="#1b349f"/></linearGradient></defs>
+  <g transform="translate(6.44 2) scale(1.111)">
+    <path d="M35.02 4.98L41.02 10.98A17 17 0 0 1 46 23V23A17 17 0 0 1 29 40H12A6 6 0 0 1 7.76 38.24L1.76 32.24ZM13.24 1.76L19.24 7.76A6 6 0 0 1 21 12V48A6 6 0 0 1 15 54H12A6 6 0 0 1 7.76 52.24L1.76 46.24ZM21 44A4 4 0 0 1 25 40H21Z" fill="url(#side)"/>
+    <path d="M6 0H23A17 17 0 0 1 40 17V17A17 17 0 0 1 23 34H6A6 6 0 0 1 0 28V6A6 6 0 0 1 6 0ZM6 0H9A6 6 0 0 1 15 6V42A6 6 0 0 1 9 48H6A6 6 0 0 1 0 42V6A6 6 0 0 1 6 0ZM15 38A4 4 0 0 1 19 34H15Z" fill="#4a76ff"/>
+    <path d="M28.3 11.7A7.5 7.5 0 1 0 28.3 22.3" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round"/>
   </g>
 </svg>
