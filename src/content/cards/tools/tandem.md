@@ -1,6 +1,7 @@
 ---
 title: Tandem
-note: Trip planner for two · Private
+note: Trip planner for two
+url: https://github.com/parthchandak02/tandem
 url: https://github.com/parthchandak02/tandem
 date: November 2026
 skills:
