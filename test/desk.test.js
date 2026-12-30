@@ -26,6 +26,7 @@ import {
   TYPED,
 } from '../src/desk/captions.js';
 import { spanOf } from '../src/desk/dates.js';
+import { simpler, trace } from '../src/desk/trace.js';
 import { labProjects } from '../src/data/lab.js';
 import { categoryOrder } from '../src/data/sections.js';
 
@@ -248,4 +249,27 @@ test('every date reads as a year, two years, or a year until now', () => {
   assert.deepEqual(spanOf('Representation Award 2024'), ['2024']);
   assert.deepEqual(spanOf('Presented June 2025'), ['2025']);
   assert.equal(spanOf('Mar 2026 - Present').at(-1), 'Now');
+});
+
+test('a shape is traced as one loop outside and one the other way round each hole', () => {
+  // A square of 8 with a hole of 2 in it, on a grid of 12
+  const [w, h] = [12, 12];
+  const values = Array.from({ length: w * h }, (_, i) => {
+    const [x, y] = [i % w, Math.floor(i / w)];
+    const within = (a, b) => x >= a && x <= b && y >= a && y <= b;
+    return within(2, 9) && !within(5, 6) ? 255 : 0;
+  });
+  const area = (loop) =>
+    loop.reduce((sum, [x, y], i) => {
+      const [nx, ny] = loop[(i + 1) % loop.length];
+      return sum + (x * ny - nx * y) / 2;
+    }, 0);
+  const loops = trace(values, w, h, 127);
+  assert.equal(loops.length, 2);
+  const [outer, hole] = loops
+    .map(area)
+    .sort((a, b) => Math.abs(b) - Math.abs(a));
+  assert.ok(outer * hole < 0);
+  assert.ok(Math.abs(Math.abs(outer) - 63.5) < 1);
+  assert.ok(simpler(loops[0], 0.3).length <= 9);
 });

@@ -15,6 +15,7 @@ import { isPrivate } from './items';
 import { spanOf } from './dates';
 import { wordsOf } from './words';
 import { RIDES } from './captions';
+import { chromeOf } from './chrome';
 
 // How one item gives way to the next. `dir` is 1 going forward.
 const SWAP = {
@@ -265,11 +266,22 @@ export default function Reader({
     <aside
       ref={box}
       className={all ? 'reader is-list' : 'reader'}
-      style={{ '--hue': station.color }}
+      style={{
+        '--hue': station.color,
+        '--ring': chromeOf('ring'),
+        '--flow': `${index * 75}deg`,
+      }}
       aria-labelledby="reader-name"
     >
       <div className="reader__screen">
         <header {...pull}>
+          {/* A new key each time, so that its reflections run once round with every step */}
+          <i
+            key={`${station.id}-${index}`}
+            className="chrome"
+            style={{ '--strip': chromeOf(station.id) }}
+            aria-hidden="true"
+          />
           <h2 id="reader-name" ref={heading} tabIndex={-1}>
             {station.name}
           </h2>

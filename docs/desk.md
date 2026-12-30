@@ -28,8 +28,15 @@ with `?scene=` or `?glass=` go on to `/classic`.
   scene, the arrow keys and a press on the object all do the same.
 - **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
   the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
-- **Glass.** The panel is clear, with a breath of the station's colour. Parth chose glass over a paper and a gadget
+- **Glass.** The panel is clear, with a breath of the station's colour and a thin chrome rim. Parth chose glass over a paper and a gadget
   look in December 2026, and later turned down the bright mark and moving colour it first had.
+- **Dark blue and purple.** Parth's choice (December 2026), with the logo's own colours: the sky behind the desk runs from
+  `--desk-bg` to `--desk-bg-2` in `desk.css` (the 3D canvas is see-through), the sections' colours in `stations.js` stay
+  between blue and orchid, and the room's light puts violet on the wood and the mat (`VIOLET` in `model.js`) without a
+  new bake. The things on the desk keep their own colours.
+- **Liquid chrome.** The logo's look, used small on the cards at Parth's wish: each section's sign bent from a rod
+  (`chrome.js`, made by `scripts/desk/chrome`: `lines.mjs`, then `chrome.py`), the ring round a link, the thin rim of the
+  panel and the mark on the line. The finish varies by section. Its reflections move only when the reader steps on.
 - **Left and right.** One line of controls: a fine line with a mark over the part you are on, between two arrows. At
   either end the arrow goes on to the next section, so one button walks through the whole desk. The panel
   is always as tall as the section's longest item (`reader__room`), so the arrows stay under the pointer.
@@ -40,7 +47,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Said once.** The reader has the words, so an object doesn't repeat them (Parth, December 2026: the laptop showed a
   project's name in too many places). What is left is what the real thing has printed on it: a newspaper's headline, a
   paper's title, the plate on the trophy, "Speaker" or "Judge" on a pass.
-- **One card, four parts.** Every item has a plain name, its link (one round button in the section's colour, always at
+- **One card, four parts.** Every item has a plain name, its link (one round button in a chrome ring, always at
   the top right), one line of when and where, and one short sentence (`words.js`, with its limits; a private tool has a
   lock instead of a link). Parth found the full descriptions too long, uneven and hard to understand (December 2026).
   The full title of a paper or a press piece is on the object, and all full texts are at `/classic`.
@@ -54,10 +61,13 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **No glows.** Parth turned down the prism, the rainbow, glowing rings and lines of light between objects (December 2026) as not in keeping with the site. Things move the way the real thing would: a wire, a pen, a speaker, a page.
 - **Rides.** Each employer has its own vehicle on the road (`RIDES` in `captions.js`): a robotaxi for Zoox, a Tesla
   Semi for Tesla and an expandable shelter on a trailer for BERG. A school has none: its logo floats there by itself,
-  with no cloud (Parth's choice). One ride gives way to the next in fine grain: each has its own clipping plane, moved
-  in `stages/Road.jsx`, and the grains of the two fit together (`soft` in `baked.js`). A logo faces the visitor and
-  fades in as it rises, once the ride has mostly gone. Parth disliked logos that spun and grew (December 2026), and
-  the road signs that did so are gone: the ride and the card already say who and when.
+  with no cloud (Parth's choice). A ride drives on and fades, and only then the next drives in behind it
+  (`stages/Road.jsx`). Each fades as one picture (`fader` in `model.js`), so its inside never shows. Parth found the
+  earlier change in fine grain, where one turned into the other, weird (December 2026).
+- **A floating logo** is a solid shape: `trace.js` finds the outline of its picture and `logo.js` gives it thickness. It
+  used to be a stack of flat cut-outs, which flickered through each other as it swayed. It faces the visitor and fades
+  in as it rises, once the ride has gone. Parth disliked logos that spun and grew (December 2026), and the road signs
+  that did so are gone: the ride and the card already say who and when.
 - **The Semi's tractor** is a model by Oleksii Rozumnyi under CC BY 4.0, reduced (`scripts/desk/source/README.md`).
   The credit in the Tesla item must stay. Its trailer is ours.
 - **The shelter** (`scripts/desk/hauliers.py`) follows the maker's photos and measurements. When it stops, or at a tap,

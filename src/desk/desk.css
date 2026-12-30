@@ -1,27 +1,51 @@
+/* The two colours of the sky behind the desk can change slowly, because they are registered as colours */
+@property --desk-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b0838;
+}
+
+@property --desk-bg-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #281468;
+}
+
+@property --flow {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 :root {
-  --desk-bg: #0e1020;
-  --desk-ink: #f3f4fa;
-  --desk-dim: #a9aec4;
-  --desk-panel: rgb(17 19 36 / 0.86);
-  --desk-glass: rgb(17 19 36 / 0.6);
-  --desk-depth: rgb(0 0 0 / 0.35);
-  --desk-line: rgb(255 255 255 / 0.12);
-  --desk-lift: rgb(255 255 255 / 0.07);
-  --desk-lift-2: rgb(255 255 255 / 0.16);
-  --desk-tile: rgb(38 41 64 / 0.82);
+  --desk-bg: #0b0838;
+  --desk-bg-2: #281468;
+  --desk-ink: #f5f2ff;
+  --desk-dim: #b3abd3;
+  --desk-panel: rgb(26 18 58 / 0.86);
+  --desk-glass: rgb(26 18 58 / 0.6);
+  --desk-depth: rgb(6 3 24 / 0.35);
+  --desk-line: rgb(214 200 255 / 0.15);
+  --desk-lift: rgb(196 178 255 / 0.1);
+  --desk-lift-2: rgb(196 178 255 / 0.2);
+  --desk-tile: rgb(48 36 92 / 0.82);
+  transition:
+    --desk-bg 0.8s,
+    --desk-bg-2 0.8s;
 }
 
 :root.desk-day {
-  --desk-bg: #c9ced6;
-  --desk-ink: #14161f;
-  --desk-dim: #474c5e;
-  --desk-panel: rgb(250 250 252 / 0.9);
-  --desk-glass: rgb(250 250 253 / 0.72);
+  --desk-bg: #dedcf6;
+  --desk-bg-2: #c3b5ea;
+  --desk-ink: #1a1236;
+  --desk-dim: #50467a;
+  --desk-panel: rgb(250 248 255 / 0.9);
+  --desk-glass: rgb(250 248 255 / 0.72);
   --desk-depth: rgb(255 255 255 / 0.5);
-  --desk-line: rgb(20 22 31 / 0.14);
-  --desk-lift: rgb(20 22 31 / 0.06);
-  --desk-lift-2: rgb(20 22 31 / 0.13);
-  --desk-tile: rgb(250 250 253 / 0.8);
+  --desk-line: rgb(42 24 96 / 0.16);
+  --desk-lift: rgb(76 44 170 / 0.08);
+  --desk-lift-2: rgb(76 44 170 / 0.16);
+  --desk-tile: rgb(250 248 255 / 0.8);
 }
 
 html,
@@ -29,11 +53,14 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--desk-bg);
   color: var(--desk-ink);
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.45;
+}
+
+html {
+  background: linear-gradient(var(--desk-bg), var(--desk-bg-2)) fixed;
 }
 
 .desk *,
@@ -290,7 +317,7 @@ body {
 
 .desk-labels .is-on i {
   background: var(--hue);
-  color: #0b0c14;
+  color: #120a2b;
   transform: translateX(-50%) translateY(-4px);
 }
 
@@ -353,7 +380,7 @@ body {
 }
 
 .desk .desk-menu [aria-current] {
-  color: #0b0c14;
+  color: #120a2b;
 }
 
 /* The reader: a station's words, first its layout and then its glass */
@@ -489,7 +516,7 @@ body {
 }
 
 .desk-day .reader__when {
-  color: color-mix(in srgb, var(--hue) 45%, #14161f);
+  color: color-mix(in srgb, var(--hue) 50%, #1a0c4a);
 }
 
 .is-unseen {
@@ -515,8 +542,10 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--hue);
-  color: #0b0c14;
+  background:
+    var(--ring) 0 0 / 1600% 100%,
+    radial-gradient(var(--desk-lift-2) 58%, transparent 60%);
+  color: var(--desk-ink);
   transition: scale 0.2s;
 }
 
@@ -527,6 +556,7 @@ body {
 @media (hover: hover) {
   .reader__open:hover {
     scale: 1.07;
+    animation: chrome-flow 1s steps(16);
   }
 }
 
@@ -661,8 +691,17 @@ body {
   --long: max(18px, 100% / var(--n));
   width: var(--long);
   left: calc((100% - var(--long)) * var(--i) / max(1, var(--n) - 1));
-  height: 4px;
-  margin-top: -2px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    #cdbbff,
+    #7a74ff 30%,
+    #f4f0ff 42%,
+    #2f1aa8 52%,
+    #8444f5 74%,
+    #dcc4ff
+  );
   transition: left 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 
@@ -698,11 +737,68 @@ body {
   }
 }
 
+/* ---------- Liquid chrome, after the logo: the card's sign, its rim, its link and the mark on the line. The
+   reflections only move when the reader does something. */
+
+.chrome {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--strip) 0 0 / 1600% 100%;
+  animation: chrome-flow 1s steps(16);
+}
+
+@keyframes chrome-flow {
+  to {
+    background-position-x: calc(100% * 16 / 15);
+  }
+}
+
+.reader::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--flow),
+    #6f6bff,
+    #d3b5ff 9%,
+    #24128a 17%,
+    #7a35f0 30%,
+    #f1ecff 38%,
+    #4630cc 44%,
+    #1b2bb0 58%,
+    #8d7bff 68%,
+    #ece4ff 74%,
+    #3a24b8 81%,
+    #6f6bff
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.8;
+  pointer-events: none;
+  transition: --flow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome,
+  .desk .reader__open {
+    animation: none;
+  }
+
+  .reader::before {
+    transition: none;
+  }
+}
+
 /* ---------- Glass: clear, with a breath of the station's colour */
 
 .reader {
   border-radius: 34px;
-  background: color-mix(in srgb, var(--hue) 5%, rgb(14 16 28 / 0.84));
+  background: color-mix(in srgb, var(--hue) 8%, rgb(20 13 48 / 0.84));
   backdrop-filter: blur(30px) saturate(1.2);
   box-shadow:
     0 30px 70px -20px rgb(0 0 0 / 0.65),
@@ -711,9 +807,9 @@ body {
 }
 
 .desk-day .reader {
-  background: color-mix(in srgb, var(--hue) 6%, rgb(250 250 253 / 0.86));
+  background: color-mix(in srgb, var(--hue) 9%, rgb(250 248 255 / 0.86));
   box-shadow:
-    0 30px 70px -24px rgb(20 24 40 / 0.5),
+    0 30px 70px -24px rgb(40 22 96 / 0.45),
     inset 0 0 26px rgb(255 255 255 / 0.5);
 }
 
@@ -841,6 +937,11 @@ body {
 
   .reader header {
     padding: 14px 10px 0 20px;
+  }
+
+  /* The panel stands on the edge of the screen: no rim below */
+  .reader::before {
+    bottom: -2px;
   }
 
   /* A handle: pull it down to put the panel away */
@@ -1027,7 +1128,14 @@ body {
   width: min(40px, 100% + 2px);
   height: 44px;
   border-radius: 20px;
-  background: var(--hue);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--hue) 35%, white),
+    var(--hue) 40%,
+    color-mix(in srgb, var(--hue) 82%, #3a1fb8) 52%,
+    var(--hue) 68%,
+    color-mix(in srgb, var(--hue) 55%, white)
+  );
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.6);
   transition:
@@ -1041,7 +1149,7 @@ body {
 }
 
 .dock:not(.is-sliding) .is-here svg {
-  color: #0b0c14;
+  color: #120a2b;
 }
 
 .is-sliding .is-here svg {
@@ -1063,7 +1171,7 @@ body {
   padding: 7px 16px 8px;
   border-radius: 99px;
   background: var(--hue);
-  color: #0b0c14;
+  color: #120a2b;
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
@@ -1125,7 +1233,7 @@ body {
   padding: 0 16px 0 18px;
   border-radius: 99px;
   background: var(--hue);
-  color: #0b0c14;
+  color: #120a2b;
   font-weight: 600;
 }
 
