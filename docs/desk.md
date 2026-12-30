@@ -28,8 +28,15 @@ with `?scene=` or `?glass=` go on to `/classic`.
   scene, the arrow keys and a press on the object all do the same.
 - **Nothing cut off.** Each station names a box in `stations.js`; `fit` works out the camera's distance so that
   the whole box shows in what the reader leaves free. A stage whose parts move outside its box needs a bigger box.
-- **Glass.** The panel is clear, with a breath of the station's colour. Parth chose glass over a paper and a gadget
+- **Glass.** The panel is clear, with a breath of the station's colour and a thin chrome rim. Parth chose glass over a paper and a gadget
   look in December 2026, and later turned down the bright mark and moving colour it first had.
+- **Dark blue and purple.** Parth's choice (December 2026), with the logo's own colours: the sky behind the desk runs from
+  `--desk-bg` to `--desk-bg-2` in `desk.css` (the 3D canvas is see-through), the sections' colours in `stations.js` stay
+  between blue and orchid, and the room's light puts violet on the wood and the mat (`VIOLET` in `model.js`) without a
+  new bake. The things on the desk keep their own colours.
+- **Liquid chrome.** The logo's look, used small on the cards at Parth's wish: each section's sign bent from a rod
+  (`chrome.js`, made by `scripts/desk/chrome`: `lines.mjs`, then `chrome.py`), the ring round a link, the thin rim of the
+  panel and the mark on the line. The finish varies by section. Its reflections move only when the reader steps on.
 - **Left and right.** One line of controls: a fine line with a mark over the part you are on, between two arrows. At
   either end the arrow goes on to the next section, so one button walks through the whole desk. The panel
   is always as tall as the section's longest item (`reader__room`), so the arrows stay under the pointer.
@@ -40,7 +47,7 @@ with `?scene=` or `?glass=` go on to `/classic`.
 - **Said once.** The reader has the words, so an object doesn't repeat them (Parth, December 2026: the laptop showed a
   project's name in too many places). What is left is what the real thing has printed on it: a newspaper's headline, a
   paper's title, the plate on the trophy, "Speaker" or "Judge" on a pass.
-- **One card, four parts.** Every item has a plain name, its link (one round button in the section's colour, always at
+- **One card, four parts.** Every item has a plain name, its link (one round button in a chrome ring, always at
   the top right), one line of when and where, and one short sentence (`words.js`, with its limits; a private tool has a
   lock instead of a link). Parth found the full descriptions too long, uneven and hard to understand (December 2026).
   The full title of a paper or a press piece is on the object, and all full texts are at `/classic`.

@@ -9,7 +9,7 @@ import { yearsOf } from './dates';
 const FONT = '"Instrument Sans", system-ui, sans-serif';
 const SERIF = '"Instrument Serif", Georgia, "Times New Roman", serif'; // the newspaper's
 const INK = '#14161f';
-const PLATE = '#1d2130'; // the site's logos are white, so they sit on a dark plate
+const PLATE = '#211840'; // the site's logos are white, so they sit on a dark plate
 
 // The laptop's drawings share a few paper tones, neighbours never the same
 const TONES = ['#e9d9b8', '#b9cfc0', '#e8b99a', '#b7c6d8', '#d9d5cb'];
@@ -176,7 +176,7 @@ export const screenPicture = ({ card }) => {
 const MONO =
   'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace';
 const CODE = {
-  ground: '#0e111b',
+  ground: '#110d26',
   ink: '#eef1f8',
   dim: '#8f97ad',
 };
@@ -563,7 +563,7 @@ export const medalBack = ({ card }, hue) => {
     g.beginPath();
     g.arc(w / 2, w / 2, w * 0.42, 0, 7);
     g.fill();
-    g.fillStyle = '#0b0c14';
+    g.fillStyle = '#120a2b';
     g.textAlign = 'center';
     fitted(g, yearsOf(card.date), w / 2, w * 0.36, w * 0.6, w * 0.32, 90, 700);
   });

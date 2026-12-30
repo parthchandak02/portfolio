@@ -32,8 +32,6 @@ import { Tablet } from './stages/Tablet';
 import { Medals, Passes } from './stages/runs';
 import { isPhone } from '../hooks/quality';
 
-const NIGHT = new THREE.Color('#0e1020');
-const DAY = new THREE.Color('#c9ced6');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const SHARP = isPhone ? 4 : 8;
@@ -386,7 +384,6 @@ function Rig({ active, glance, inset, labels, follow, pull, onStep }) {
     scene.environmentIntensity =
       (0.16 + 0.3 * daylight.value) *
       THREE.MathUtils.clamp(reach.value / FAR, 0.1, 1);
-    scene.background?.copy(NIGHT).lerp(DAY, daylight.value);
 
     camera.updateMatrixWorld();
     for (const [id, el] of Object.entries(labels.current)) {
@@ -435,9 +432,6 @@ export default function World(props) {
       onPointerMissed={props.onMiss}
       camera={{ fov: FOV, near: 0.5, far: 120 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
-      onCreated={({ scene }) => {
-        scene.background = NIGHT.clone();
-      }}
     >
       <Desk {...props} {...{ follow, pull }} />
       <Rig {...{ active, glance, inset, labels, follow, pull, onStep }} />

@@ -19,8 +19,9 @@ const FINISH = {
 };
 const SHINE = { matte: 0.35, gloss: 1, metal: 0.55, brass: 0.8 };
 
-/** `day` is a uniform, because the light of day arrives later than the rest. */
-export function bakedMaterial(finish, night, day, glow) {
+/** `day` is a uniform, because the light of day arrives later than the rest. `violet` is how much of the room's
+ *  violet light the surface takes, 0 to 1: least by the lamp, whose own light stays warm. */
+export function bakedMaterial(finish, night, day, glow, violet = 0) {
   const m = new THREE.MeshStandardMaterial({
     ...FINISH[finish],
     emissive: '#fff',
@@ -34,6 +35,7 @@ export function bakedMaterial(finish, night, day, glow) {
     shader.uniforms.uReach = reach;
     shader.uniforms.uLamp = { value: LAMP };
     shader.uniforms.uGlow = glow;
+    shader.uniforms.uViolet = { value: violet };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vStands;')
       .replace(
@@ -43,7 +45,7 @@ export function bakedMaterial(finish, night, day, glow) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uReach;\nuniform vec3 uLamp;\nvarying vec3 vStands;\nuniform float uGlow;'
+        '#include <common>\nuniform sampler2D dayMap;\nuniform float uDay;\nuniform float uReach;\nuniform vec3 uLamp;\nvarying vec3 vStands;\nuniform float uGlow;\nuniform float uViolet;'
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -52,7 +54,10 @@ export function bakedMaterial(finish, night, day, glow) {
         float away = distance(vStands, uLamp);
         float dayHere = smoothstep(0.0, 1.0, uDay * 1.8 - 0.8 * min(away / ${FAR.toFixed(1)}, 1.0));
         float lit = mix(0.07, 1.0, smoothstep(0.0, 5.0, uReach - away));
-        totalEmissiveRadiance *= mix(atNight, atDay, dayHere) * lit * (1.0 + uGlow * 0.45);`
+        vec3 seen = mix(atNight, atDay, dayHere);
+        vec3 cool = dot(seen, vec3(0.2126, 0.7152, 0.0722)) * mix(vec3(1.02, 0.82, 2.55), vec3(1.0, 0.94, 1.6), dayHere);
+        seen = mix(seen, cool, uViolet * mix(smoothstep(0.5, 6.0, away), 1.0, dayHere));
+        totalEmissiveRadiance *= seen * lit * (1.0 + uGlow * 0.45);`
       );
   };
   // One program for them all: they differ only in uniforms

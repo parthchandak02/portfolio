@@ -14,7 +14,7 @@ export const STATIONS = [
     object: 'car',
     thing: 'Robotaxi',
     line: 'Zoox, Tesla, and what came before.',
-    color: '#62d2b8',
+    color: '#8f80ff',
     sections: ['experience', 'education'],
     tip: 'Drag to drive',
     view: {
@@ -32,7 +32,7 @@ export const STATIONS = [
     object: 'microphone',
     thing: 'Microphone',
     line: 'A keynote and hackathon judging.',
-    color: '#7cc98b',
+    color: '#b99cff',
     sections: ['speaking', 'judging'],
     tip: 'Drag to turn',
     view: {
@@ -50,7 +50,7 @@ export const STATIONS = [
     object: 'newspaper',
     thing: 'Newspaper',
     line: 'Articles in newspapers and university news.',
-    color: '#dccfb2',
+    color: '#d6c8ff',
     sections: ['media'],
     tip: 'Tap to turn the page',
     view: {
@@ -68,7 +68,7 @@ export const STATIONS = [
     object: 'headphones',
     thing: 'Headphones',
     line: 'A patent application for sound in robotaxi cabins.',
-    color: '#a98cf0',
+    color: '#ad80ff',
     sections: ['patent'],
     tip: 'Tap to put together',
     view: {
@@ -90,7 +90,7 @@ export const STATIONS = [
     object: 'photo',
     thing: 'Photo frame',
     line: 'Schools, sheds and fences, built together.',
-    color: '#e8c08e',
+    color: '#e2a8f5',
     sections: ['impact'],
     tip: 'Drag the photo',
     view: {
@@ -108,7 +108,7 @@ export const STATIONS = [
     object: 'laptop',
     thing: 'Laptop',
     line: 'Working tools I built and use.',
-    color: '#a9bdd6',
+    color: '#9db4ff',
     sections: ['tools'],
     tip: 'Tap the screen',
     view: {
@@ -126,7 +126,7 @@ export const STATIONS = [
     object: 'trophy',
     thing: 'Trophy',
     line: 'Awards, scholarships and memberships.',
-    color: '#e3b04b',
+    color: '#cba6ff',
     sections: ['awards', 'memberships'],
     tip: 'Tap a medal',
     view: {
@@ -144,7 +144,7 @@ export const STATIONS = [
     object: 'printer',
     thing: '3D printer',
     line: 'Robots and rigs, printed while you watch.',
-    color: '#ff8f4a',
+    color: '#d290ff',
     sections: ['projects'],
     tip: 'Tap to print the next',
     view: {
@@ -166,7 +166,7 @@ export const STATIONS = [
     object: 'electronics',
     thing: 'Microcontroller',
     line: 'Pictures drawn from weather, sea and markets.',
-    color: '#5cc9a0',
+    color: '#82a6ff',
     sections: ['tools', 'lab'],
     tip: 'Tap the display',
     view: {
@@ -184,7 +184,7 @@ export const STATIONS = [
     object: 'notebook',
     thing: 'Notebook',
     line: 'Papers on robots, touch and care.',
-    color: '#7fa4f5',
+    color: '#929fff',
     sections: ['research'],
     tip: 'Drag the page',
     view: {
@@ -202,7 +202,7 @@ export const STATIONS = [
     object: 'tablet',
     thing: 'Drawing tablet',
     line: 'Explorations of art, data and motion.',
-    color: '#f08a72',
+    color: '#ee9fdd',
     sections: ['lab'],
     tip: 'Drag to paint',
     view: {
