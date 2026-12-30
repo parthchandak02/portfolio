@@ -7,6 +7,9 @@ import { RIDE_MODELS } from './captions';
 
 const ATLASES = ['desk', 'mat', 'car', 'rides', 'left', 'right']; // the order in which boot.js loads them
 
+// The room's light is violet, and most of it shows on the desk itself; things keep their own colours
+const VIOLET = { desk: 0.6, mat: 0.75, left: 0.04, right: 0.04 };
+
 export const PRINT_MODELS = ['robot', 'aeroplane', 'furnace'];
 
 /** One of the baked pictures as a texture. */
@@ -97,7 +100,13 @@ export function prepare(gltf, nights) {
     // The export names each material "<atlas>_<finish>"
     const [atlas, finish] = o.material.name.split('_');
     const i = ATLASES.indexOf(atlas);
-    o.material = bakedMaterial(finish, nights[i], days[i], glow[key]);
+    o.material = bakedMaterial(
+      finish,
+      nights[i],
+      days[i],
+      glow[key],
+      VIOLET[atlas]
+    );
     if (ride) {
       o.material.side = THREE.DoubleSide;
       o.material.forceSinglePass = true;
