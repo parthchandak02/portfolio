@@ -1,6 +1,7 @@
 ---
 title: Mixer
-note: DJ mixes from your own songs · Private
+note: DJ mixes from your own songs
+url: https://github.com/parthchandak02/dance-mixer
 date: December 2026
 skills:
   - Tools
