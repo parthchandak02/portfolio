@@ -1,6 +1,7 @@
 ---
 title: Outfits
-note: Wedding outfit planner · Private
+note: Wedding outfit planner
+url: https://github.com/parthchandak02/outfit-planner
 date: September 2026
 skills:
   - Tools
